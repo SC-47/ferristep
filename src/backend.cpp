@@ -163,9 +163,23 @@ bool Backend::readProgress(QJsonObject &state) {
         return true;
     if (file.open(QIODevice::ReadOnly)) {
         const auto doc = QJsonDocument::fromJson(file.readAll());
-        if (doc.isObject() && doc.object().value("version").toInt() == 1
-            && doc.object().value("answers").isObject()) {
+        const int version = doc.object().value("version").toInt();
+        if (doc.isObject() && (version == 1 || version == 2) && doc.object().value("answers").isObject()) {
             state = doc.object();
+            if (version == 1) {
+                // Reading pages and the original questions kept their order.
+                // The replacement introduction starts at page zero by default.
+                auto answers = state.value("answers").toObject();
+                for (const auto &lesson : m_course.lessons()) {
+                    if (lesson.previousId.isEmpty())
+                        continue;
+                    if (state.value("lastLesson").toString() == lesson.previousId)
+                        state.insert("lastLesson", lesson.id);
+                    if (answers.contains(lesson.previousId))
+                        answers.insert(lesson.id, answers.take(lesson.previousId));
+                }
+                state.insert("answers", answers);
+            }
             return true;
         }
     }
@@ -195,7 +209,7 @@ bool Backend::persist(bool submit) {
     for (const auto &entry : m_course.lessons())
         if (passed(entry, answers.value(entry.id).toObject()))
             done.append(entry.id);
-    state = {{"version", 1}, {"lastLesson", lesson.id}, {"page", m_page},
+    state = {{"version", 2}, {"lastLesson", lesson.id}, {"page", m_page},
              {"answers", answers}, {"completed", done}};
     QSaveFile file(path);
     file.setDirectWriteFallback(false);

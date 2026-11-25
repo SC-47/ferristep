@@ -54,6 +54,7 @@ Course::Course(const QString &root) {
         const auto object = entry.toObject();
         Lesson lesson;
         lesson.id = object.value("id").toString();
+        lesson.previousId = object.value("previousId").toString();
         lesson.title = object.value("title").toString();
         static const QRegularExpression slug("^[a-z0-9-]+$");
         if (!slug.match(lesson.id).hasMatch() || ids.contains(lesson.id) || lesson.title.isEmpty())

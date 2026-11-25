@@ -17,70 +17,87 @@
   },
   {
     "id": "04-basics",
-    "title": "基礎：讓區塊交出值"
+    "title": "基礎：讓區塊交出值",
+    "previousId": "01-basics"
   },
   {
     "id": "05-memory",
-    "title": "記憶體模型：值住在哪裡"
+    "title": "記憶體模型：值住在哪裡",
+    "previousId": "02-memory"
   },
   {
     "id": "06-ownership",
-    "title": "所有權：逐行追蹤權限"
+    "title": "所有權：逐行追蹤權限",
+    "previousId": "03-ownership"
   },
   {
     "id": "07-borrow",
-    "title": "借用：誰能在這一刻改寫"
+    "title": "借用：誰能在這一刻改寫",
+    "previousId": "04-borrow"
   },
   {
     "id": "08-slices",
-    "title": "切片：String 與 &str"
+    "title": "切片：String 與 &str",
+    "previousId": "05-slices"
   },
   {
     "id": "09-structs",
-    "title": "結構與方法：接收者的承諾"
+    "title": "結構與方法：接收者的承諾",
+    "previousId": "06-structs"
   },
   {
     "id": "10-enums",
-    "title": "列舉與比對：把可能性寫全"
+    "title": "列舉與比對：把可能性寫全",
+    "previousId": "07-enums"
   },
   {
     "id": "11-modules",
-    "title": "模組與 crate：守住設計邊界"
+    "title": "模組與 crate：守住設計邊界",
+    "previousId": "08-modules"
   },
   {
     "id": "12-collections",
-    "title": "集合：成長中的緩衝區"
+    "title": "集合：成長中的緩衝區",
+    "previousId": "09-collections"
   },
   {
     "id": "13-errors",
-    "title": "錯誤：把失敗交到合適的一層"
+    "title": "錯誤：把失敗交到合適的一層",
+    "previousId": "10-errors"
   },
   {
     "id": "14-traits",
-    "title": "泛型與 trait：誰選擇實作"
+    "title": "泛型與 trait：誰選擇實作",
+    "previousId": "11-traits"
   },
   {
     "id": "15-lifetimes",
-    "title": "生命週期：替借用關係命名"
+    "title": "生命週期：替借用關係命名",
+    "previousId": "12-lifetimes"
   },
   {
     "id": "16-closures",
-    "title": "閉包與迭代器：把環境帶上路"
+    "title": "閉包與迭代器：把環境帶上路",
+    "previousId": "13-closures"
   },
   {
     "id": "17-pointers",
-    "title": "智慧指標：共享的成本"
+    "title": "智慧指標：共享的成本",
+    "previousId": "14-pointers"
   },
   {
     "id": "18-threads",
-    "title": "並行：跨越執行緒的證明"
+    "title": "並行：跨越執行緒的證明",
+    "previousId": "15-threads"
   },
   {
     "id": "19-advanced",
-    "title": "進階一瞥：安全介面的背後"
+    "title": "進階一瞥：安全介面的背後",
+    "previousId": "16-advanced"
   },
   {
     "id": "20-field-guide",
-    "title": "結語：所有權速查表"
+    "title": "結語：所有權速查表",
+    "previousId": "17-field-guide"
   }
 ]

@@ -208,6 +208,31 @@ private slots:
                  course.lessons()[3].id);
     }
 
+    void resumeRenumberedLesson() {
+        QTemporaryDir dir;
+        Course course;
+        const auto &lesson = course.lessons()[6];
+        QCOMPARE(lesson.id, QString("06-ownership"));
+        const auto &q = lesson.quiz.first();
+        const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
+        const QJsonObject old{{"version", 1}, {"lastLesson", "03-ownership"},
+                              {"page", int(lesson.pages.size())},
+                              {"answers", QJsonObject{{"03-ownership", savedAnswers}}}};
+        const QString path = dir.filePath("progress.json");
+        QVERIFY(write(path, QJsonDocument(old).toJson()));
+
+        Backend reader(dir.path());
+        QCOMPARE(reader.lesson(), 6);
+        QVERIFY(reader.correct());
+        reader.advance();
+        Backend restored(dir.path());
+        QCOMPARE(restored.page(), reader.readingPages() + 1);
+        restored.openPage(reader.readingPages());
+        QVERIFY(restored.correct());
+        QCOMPARE(readCatalog(path).value("version").toInt(), 2);
+        QCOMPARE(readCatalog(path).value("answers").toObject().value(lesson.id).toObject(), savedAnswers);
+    }
+
     void runAndRejectExamplesAsynchronously() {
         QTemporaryDir dir;
         Backend reader(dir.path());

@@ -20,6 +20,7 @@ struct Question {
 
 struct Lesson {
     QString id;
+    QString previousId;
     QString title;
     QVector<Page> pages;
     QVector<Question> quiz;
