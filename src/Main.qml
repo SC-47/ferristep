@@ -56,13 +56,25 @@ ApplicationWindow {
     Shortcut { sequence: "3"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(2) }
     Shortcut { sequence: "4"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(3) }
 
-    component BodyText: Text {
-        Layout.fillWidth: true
-        visible: text.length > 0
-        textFormat: Text.MarkdownText
-        wrapMode: Text.Wrap
-        font.pixelSize: Math.max(17, theme.textSize + 1)
-        color: theme.foreground
+    component ReadingBlocks: Repeater {
+        delegate: Label {
+            id: block
+            required property var modelData
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            text: modelData.text
+            textFormat: Text.MarkdownText
+            wrapMode: Text.Wrap
+            font.pixelSize: Math.max(17, theme.textSize + 1)
+            color: theme.foreground
+            padding: modelData.trap ? 16 : 0
+            background: Rectangle {
+                visible: block.modelData.trap
+                color: Qt.alpha(theme.accent, 0.1)
+                border.color: Qt.alpha(theme.accent, 0.55)
+                radius: theme.radius
+            }
+        }
     }
 
     Item {
@@ -159,9 +171,9 @@ ApplicationWindow {
                             font.pixelSize: win.isQuiz ? Math.max(22, theme.textSize + 7) : Math.max(28, theme.textSize + 12)
                             font.bold: true
                         }
-                        BodyText { text: backend.reading.before || "" }
+                        ReadingBlocks { model: backend.reading.before || [] }
                         ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code }
-                        BodyText { text: backend.reading.after || "" }
+                        ReadingBlocks { model: backend.reading.after || [] }
                         QuizPane { Layout.fillWidth: true; visible: win.isQuiz }
                     }
                 }

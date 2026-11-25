@@ -1,13 +1,14 @@
 #pragma once
 
 #include <QStringList>
+#include <QVariantList>
 #include <QVector>
 
 struct Page {
     QString title;
-    QString before;
+    QVariantList before;
     QString code;
-    QString after;
+    QVariantList after;
     bool shouldFail = false;
 };
 

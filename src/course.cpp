@@ -13,6 +13,41 @@ QByteArray contents(const QString &path) {
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
+// A marked blockquote is a reader panel. Keep the Markdown within it intact,
+// including quoted blank lines and any read-only fenced example.
+QVariantList readingBlocks(const QString &markdown) {
+    static const QString marker = QStringLiteral("> ⚠️ 直覺陷阱");
+    QVariantList blocks;
+    QStringList lines;
+    bool trap = false;
+    bool fenced = false;
+    auto flush = [&] {
+        const QString text = lines.join('\n').trimmed();
+        if (!text.isEmpty())
+            blocks.append(QVariantMap{{"text", text}, {"trap", trap}});
+        lines.clear();
+    };
+    for (const QString &line : markdown.split('\n')) {
+        if (trap && !line.startsWith('>')) {
+            flush();
+            trap = false;
+        }
+        if (!trap && !fenced && line == marker) {
+            flush();
+            trap = true;
+            lines << "**" + marker.mid(2) + "**";
+        } else if (trap) {
+            lines << line.mid(line.startsWith("> ") ? 2 : 1);
+        } else {
+            lines << line;
+            if (line.startsWith("```"))
+                fenced = !fenced;
+        }
+    }
+    flush();
+    return blocks;
+}
+
 // One example per page gives Ctrl+R an unambiguous target. Other Markdown
 // fences (including memory diagrams) stay in the surrounding document.
 bool parsePage(const QString &source, Page &page) {
@@ -24,21 +59,24 @@ bool parsePage(const QString &source, Page &page) {
     QString body = text.mid(end + 1).trimmed();
     static const QRegularExpression fence("^```(rust|should_fail)\\n(.*?)^```[ \\t]*$",
         QRegularExpression::MultilineOption | QRegularExpression::DotMatchesEverythingOption);
+    QString before = body;
+    QString after;
     auto matches = fence.globalMatch(body);
     if (matches.hasNext()) {
         const auto match = matches.next();
-        page.before = body.left(match.capturedStart()).trimmed();
+        before = body.left(match.capturedStart()).trimmed();
         page.code = match.captured(2).trimmed();
-        page.after = body.mid(match.capturedEnd()).trimmed();
+        after = body.mid(match.capturedEnd()).trimmed();
         page.shouldFail = match.captured(1) == "should_fail";
         if (page.code.isEmpty() || matches.hasNext())
             return false;
-    } else {
-        page.before = body;
     }
-    return !page.title.isEmpty() && !body.isEmpty()
-        && !page.before.contains("```rust") && !page.before.contains("```should_fail")
-        && !page.after.contains("```rust") && !page.after.contains("```should_fail");
+    if (before.contains("```rust") || before.contains("```should_fail")
+        || after.contains("```rust") || after.contains("```should_fail"))
+        return false;
+    page.before = readingBlocks(before);
+    page.after = readingBlocks(after);
+    return !page.title.isEmpty() && !body.isEmpty();
 }
 }
 
