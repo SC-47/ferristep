@@ -1,5 +1,6 @@
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocalServer>
@@ -170,9 +171,60 @@ private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
 
     void primaryActionCounts() {
-        Backend backend;
+        QTemporaryDir progress;
+        Backend backend(progress.path());
         backend.primaryAction();
         QCOMPARE(backend.count(), 1);
+    }
+
+    void quizProgressRoundTrip() {
+        QTemporaryDir dir;
+        Backend reader(dir.path());
+        Course course;
+        reader.openLesson(3);
+        const int first = reader.readingPages();
+        reader.openPage(first);
+        reader.choose(0);
+        reader.advance();
+        QVERIFY(reader.checked());
+        QVERIFY(!reader.correct());
+        QCOMPARE(reader.completed().size(), 0);
+        Backend other(dir.path());
+        QCOMPARE(other.lesson(), 3);
+        QCOMPARE(other.page(), first);
+        QCOMPARE(other.selected(), 0);
+        QVERIFY(other.checked());
+        for (const auto &q : course.lessons()[3].quiz) {
+            reader.choose(q.correct);
+            reader.advance();
+            QVERIFY(reader.correct());
+            reader.advance();
+        }
+        QCOMPARE(reader.lesson(), 4);
+        // A stale window must not overwrite the pass with an earlier guess.
+        other.choose(0);
+        other.advance();
+        QVERIFY(other.correct());
+        Backend restored(dir.path());
+        QCOMPARE(restored.completed(), QStringList{course.lessons()[3].title});
+        QCOMPARE(restored.lesson(), 3);
+        QVERIFY(restored.correct());
+        QFile file(dir.filePath("progress.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(QJsonDocument::fromJson(file.readAll()).object()["completed"].toArray().first().toString(),
+                 course.lessons()[3].id);
+    }
+
+    void corruptProgressSurvivesNavigation() {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("progress.json");
+        QVERIFY(write(path, "{incomplete"));
+        Backend reader(dir.path());
+        QVERIFY(!reader.progressError().isEmpty());
+        reader.openLesson(1);
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), QByteArray("{incomplete"));
     }
 
     void themeFallsBack() {
@@ -368,7 +420,8 @@ private slots:
         Translator translator(dir.path() + "/language");
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
-        Backend backend;
+        QTemporaryDir progress;
+        Backend backend(progress.path());
 
         QQmlApplicationEngine engine;
         QStringList warnings;
