@@ -206,3 +206,8 @@ bool Backend::persist(bool submit) {
     m_progressError.clear();
     return true;
 }
+
+void Backend::runExample() {
+    if (m_page < readingPages())
+        m_runner.start(m_lesson, m_page, m_course.lessons()[m_lesson].pages[m_page]);
+}

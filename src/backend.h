@@ -1,12 +1,13 @@
 #pragma once
 
-#include "course.h"
+#include "runner.h"
 #include <QJsonObject>
 #include <QObject>
 #include <QVariantMap>
 
 class Backend : public QObject {
     Q_OBJECT
+    Q_PROPERTY(Runner *runner READ runner CONSTANT)
     Q_PROPERTY(QStringList titles READ titles CONSTANT)
     Q_PROPERTY(QString courseError READ courseError CONSTANT)
     Q_PROPERTY(QString progressError READ progressError NOTIFY changed)
@@ -26,6 +27,8 @@ public:
     explicit Backend(const QString &directory = {}, QObject *parent = nullptr);
     int count() const { return m_count; }
     Q_INVOKABLE void primaryAction() { ++m_count; emit countChanged(); }
+    Runner *runner() { return &m_runner; }
+    Q_INVOKABLE void runExample();
     QStringList titles() const;
     QString courseError() const { return m_course.error(); }
     QString progressError() const { return m_progressError; }
@@ -57,6 +60,7 @@ private:
     bool passed(const Lesson &lesson, const QJsonObject &answers) const;
 
     Course m_course;
+    Runner m_runner;
     QString m_directory;
     QString m_progressError;
     QJsonObject m_progress;

@@ -215,6 +215,21 @@ private slots:
                  course.lessons()[3].id);
     }
 
+    void runAndRejectExamplesAsynchronously() {
+        QTemporaryDir dir;
+        Backend reader(dir.path());
+        reader.runExample();
+        QVERIFY(reader.runner()->busy());
+        reader.openLesson(3);
+        QCOMPARE(reader.runner()->lesson(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
+        QVERIFY(reader.runner()->output().contains("乘客｜阿禾"));
+        reader.openPage(2);
+        reader.runExample();
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
+        QVERIFY(reader.runner()->output().contains("E0382"));
+    }
+
     void corruptProgressSurvivesNavigation() {
         QTemporaryDir dir;
         const auto path = dir.filePath("progress.json");
