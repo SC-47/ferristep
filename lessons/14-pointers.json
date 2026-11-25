@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "哪一種連結能找到父節點，但不保證它一直活著？",
+    "options": [
+      "Box",
+      "強 Rc",
+      "Weak"
+    ],
+    "correct": 2,
+    "explanation": "Weak::upgrade 回傳 Option，允許被觀察者先消失。"
+  },
+  {
+    "prompt": "持有讀守衛時呼叫同一 RefCell 的 borrow_mut()，能編譯嗎？",
+    "options": [
+      "能，執行到此會恐慌",
+      "不能，必定有靜態借用錯誤"
+    ],
+    "correct": 0,
+    "explanation": "RefCell 在執行期檢查內部借用，守衛重疊使 borrow_mut 恐慌。"
+  },
+  {
+    "prompt": "Rc::clone(&notes) 複製了什麼？",
+    "options": [
+      "整份筆記文字",
+      "一個指向同份資料的強把手",
+      "一個永不失效的弱把手"
+    ],
+    "correct": 1,
+    "explanation": "強計數加一，底層資料仍只有一份。"
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "路線還要再用，又只需讀取各站，選哪種遍歷？",
+    "options": [
+      "for s in route",
+      "for s in &mut route",
+      "for s in &route"
+    ],
+    "correct": 2,
+    "explanation": "共享借讀足以讀站名，集合與字串仍由 route 擁有。"
+  },
+  {
+    "prompt": "只在失敗範例前面加 stops.reserve(100)，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "push 的可變借用仍與稍後使用的 first 重疊，容量資訊不改變簽名。"
+  },
+  {
+    "prompt": "報表必須比 route 活得久，哪種鍵最直接？",
+    "options": [
+      "指向 route 內部的 &str",
+      "表自己擁有的 String",
+      "元素借用的借用"
+    ],
+    "correct": 1,
+    "explanation": "擁有的鍵可獨立清理；移入或依需要複製即可解除對原路線的依賴。"
+  }
+]

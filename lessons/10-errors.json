@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "對 Result 使用 ?，遇到 Err 時會如何？",
+    "options": [
+      "略過該行",
+      "從目前函式或閉包提前傳回相容的錯誤",
+      "永遠恐慌"
+    ],
+    "correct": 1,
+    "explanation": "? 傳播失敗，必要時透過 From 轉換錯誤型別。"
+  },
+  {
+    "prompt": "把 platform 改成回傳 u16 並保留 parse()? 與尾端 n，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "單純的 u16 無法承接 Result 的失敗路徑。"
+  },
+  {
+    "prompt": "讓不同介面針對輸入錯誤做不同補救，解析層最好回傳什麼？",
+    "options": [
+      "帶有原因的 Result",
+      "固定顯示訊息後終止",
+      "一律回傳零"
+    ],
+    "correct": 0,
+    "explanation": "保留結構化原因讓了解情境的呼叫端選擇政策。"
+  }
+]

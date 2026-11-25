@@ -30,5 +30,45 @@
   {
     "id": "07-enums",
     "title": "列舉與比對：把可能性寫全"
+  },
+  {
+    "id": "08-modules",
+    "title": "模組與 crate：守住設計邊界"
+  },
+  {
+    "id": "09-collections",
+    "title": "集合：成長中的緩衝區"
+  },
+  {
+    "id": "10-errors",
+    "title": "錯誤：把失敗交到合適的一層"
+  },
+  {
+    "id": "11-traits",
+    "title": "泛型與 trait：誰選擇實作"
+  },
+  {
+    "id": "12-lifetimes",
+    "title": "生命週期：替借用關係命名"
+  },
+  {
+    "id": "13-closures",
+    "title": "閉包與迭代器：把環境帶上路"
+  },
+  {
+    "id": "14-pointers",
+    "title": "智慧指標：共享的成本"
+  },
+  {
+    "id": "15-threads",
+    "title": "並行：跨越執行緒的證明"
+  },
+  {
+    "id": "16-advanced",
+    "title": "進階一瞥：安全介面的背後"
+  },
+  {
+    "id": "17-field-guide",
+    "title": "結語：所有權速查表"
   }
 ]

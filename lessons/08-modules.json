@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "use seats::Seat 的作用是哪一項？",
+    "options": [
+      "把 seats.rs 加入編譯",
+      "把 Seat 名稱引入目前作用域",
+      "把欄位公開"
+    ],
+    "correct": 1,
+    "explanation": "use 是名稱匯入；模組由 mod 宣告納入樹中。"
+  },
+  {
+    "prompt": "在 main 直接寫 seats::Seat(0) 能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "公開了型別，元組結構的欄位與建構子仍受私有可見性限制。"
+  },
+  {
+    "prompt": "只想讓同一 crate 內其他模組使用某函式，選什麼？",
+    "options": [
+      "pub(crate)",
+      "pub",
+      "pub use"
+    ],
+    "correct": 0,
+    "explanation": "pub(crate) 將可見範圍限制在目前的編譯單位。"
+  }
+]

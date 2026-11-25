@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "shorter 兩個輸入都用 'a，要求什麼？",
+    "options": [
+      "兩個 String 同一行建立",
+      "兩個擁有者同時銷毀",
+      "兩個借用都足以涵蓋結果的使用"
+    ],
+    "correct": 2,
+    "explanation": "共同範圍能比任一擁有者實際存活時間短。"
+  },
+  {
+    "prompt": "把函式局部建立的 String 借成 &'static str 返回，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "標註不延長配置；局部擁有者在函式返回時清理。"
+  },
+  {
+    "prompt": "String: 'static 說明什麼？",
+    "options": [
+      "String 永不被清理",
+      "此型別無須依賴短期外部借用",
+      "String 只存放字面值"
+    ],
+    "correct": 1,
+    "explanation": "這是型別約束；擁有值仍可隨時被合法地 drop。"
+  }
+]
