@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ferrous
+Comment=One line on what it does
+Exec=ferrous %f
+Icon=ferrous
+Terminal=false
+Categories=Utility;
+StartupWMClass=ferrous
