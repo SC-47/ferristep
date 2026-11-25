@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(ferrous LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -30,6 +30,15 @@ add_executable(ferrous_tests tests/ferrous_tests.cpp src/resources.qrc)
 target_link_libraries(ferrous_tests PRIVATE ferrous_core Qt6::Test)
 add_test(NAME ferrous_tests COMMAND ferrous_tests)
 set_tests_properties(ferrous_tests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+
+add_executable(course_tests tests/course_tests.cpp)
+target_link_libraries(course_tests PRIVATE ferrous_core Qt6::Test)
+add_test(NAME course_tests COMMAND course_tests)
+
+file(GLOB lesson_files CONFIGURE_DEPENDS lessons/*.md lessons/*.json)
+foreach(target ferrous ferrous_tests course_tests)
+  qt_add_resources(${target} ${target}_curriculum PREFIX "/" BASE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${lesson_files})
+endforeach()
 
 # `cmake --install build --prefix ~/.local` puts the app in the launcher
 # before it is packaged; a package installs the same files under /usr.
