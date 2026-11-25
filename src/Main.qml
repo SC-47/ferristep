@@ -10,7 +10,7 @@ ApplicationWindow {
     minimumWidth: 650
     minimumHeight: 440
     visible: true
-    title: "Ferrous"
+    title: qsTr("Ferris Step")
     color: theme.background
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent

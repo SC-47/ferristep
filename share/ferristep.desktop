@@ -1,14 +1,15 @@
 [Desktop Entry]
 Type=Application
-Name=Ferrous
-Name[zh_TW]=Ferrous
+Name=Ferris Step
+Name[zh_TW]=費里斯踏步
+Name[da]=Ferris Step
 Comment=Learn Rust through ownership diagrams, quizzes and runnable examples
 Comment[zh_TW]=透過所有權圖解、測驗與可執行範例，逐步學習 Rust
 Comment[da]=Lær Rust med ejerskabsdiagrammer, quizzer og kørbare eksempler
-Exec=ferrous
-Icon=ferrous
+Exec=ferristep
+Icon=ferristep
 Terminal=false
 Categories=Education;ComputerScience;
 Keywords=Rust;Programming;Ownership;
 Keywords[zh_TW]=Rust;程式設計;所有權;借用;
-StartupWMClass=ferrous
+StartupWMClass=ferristep

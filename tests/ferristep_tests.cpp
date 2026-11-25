@@ -164,7 +164,7 @@ QMap<QString, bool> translatables(const QString &folder, QStringList *problems) 
 
 } // namespace
 
-class FerrousTests : public QObject {
+class FerristepTests : public QObject {
     Q_OBJECT
 
 private slots:
@@ -499,5 +499,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(FerrousTests)
-#include "ferrous_tests.moc"
+QTEST_MAIN(FerristepTests)
+#include "ferristep_tests.moc"

@@ -1,4 +1,4 @@
-// Ferrous — a keyboard-driven Rust course.
+// Ferris Step — a keyboard-driven Rust course.
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -18,14 +18,14 @@
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-    app.setApplicationName("ferrous");
+    app.setApplicationName("ferristep");
     app.setApplicationVersion("0.1.0");
 
-    // Matches the window to ferrous.desktop, so the compositor (Wayland app_id)
+    // Matches the window to ferristep.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
     // a run from build/, and needs qt6-svg's icon engine.
-    app.setDesktopFileName("ferrous");
-    app.setWindowIcon(QIcon::fromTheme("ferrous", QIcon(":/ferrous.svg")));
+    app.setDesktopFileName("ferristep");
+    app.setWindowIcon(QIcon::fromTheme("ferristep", QIcon(":/ferristep.svg")));
 
     QQuickStyle::setStyle("Material");
 

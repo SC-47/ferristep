@@ -1,6 +1,6 @@
-![Ferrous 顯示所有權課程、Rust 原始碼及本機執行結果](docs/screenshot.png)
+![Ferris Step 顯示所有權課程、Rust 原始碼及本機執行結果](docs/screenshot.png)
 
-# Ferrous
+# Ferris Step
 
 給熟悉函數式程式設計、第一次離開垃圾回收環境的讀者。十八堂繁體中文課從一張車票的生命週期出發，逐步介紹移動、借用、生命週期、泛型與並行，最後用茶單程式串起整套所有權模型。教材、圖解、範例及測驗均隨單一執行檔提供，可離線閱讀。
 
@@ -18,7 +18,7 @@ bin/test
 cmake --install build --prefix ~/.local
 ```
 
-安裝後在 Omarchy 的應用程式啟動器搜尋 **Ferrous**。學習記錄以 JSON 原子寫入 `~/.local/share/ferrous/progress.json`，若設定 `XDG_DATA_HOME` 則跟隨該位置。範例在獨立暫存目錄中以 Rust 2021 edition 編譯，先尋找 `~/.cargo/bin/rustc`，再查詢 `PATH`。
+安裝後在 Omarchy 的應用程式啟動器搜尋 **Ferris Step**。學習記錄以 JSON 原子寫入 `~/.local/share/ferristep/progress.json`，若設定 `XDG_DATA_HOME` 則跟隨該位置。範例在獨立暫存目錄中以 Rust 2021 edition 編譯，先尋找 `~/.cargo/bin/rustc`，再查詢 `PATH`。
 
 ## 鍵盤操作
 

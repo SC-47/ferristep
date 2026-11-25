@@ -33,7 +33,7 @@ Rectangle {
                     }
                 }
             }
-            Label { text: "Ferrous"; font.pixelSize: 26; font.weight: Font.Bold; font.letterSpacing: -1 }
+            Label { text: qsTr("Ferris Step"); font.pixelSize: 26; font.weight: Font.Bold; font.letterSpacing: -1 }
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.12) }
         Label {

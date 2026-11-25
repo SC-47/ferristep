@@ -37,5 +37,6 @@
   "Try again": "重新作答",
   "Try another answer": "再想一想",
   "Unexpected compilation success": "範例意外通過編譯",
-  "rustc is missing. Install Rust to run the examples.": "找不到 rustc。請安裝 Rust 以執行範例。"
+  "rustc is missing. Install Rust to run the examples.": "找不到 rustc。請安裝 Rust 以執行範例。",
+  "Ferris Step": "費里斯踏步"
 }

@@ -37,5 +37,6 @@
   "Try again": "Prøv igen",
   "Try another answer": "Prøv et andet svar",
   "Unexpected compilation success": "Kompileringen lykkedes uventet",
-  "rustc is missing. Install Rust to run the examples.": "rustc mangler. Installér Rust for at køre eksemplerne."
+  "rustc is missing. Install Rust to run the examples.": "rustc mangler. Installér Rust for at køre eksemplerne.",
+  "Ferris Step": "Ferris Step"
 }

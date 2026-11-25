@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <title>Ferrous</title>
+  <title>Ferris Step</title>
   <rect width="64" height="64" rx="10" fill="#ffd60a"/>
   <path d="M16 16h32v8H16zm0 13h23v8H16zm0 13h11v8H16z" fill="#17181b"/>
 </svg>

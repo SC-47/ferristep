@@ -37,5 +37,6 @@
   "Try again": "Try again",
   "Try another answer": "Try another answer",
   "Unexpected compilation success": "Unexpected compilation success",
-  "rustc is missing. Install Rust to run the examples.": "rustc is missing. Install Rust to run the examples."
+  "rustc is missing. Install Rust to run the examples.": "rustc is missing. Install Rust to run the examples.",
+  "Ferris Step": "Ferris Step"
 }
