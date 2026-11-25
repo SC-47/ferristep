@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "Some(0) 與 None 的差別為何？",
+    "options": [
+      "一樣都是假值",
+      "前者確實量到零",
+      "後者代表零度"
+    ],
+    "correct": 1,
+    "explanation": "變體先區分有值與空缺，零屬於有效的量測結果。"
+  },
+  {
+    "prompt": "移除 match 的 Warming 分支，沒有萬用分支，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "窮盡性檢查發現 Warming 沒有對應結果。"
+  },
+  {
+    "prompt": "為何 Option<&i32> 能與 &i32 一樣大？",
+    "options": [
+      "標籤放進 GC 標頭",
+      "所有列舉都不占空間",
+      "有效參考保留了空指標這種圖樣"
+    ],
+    "correct": 2,
+    "explanation": "編碼 None 可使用有效參考不可能出現的空指標。"
+  }
+]

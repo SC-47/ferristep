@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "「北A站」的 len() 是多少？",
+    "options": [
+      "3",
+      "7",
+      "9"
+    ],
+    "correct": 1,
+    "explanation": "UTF-8 位元組數為 3 + 1 + 3。"
+  },
+  {
+    "prompt": "假設 s 是 String，let x = s[0]; 能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "String 沒有整數索引介面。先選位元組或 Unicode 純量等單位。"
+  },
+  {
+    "prompt": "&str 要描述哪兩項資訊？",
+    "options": [
+      "起點與位元組數",
+      "起點與配置容量",
+      "所有者與引用計數"
+    ],
+    "correct": 0,
+    "explanation": "它描述一段已驗證有效的 UTF-8 資料，底層配置由別處管理。"
+  }
+]

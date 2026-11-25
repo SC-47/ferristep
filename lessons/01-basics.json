@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "讓文字 hours 變成同名的整數應使用？",
+    "options": [
+      "重新以 let 綁定",
+      "將原文字宣告 mut 再塞入整數",
+      "加上分號"
+    ],
+    "correct": 0,
+    "explanation": "遮蔽建立新綁定，允許新型別。mut 允許在同一位置寫入該位置的型別。"
+  },
+  {
+    "prompt": "quote 的末行改為 hours * rate;，原函式能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "分號丟棄乘法結果，區塊傳出 ()，與宣告的 i32 不符。"
+  },
+  {
+    "prompt": "只想先檢查專案型別，應下哪個指令？",
+    "options": [
+      "cargo new",
+      "cargo run",
+      "cargo check"
+    ],
+    "correct": 2,
+    "explanation": "cargo check 檢查程式，省去產生最終可執行檔的步驟。"
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "同一個 String 的兩個共享參考可以同時閱讀嗎？",
+    "options": [
+      "可以，兩者都只要求讀權",
+      "不行，一個值只能有一個參考",
+      "僅限不同執行緒"
+    ],
+    "correct": 0,
+    "explanation": "擁有者唯一與讀者唯一是不同條件。共享借用可以重疊。"
+  },
+  {
+    "prompt": "把失敗範例的 println! 移到 push 前面，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 0,
+    "explanation": "label 最後一次使用已在寫入之前，共享借用毋須跨越 push。"
+  },
+  {
+    "prompt": "已知切片前後兩段不相交，要分別修改時用什麼？",
+    "options": [
+      "對整段借兩次 &mut",
+      "split_at_mut",
+      "複製後只改副本"
+    ],
+    "correct": 1,
+    "explanation": "split_at_mut 把不重疊條件收在安全介面中，交出兩個可同時使用的可變切片。"
+  }
+]

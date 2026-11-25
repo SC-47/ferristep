@@ -1,0 +1,34 @@
+[
+  {
+    "id": "00-map",
+    "title": "序：為什麼是 Rust"
+  },
+  {
+    "id": "01-basics",
+    "title": "基礎：讓區塊交出值"
+  },
+  {
+    "id": "02-memory",
+    "title": "記憶體模型：值住在哪裡"
+  },
+  {
+    "id": "03-ownership",
+    "title": "所有權：逐行追蹤權限"
+  },
+  {
+    "id": "04-borrow",
+    "title": "借用：誰能在這一刻改寫"
+  },
+  {
+    "id": "05-slices",
+    "title": "切片：String 與 &str"
+  },
+  {
+    "id": "06-structs",
+    "title": "結構與方法：接收者的承諾"
+  },
+  {
+    "id": "07-enums",
+    "title": "列舉與比對：把可能性寫全"
+  }
+]

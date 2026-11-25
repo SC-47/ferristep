@@ -1,0 +1,31 @@
+[
+  {
+    "prompt": "執行 let second = first 後，哪個圖正確？",
+    "options": [
+      "兩個可用把手各管同一塊堆積",
+      "second 負責原先的堆積配置",
+      "整數必須搬到另一塊堆積"
+    ],
+    "correct": 1,
+    "explanation": "移走的是 Box 的所有權；它指向的配置並未因賦值而重配。"
+  },
+  {
+    "prompt": "在範例末尾讀取 *first，能編譯嗎？",
+    "options": [
+      "能",
+      "不能"
+    ],
+    "correct": 1,
+    "explanation": "Box 沒有 Copy，first 已移出；sample 是另一個可獨立使用的整數。"
+  },
+  {
+    "prompt": "希望在工作區塊結束前釋放守衛，該怎麼做？",
+    "options": [
+      "等待 GC",
+      "複製守衛",
+      "把守衛交給 drop"
+    ],
+    "correct": 2,
+    "explanation": "drop 取得所有權，呼叫結束便能執行清理。"
+  }
+]
