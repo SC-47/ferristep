@@ -1,4 +1,4 @@
-![Ferris Step 顯示所有權課程、Rust 原始碼及本機執行結果](docs/screenshot.png)
+![Ferris Step 第 00 課以表格對照五種語言的程式典範與記憶體管理方式](docs/screenshot.png)
 
 # Ferris Step
 
