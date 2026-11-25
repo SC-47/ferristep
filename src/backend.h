@@ -21,12 +21,9 @@ class Backend : public QObject {
     Q_PROPERTY(int selected READ selected NOTIFY changed)
     Q_PROPERTY(bool checked READ checked NOTIFY changed)
     Q_PROPERTY(bool correct READ correct NOTIFY changed)
-    Q_PROPERTY(int count READ count NOTIFY countChanged)
 
 public:
     explicit Backend(const QString &directory = {}, QObject *parent = nullptr);
-    int count() const { return m_count; }
-    Q_INVOKABLE void primaryAction() { ++m_count; emit countChanged(); }
     Runner *runner() { return &m_runner; }
     Q_INVOKABLE void runExample();
     QStringList titles() const;
@@ -50,7 +47,6 @@ public:
 
 signals:
     void changed();
-    void countChanged();
 
 private:
     const Question *currentQuestion() const;
@@ -68,5 +64,4 @@ private:
     int m_page = 0;
     int m_selected = -1;
     bool m_checked = false;
-    int m_count = 0;
 };

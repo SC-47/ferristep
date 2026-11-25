@@ -170,13 +170,6 @@ class FerrousTests : public QObject {
 private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
 
-    void primaryActionCounts() {
-        QTemporaryDir progress;
-        Backend backend(progress.path());
-        backend.primaryAction();
-        QCOMPARE(backend.count(), 1);
-    }
-
     void quizProgressRoundTrip() {
         QTemporaryDir dir;
         Backend reader(dir.path());
@@ -439,6 +432,7 @@ private slots:
     }
 
     void windowLoadsAndAnswersTheKeyboard() {
+        QTest::failOnWarning(QRegularExpression(".*"));
         // A temp language and theme, so the test never depends on the desktop's.
         QTemporaryDir dir;
         Translator translator(dir.path() + "/language");
@@ -464,16 +458,29 @@ private slots:
         window->requestActivate();
         QVERIFY(QTest::qWaitForWindowActive(window));
 
-        auto *count = item(window->contentItem(), "count");
-        QVERIFY(count);
+        auto *heading = item(window->contentItem(), "pageTitle");
+        QVERIFY(heading);
+        QVERIFY(heading->property("text").toString().contains("車票"));
+        QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
+        QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("done"), 30000);
+        QTest::keyClick(window, Qt::Key_J);
+        QCOMPARE(backend.lesson(), 1);
+        QTest::keyClick(window, Qt::Key_Up);
+        QCOMPARE(backend.lesson(), 0);
+        QTest::keyClick(window, Qt::Key_N);
+        QCOMPARE(backend.page(), 1);
+        QTest::keyClick(window, Qt::Key_P);
+        QCOMPARE(backend.page(), 0);
+        for (int i = 0; i < backend.readingPages(); ++i)
+            QTest::keyClick(window, Qt::Key_Space);
+        QTest::keyClick(window, Qt::Key_2);
         QTest::keyClick(window, Qt::Key_Space);
-        QCOMPARE(count->property("text").toString(), QString("1 press"));
+        QVERIFY(backend.checked());
+        QVERIFY(!backend.correct());
+        QTest::keyClick(window, Qt::Key_1);
         QTest::keyClick(window, Qt::Key_Space);
-        QCOMPARE(count->property("text").toString(), QString("2 presses"));
-        QCOMPARE(backend.count(), 2);
-
-        // The caption reads on the accent: black on the fallback yellow.
-        auto *button = item(window->contentItem(), "countButton");
+        QVERIFY(backend.correct());
+        auto *button = item(window->contentItem(), "primaryButton");
         QVERIFY(button);
         QCOMPARE(button->property("contentItem").value<QQuickItem *>()->property("color").value<QColor>(),
                  theme.accentForeground());
@@ -481,6 +488,8 @@ private slots:
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, '?');
         QTRY_VERIFY(help->property("opened").toBool());
+        QTest::keyClick(window, Qt::Key_J);
+        QCOMPARE(backend.lesson(), 0);
         // A Material popup animates out: `opened` drops at once, `visible` after.
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!help->property("visible").toBool());

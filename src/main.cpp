@@ -1,4 +1,4 @@
-// ferrous — one line on what it does.
+// Ferrous — a keyboard-driven Rust course.
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -8,6 +8,8 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTimer>
+#include <QTemporaryDir>
+#include <memory>
 #include <QUrl>
 
 #include "backend.h"
@@ -33,7 +35,14 @@ int main(int argc, char *argv[]) {
     app.installTranslator(&translator);
 
     Theme theme;
-    Backend backend;
+    // Offscreen previews may press quiz keys. Keep them out of the learner's journal.
+    std::unique_ptr<QTemporaryDir> preview;
+    if (qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT")) {
+        preview = std::make_unique<QTemporaryDir>();
+        if (!preview->isValid())
+            return 1;
+    }
+    Backend backend(preview ? preview->path() : QString());
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);

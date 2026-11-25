@@ -5,63 +5,193 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: win
-    width: 960
-    height: 680
-    minimumWidth: 640
-    minimumHeight: 460
+    width: 1140
+    height: 800
+    minimumWidth: 650
+    minimumHeight: 440
     visible: true
     title: "Ferrous"
     color: theme.background
-
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent
     Material.background: theme.background
     Material.foreground: theme.foreground
 
-    readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
+    readonly property bool rightToLeft: Qt.locale(translator.language).textDirection === Qt.RightToLeft
+    readonly property bool hasCourse: backend.titles.length > 0
+    readonly property bool isQuiz: hasCourse && backend.page >= backend.readingPages
+    readonly property int small: Math.max(13, theme.textSize - 3)
+    readonly property int sideMargin: width < 800 ? 18 : 36
+    readonly property int location: backend.lesson * 1000 + backend.page
+    onLocationChanged: if (scroll) scroll.contentY = 0
 
-    Shortcut { sequence: "?"; onActivated: help.opened ? help.close() : help.open() }
-    Shortcut { sequence: "Q"; onActivated: Qt.quit() }
-    Shortcut { sequence: "Space"; onActivated: backend.primaryAction() }
+    function scrollByScreen(direction) {
+        scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height,
+                                    scroll.contentY + direction * scroll.height * 0.82))
+    }
+    function nextLabel() {
+        if (!isQuiz)
+            return backend.page + 1 === backend.readingPages ? qsTr("Start quiz") : qsTr("Next page")
+        if (!backend.checked) return qsTr("Check answer")
+        if (!backend.correct) return qsTr("Try again")
+        if (backend.page + 1 < backend.readingPages + backend.questionCount) return qsTr("Next question")
+        if (!backend.completed.includes(backend.titles[backend.lesson])) return qsTr("Continue quiz")
+        return backend.lesson + 1 === backend.titles.length ? qsTr("Review lesson") : qsTr("Next lesson")
+    }
 
-    // Right-to-left languages mirror the window; the Translator sets the
-    // application's layout direction.
+    Shortcut { sequence: "?"; onActivated: help.visible ? help.close() : help.open() }
+    Shortcut { sequence: "Q"; onActivated: win.close() }
+    Shortcut { sequence: "J"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson + 1) }
+    Shortcut { sequence: "Down"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson + 1) }
+    Shortcut { sequence: "K"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson - 1) }
+    Shortcut { sequence: "Up"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson - 1) }
+    Shortcut { sequence: "N"; enabled: !help.visible; onActivated: backend.openPage(backend.page + 1) }
+    Shortcut { sequence: "P"; enabled: !help.visible; onActivated: backend.openPage(backend.page - 1) }
+    Shortcut { sequence: "PgDown"; enabled: !help.visible; onActivated: win.scrollByScreen(1) }
+    Shortcut { sequence: "PgUp"; enabled: !help.visible; onActivated: win.scrollByScreen(-1) }
+    Shortcut { sequence: "Space"; enabled: !help.visible; onActivated: backend.advance() }
+    Shortcut { sequence: "Ctrl+R"; enabled: !help.visible; onActivated: backend.runExample() }
+    Shortcut { sequence: "1"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(0) }
+    Shortcut { sequence: "2"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(1) }
+    Shortcut { sequence: "3"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(2) }
+    Shortcut { sequence: "4"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(3) }
+
+    component BodyText: Text {
+        Layout.fillWidth: true
+        visible: text.length > 0
+        textFormat: Text.MarkdownText
+        wrapMode: Text.Wrap
+        font.pixelSize: Math.max(17, theme.textSize + 1)
+        color: theme.foreground
+    }
+
     Item {
         anchors.fill: parent
         LayoutMirroring.enabled: win.rightToLeft
         LayoutMirroring.childrenInherit: true
-
-        // The app's one job goes here.
-        ColumnLayout {
-            anchors.centerIn: parent
-            spacing: 24
-
-            Label {
-                objectName: "count"
-                Layout.alignment: Qt.AlignHCenter
-                text: qsTr("%Ln presses", "", backend.count)
-                font.pixelSize: 32
-            }
-
-            Button {
-                id: countButton
-                objectName: "countButton"
-                Layout.alignment: Qt.AlignHCenter
-                text: qsTr("Count")
-                highlighted: true
-                // Material.roundedScale isn't inherited, and takes a binding,
-                // not a literal number.
-                Material.roundedScale: theme.radius
-                focusPolicy: Qt.NoFocus
-                onClicked: backend.primaryAction()
-                // A highlighted button colors its caption by Material's own
-                // rule, not Material.foreground, so it can't read on every accent.
-                contentItem: Label {
-                    text: countButton.text
-                    font: countButton.font
-                    color: theme.accentForeground
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+        RowLayout {
+            anchors.fill: parent
+            spacing: 0
+            CourseRail { Layout.preferredWidth: win.width < 800 ? 174 : 238; Layout.fillHeight: true }
+            Rectangle { implicitWidth: 1; Layout.fillHeight: true; color: Qt.alpha(theme.foreground, 0.16) }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumWidth: 0
+                spacing: 0
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 74
+                    Layout.leftMargin: win.sideMargin
+                    Layout.rightMargin: win.sideMargin
+                    spacing: 12
+                    Label {
+                        text: qsTr("Lesson %1").arg(String(backend.lesson).padStart(2, "0"))
+                        color: theme.accent
+                        font.bold: true
+                        font.pixelSize: win.small
+                    }
+                    Rectangle { implicitWidth: 1; implicitHeight: 18; color: Qt.alpha(theme.foreground, 0.25) }
+                    Label {
+                        Layout.fillWidth: true
+                        text: backend.titles[backend.lesson] || ""
+                        elide: Text.ElideRight
+                        font.pixelSize: win.small
+                    }
+                    ReaderButton {
+                        compact: true
+                        text: "?"
+                        Accessible.name: qsTr("Keyboard shortcuts")
+                        onClicked: help.open()
+                    }
+                }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.12) }
+                Label {
+                    Layout.fillWidth: true
+                    visible: text.length > 0
+                    text: backend.courseError ? qsTr("Could not load lesson data: %1").arg(backend.courseError)
+                        : backend.progressError ? qsTr("Could not read or save progress: %1").arg(backend.progressError)
+                        : !backend.runner.available ? qsTr("rustc is missing. Install Rust to run the examples.") : ""
+                    wrapMode: Text.Wrap
+                    padding: 10
+                    font.bold: true
+                    background: Rectangle { color: Qt.alpha(theme.colors.red, 0.16) }
+                }
+                Flickable {
+                    id: scroll
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    contentWidth: width
+                    contentHeight: article.implicitHeight + 56
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar {}
+                    ColumnLayout {
+                        id: article
+                        width: Math.min(840, scroll.width - 2 * win.sideMargin)
+                        x: (scroll.width - width) / 2
+                        y: 24
+                        spacing: 16
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+                            Label {
+                                text: win.isQuiz ? qsTr("Question %1 of %2").arg(backend.page - backend.readingPages + 1).arg(backend.questionCount)
+                                     : qsTr("Reading %1 of %2").arg(backend.page + 1).arg(backend.readingPages)
+                                font.pixelSize: win.small
+                                color: theme.accent
+                                font.bold: true
+                            }
+                            Item { Layout.fillWidth: true }
+                            ReaderButton {
+                                compact: true
+                                visible: win.hasCourse && !win.isQuiz
+                                text: qsTr("Quiz")
+                                onClicked: backend.openPage(backend.readingPages)
+                            }
+                        }
+                        Label {
+                            objectName: "pageTitle"
+                            Layout.fillWidth: true
+                            textFormat: Text.PlainText
+                            text: win.isQuiz ? backend.question.prompt || "" : backend.reading.title || ""
+                            wrapMode: Text.Wrap
+                            font.pixelSize: win.isQuiz ? Math.max(22, theme.textSize + 7) : Math.max(28, theme.textSize + 12)
+                            font.bold: true
+                        }
+                        BodyText { text: backend.reading.before || "" }
+                        ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code }
+                        BodyText { text: backend.reading.after || "" }
+                        QuizPane { Layout.fillWidth: true; visible: win.isQuiz }
+                    }
+                }
+                Connections {
+                    target: backend.runner
+                    function onChanged() {
+                        if (!example.hasOutput || !example.visible) return
+                        Qt.callLater(function() {
+                            if (example.hasOutput && example.visible)
+                                scroll.contentY = Math.max(0, Math.min(scroll.contentHeight - scroll.height,
+                                    article.y + example.y + example.outputTop - 18))
+                        })
+                    }
+                }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Qt.alpha(theme.foreground, 0.15) }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: win.sideMargin
+                    Layout.rightMargin: win.sideMargin
+                    Layout.topMargin: 12
+                    Layout.bottomMargin: 12
+                    ReaderButton { text: qsTr("Previous"); enabled: backend.page > 0; onClicked: backend.openPage(backend.page - 1) }
+                    Item { Layout.fillWidth: true }
+                    ReaderButton {
+                        objectName: "primaryButton"
+                        primary: true
+                        text: win.nextLabel()
+                        enabled: win.hasCourse && (!win.isQuiz || backend.selected >= 0)
+                        onClicked: backend.advance()
+                    }
                 }
             }
         }
@@ -71,39 +201,34 @@ ApplicationWindow {
         id: help
         objectName: "help"
         anchors.centerIn: Overlay.overlay
+        width: Math.min(490, win.width - 40)
+        Overlay.modal: Rectangle { color: Qt.alpha(theme.colors.darker_background || theme.background, 0.8) }
         modal: true
         focus: true
-        padding: 24
-        background: Rectangle {
-            color: theme.background
-            border.color: theme.colors.selection
-            radius: theme.radius
-        }
-
-        ColumnLayout {
-            spacing: 8
-            // A popup is not an Item and doesn't inherit the window's
-            // mirroring, so its content opts in.
+        padding: 22
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Rectangle { color: theme.background; border.color: theme.accent; radius: theme.radius }
+        contentItem: ColumnLayout {
+            spacing: 9
             LayoutMirroring.enabled: win.rightToLeft
             LayoutMirroring.childrenInherit: true
-
+            RowLayout {
+                Layout.fillWidth: true
+                Label { Layout.fillWidth: true; text: qsTr("Keyboard shortcuts"); font.bold: true; font.pixelSize: 23 }
+                ReaderButton { compact: true; text: qsTr("Close"); onClicked: help.close() }
+            }
             Repeater {
                 model: [
-                    { keys: "Space", action: qsTr("Count one more") },
-                    { keys: "?", action: qsTr("Show or hide the shortcuts") },
-                    { keys: "Q", action: qsTr("Quit") }
+                    ["J / ↓", qsTr("Next lesson")], ["K / ↑", qsTr("Previous lesson")],
+                    ["N / P", qsTr("Next / previous page")], ["PgDn / PgUp", qsTr("Scroll the page")],
+                    ["1 – 4", qsTr("Select an answer")], ["Space", qsTr("Check answer or continue")],
+                    ["Ctrl+R", qsTr("Run this example")], ["? / Esc", qsTr("Toggle / close shortcuts")], ["Q", qsTr("Quit")]
                 ]
                 delegate: RowLayout {
                     required property var modelData
-                    spacing: 24
-
-                    Label {
-                        Layout.preferredWidth: 64
-                        text: modelData.keys
-                        color: theme.accent
-                        font.bold: true
-                    }
-                    Label { text: modelData.action }
+                    Layout.fillWidth: true
+                    Label { Layout.preferredWidth: 124; text: modelData[0]; font.family: "monospace"; color: theme.accent }
+                    Label { Layout.fillWidth: true; text: modelData[1]; wrapMode: Text.Wrap }
                 }
             }
         }

@@ -1,8 +1,13 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
+        <file>CourseRail.qml</file>
+        <file>ExamplePanel.qml</file>
+        <file>QuizPane.qml</file>
+        <file>ReaderButton.qml</file>
         <file alias="ferrous.svg">../share/ferrous.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
+        <file>i18n/zh-TW.json</file>
         <file alias="i18n/da.json">i18n/da.json</file>
     </qresource>
 </RCC>
