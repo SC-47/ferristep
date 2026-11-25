@@ -251,6 +251,15 @@ private slots:
         QCOMPARE(theme.radius(), 0);
     }
 
+    void readerTextFollowsDesktopSize() {
+        QTemporaryDir dir;
+        Theme theme(dir.path());
+        QCOMPARE(theme.textSize(), 12);
+        QVERIFY(QDir(dir.path()).mkpath("config"));
+        QVERIFY(write(dir.filePath("config/shell.toml"), "[font]\nbase-size = 20 # large\n"));
+        QTRY_COMPARE(theme.textSize(), 20);
+    }
+
     void themeReadsThePalette() {
         QTemporaryDir dir;
         QVERIFY(QDir(dir.path()).mkpath("theme"));

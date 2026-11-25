@@ -45,7 +45,8 @@ double luminance(const QColor &c) {
 
 Theme::Theme(const QString &directory, QObject *parent, const QString &hyprctl, const QString &hyprlandEvents)
     : QObject(parent),
-      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory) {
+      m_directory(directory.isEmpty() ? QDir::homePath() + "/.local/state/omarchy/current" : directory),
+      m_shellDirectory(directory.isEmpty() ? QDir::homePath() + "/.config/omarchy" : directory + "/config") {
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(80);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_debounce.start(); });
@@ -199,6 +200,11 @@ void Theme::reload() {
         ancestor = QFileInfo(ancestor).absolutePath();
     QStringList candidates{ancestor, QFileInfo(ancestor).absolutePath(), m_directory,
                            m_directory + "/theme", m_directory + "/theme/colors.toml"};
+    QString shellAncestor = m_shellDirectory;
+    while (!QFileInfo::exists(shellAncestor) && shellAncestor != "/")
+        shellAncestor = QFileInfo(shellAncestor).absolutePath();
+    candidates << shellAncestor << m_shellDirectory << m_shellDirectory + "/shell.toml"
+               << m_directory + "/theme/shell.toml";
     candidates.removeDuplicates();
     for (const auto &path : candidates)
         if (QFileInfo::exists(path))
@@ -206,7 +212,26 @@ void Theme::reload() {
 
     const Palette palette = readThemeColors(m_directory + "/theme/colors.toml");
     const bool light = palette.colors.isEmpty() ? false : palette.light;
-    if (palette.colors != m_colors || light != m_light) {
+    int size = 12;
+    for (const auto &path : {m_directory + "/theme/shell.toml", m_shellDirectory + "/shell.toml"}) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        bool inFont = false;
+        static const QRegularExpression baseSize("^base-size\\s*=\\s*(\\d+)$");
+        while (!file.atEnd()) {
+            const QString line = QString::fromUtf8(file.readLine()).section('#', 0, 0).trimmed();
+            if (line.startsWith('['))
+                inFont = line == "[font]";
+            else if (inFont) {
+                const auto match = baseSize.match(line);
+                if (match.hasMatch() && match.captured(1).toInt() > 0)
+                    size = match.captured(1).toInt();
+            }
+        }
+    }
+    if (size != m_textSize || palette.colors != m_colors || light != m_light) {
+        m_textSize = size;
         m_colors = palette.colors;
         m_light = light;
         emit changed();
