@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Ferris Step
-Name[zh_TW]=費里斯踏步
+Name[zh_TW]=Ferris Step
 Name[da]=Ferris Step
 Comment=Learn Rust through ownership diagrams, quizzes and runnable examples
 Comment[zh_TW]=透過所有權圖解、測驗與可執行範例，逐步學習 Rust
