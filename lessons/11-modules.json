@@ -27,5 +27,15 @@
     ],
     "correct": 0,
     "explanation": "pub(crate) 將可見範圍限制在目前的編譯單位。"
+  },
+  {
+    "prompt": "JS 只匯出 reserve，呼叫者仍能改它回傳物件的 number。Rust 的 Seat 如何守住號碼？",
+    "options": [
+      "use 會自動驗證每次賦值",
+      "只准在主程式建構 Seat",
+      "限制欄位可見性並由 reserve 檢查初值"
+    ],
+    "correct": 2,
+    "explanation": "型別可公開、欄位可私有。外部拿到 Seat 後只能使用公開操作。"
   }
 ]

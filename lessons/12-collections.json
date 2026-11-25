@@ -27,5 +27,15 @@
     ],
     "correct": 1,
     "explanation": "擁有的鍵可獨立清理；移入或依需要複製即可解除對原路線的依賴。"
+  },
+  {
+    "prompt": "JS 先取出物件再向陣列 push 仍能讀它。Rust 若只要保留 Vec<i32> 原先的第一個數字，怎麼做？",
+    "options": [
+      "用 let first = stops[0] 取整數副本",
+      "借用 &stops[0] 跨過 push",
+      "把 Vec 轉成可變參考後再保留元素借用"
+    ],
+    "correct": 0,
+    "explanation": "i32 有 Copy，取出的數字有自己的位置，之後追加元素不影響它。"
   }
 ]

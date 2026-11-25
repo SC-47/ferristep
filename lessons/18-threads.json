@@ -27,5 +27,15 @@
     ],
     "correct": 2,
     "explanation": "Sync 描述共享參考跨執行緒的安全性，無法保證程式進展。"
+  },
+  {
+    "prompt": "C# 用 lock 與 WhenAll 更新後讀帳。在 Rust 哪組操作對應這兩件事？",
+    "options": [
+      "Mutex 鎖住更新，join 等工作結束",
+      "Arc 負責互斥，clone 等工作結束",
+      "move 捕獲就保證工作已完成"
+    ],
+    "correct": 0,
+    "explanation": "互斥讓兩次加一依序完成。join 讓最終讀取發生在兩個工作都完成之後。"
   }
 ]

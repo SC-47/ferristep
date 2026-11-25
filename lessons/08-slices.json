@@ -27,5 +27,15 @@
     ],
     "correct": 0,
     "explanation": "它描述一段已驗證有效的 UTF-8 資料，底層配置由別處管理。"
+  },
+  {
+    "prompt": "JS 的「北A站」.slice(0, 1) 讀出北。用 Rust 的 sign.get(..1) 會拿到什麼？",
+    "options": [
+      "Some(\"北\")",
+      "Some(\"\")",
+      "None"
+    ],
+    "correct": 2,
+    "explanation": "JS 用 UTF-16 碼元計數。Rust 的範圍以 UTF-8 位元組計數，位置 1 落在北字內部。"
   }
 ]

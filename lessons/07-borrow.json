@@ -27,5 +27,15 @@
     ],
     "correct": 1,
     "explanation": "split_at_mut 把不重疊條件收在安全介面中，交出兩個可同時使用的可變切片。"
+  },
+  {
+    "prompt": "把同一個水槽同時交給兩個可寫參數，哪個預測正確？",
+    "options": [
+      "C# 的 ref 與 Rust 的 &mut 都會自動複製水槽",
+      "C# 可傳兩次 ref，Rust 拒絕同一格的兩份 &mut",
+      "Rust 看到水量為零就准許"
+    ],
+    "correct": 1,
+    "explanation": "C# 允許兩個 ref 指向同一位置。Rust 需要證明兩個同時有效的獨占借用互不重疊。"
   }
 ]

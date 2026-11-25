@@ -27,5 +27,15 @@
     ],
     "correct": 0,
     "explanation": "兩份描述若都以擁有者身分清理，就會重複釋放同一塊緩衝區。"
+  },
+  {
+    "prompt": "JS 的 parcel 與 van 可看到同一個 label。若 Rust 櫃台還要保有包裹，估價函式只看標籤，應傳什麼？",
+    "options": [
+      "交出整個 String",
+      "複製整台車",
+      "傳 &str 暫時借讀"
+    ],
+    "correct": 2,
+    "explanation": "借讀讓估價員看見標籤，同時讓櫃台繼續擁有包裹。"
   }
 ]

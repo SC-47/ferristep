@@ -27,5 +27,15 @@
     ],
     "correct": 2,
     "explanation": "drop 取得所有權，呼叫結束便能執行清理。"
+  },
+  {
+    "prompt": "C# 把陣列參考賦給 second 後仍可讀 first。為何 Rust 範例只能從 second 讀盒內的 41？",
+    "options": [
+      "Box 是唯一擁有者，賦值會移動它",
+      "堆積內容已經清成零",
+      "每一種指標賦值都會複製內容"
+    ],
+    "correct": 0,
+    "explanation": "堆積上的整數留在原位，唯一把手的使用權已移給 second。"
   }
 ]

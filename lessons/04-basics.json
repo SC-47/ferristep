@@ -27,5 +27,15 @@
     ],
     "correct": 2,
     "explanation": "cargo check 檢查程式，省去產生最終可執行檔的步驟。"
+  },
+  {
+    "prompt": "JS 可以用 if (hours) 判斷數字是否非零。把整數工時當成 Rust 的 if 條件會怎樣？",
+    "options": [
+      "0 和正數都會當成真",
+      "編譯時需要改成 hours != 0 等布林運算式",
+      "只有輸入 0 時才會出錯"
+    ],
+    "correct": 1,
+    "explanation": "Rust 要求條件的型別是 bool。明寫比較也讓讀者看出零工時的規則。"
   }
 ]

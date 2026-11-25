@@ -39,7 +39,22 @@ class Cart(params Item[] items)
 }
 ```
 
-在呼叫端，`new Cart(new Item(120, false), new Item(80, false), new Item(200, true)).Total()` 得到 190。折扣藏在商品的方法裡，購物車只認得 `Charge()`。下一頁保留同一份需求，改把「哪些要收、每件多少、如何合計」寫成三個步驟。
+在呼叫端，`new Cart(new Item(120, false), new Item(80, false), new Item(200, true)).Total()` 得到 190。折扣藏在商品的方法裡，購物車只認得 `Charge()`。
+
+JS 若用一般物件存商品，也能用一個迴圈結帳。把同樣三件商品傳給這個函式，累計金額先變成 110，再變成 190，最後一件跳過：
+
+```javascript
+function totalOf(items) {
+  let total = 0;
+  for (const item of items) {
+    if (item.cancelled) continue;
+    total += item.price >= 100 ? item.price - 10 : item.price;
+  }
+  return total;
+}
+```
+
+下一頁把這個迴圈裡的三個決定分開：「哪些要收」、「每件多少」、「如何合計」。
 
 ---
 

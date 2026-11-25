@@ -27,5 +27,15 @@
     ],
     "correct": 2,
     "explanation": "Future 保存狀態，必須被輪詢才會推進函式本體。"
+  },
+  {
+    "prompt": "JS 呼叫 async 函式時可能立刻印出第一行，Rust 呼叫 async fn 後先保存 Future 呢？",
+    "options": [
+      "本體會在返回之前跑完",
+      "等到首次輪詢才進入本體",
+      "一定立刻在新執行緒列印"
+    ],
+    "correct": 1,
+    "explanation": "Future 保存接下來可推進的工作。執行器輪詢才會實際執行函式本體。"
   }
 ]

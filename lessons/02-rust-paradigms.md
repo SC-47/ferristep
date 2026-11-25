@@ -90,3 +90,43 @@ fn main() {
 | --- | --- |
 | C# 的泛型約束保證能呼叫 CompareTo；JS 常在呼叫時才發現缺少方法。 | 泛型函式只能依賴約束所保證的操作。傳入缺少 Ord 的型別時，呼叫點就通不過檢查。 |
 | C# 常讓不同類別實作同一介面。 | 可擴充的一組實作用 trait；若規格列出了有限幾種形狀，enum 讓每個分支都能被檢查。 |
+
+---
+
+## 收據想加一行「您省下多少」
+
+假設市集開放攤商自行定價。與其在中央列舉每一種方案，也可以要求攤商提供「原價」與「應收價」兩個操作。C# 的介面能根據這兩項資料提供一個預設方法：
+
+```csharp
+interface IPriced
+{
+    int Price();
+    int Net();
+    int Saved() => Price() - Net();
+}
+```
+
+在 Rust 裡，只有簽名的兩項方法是實作者必須填的空格。`saved` 有本體，可以直接沿用。收據透過共同的 trait 就能印出折抵金額：
+
+```rust
+trait Priced {
+    fn price(&self) -> i32;
+    fn net(&self) -> i32;
+    fn saved(&self) -> i32 { self.price() - self.net() }
+}
+
+struct Tea { price: i32 }
+impl Priced for Tea {
+    fn price(&self) -> i32 { self.price }
+    fn net(&self) -> i32 {
+        if self.price >= 100 { self.price - 10 } else { self.price }
+    }
+}
+
+fn main() {
+    let tea = Tea { price: 120 };
+    println!("您省下 {} 元", tea.saved());
+}
+```
+
+Tea 只提供兩個數字，預設方法就能算出 10。若其他攤位要用不同方式呈現節省金額，可在自己的 impl 裡覆寫 saved。這裡共享的是計算方式，每個型別仍自己決定欄位。

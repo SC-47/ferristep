@@ -27,5 +27,15 @@
     ],
     "correct": 0,
     "explanation": "保留結構化原因讓了解情境的呼叫端選擇政策。"
+  },
+  {
+    "prompt": "C# 的例外能一路到 catch。在回傳 Result 的 Rust 解析函式中，parse()? 遇到錯誤會先去哪裡？",
+    "options": [
+      "直接找最近的 catch",
+      "從這個函式傳回 Err 給直接呼叫者",
+      "終止整個服務"
+    ],
+    "correct": 1,
+    "explanation": "問號在本層返回。外一層自行決定用 match 處理，或再用問號傳遞。"
   }
 ]

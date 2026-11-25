@@ -27,5 +27,15 @@
     ],
     "correct": 0,
     "explanation": "短暫的獨占借用允許原地改寫，結束後卡仍歸原擁有者。"
+  },
+  {
+    "prompt": "C# 卡片物件的 Close() 返回後仍可保存參考，Rust 的 close(self) 呼叫後少了哪項能力？",
+    "options": [
+      "再用原 card 呼叫 borrow_book",
+      "使用回傳的姓名",
+      "另建一張卡"
+    ],
+    "correct": 0,
+    "explanation": "close 消耗接收者，原卡不能再借書。移出的姓名則由接手者保管。"
   }
 ]

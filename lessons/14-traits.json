@@ -27,5 +27,15 @@
     ],
     "correct": 2,
     "explanation": "不同具體型別可產生專用程式碼，給最佳化器更多資訊。"
+  },
+  {
+    "prompt": "C# 的 CountOf<T> 只要求 T : IWheels。在 Rust 要讓呼叫端選具體車型，再靜態分派怎麼寫？",
+    "options": [
+      "v: &dyn Wheels",
+      "v: &Bike",
+      "fn report<T: Wheels>(v: &T)"
+    ],
+    "correct": 2,
+    "explanation": "泛型參數保留具體車型，bound 說明可用方法。dyn Wheels 則支援執行時分派。"
   }
 ]

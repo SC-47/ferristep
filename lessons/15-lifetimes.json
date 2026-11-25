@@ -27,5 +27,15 @@
     ],
     "correct": 1,
     "explanation": "這是型別約束；擁有值仍可隨時被合法地 drop。"
+  },
+  {
+    "prompt": "C# 的 Shorter 可傳回字串參考。要讓 Rust 呼叫端在兩個來源都清理之後仍可讀結果，適合回傳什麼？",
+    "options": [
+      "擁有內容的 String",
+      "將局部借用標成 static",
+      "保留同一個 &str 並延後列印"
+    ],
+    "correct": 0,
+    "explanation": "回傳擁有的值讓責任移交給呼叫端。單靠生命週期標註不會保住來源。"
   }
 ]
