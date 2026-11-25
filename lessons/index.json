@@ -1,74 +1,86 @@
 [
   {
-    "id": "00-map",
-    "title": "序：為什麼是 Rust"
+    "id": "00-two-axes",
+    "title": "序：兩條軸的地圖"
   },
   {
-    "id": "01-basics",
+    "id": "01-oop-to-fp",
+    "title": "典範軸（上）：從 OOP 到 FP"
+  },
+  {
+    "id": "02-rust-paradigms",
+    "title": "典範軸（下）：Rust 站在哪裡"
+  },
+  {
+    "id": "03-memory-axis",
+    "title": "記憶體軸：手動、GC、所有權"
+  },
+  {
+    "id": "04-basics",
     "title": "基礎：讓區塊交出值"
   },
   {
-    "id": "02-memory",
+    "id": "05-memory",
     "title": "記憶體模型：值住在哪裡"
   },
   {
-    "id": "03-ownership",
+    "id": "06-ownership",
     "title": "所有權：逐行追蹤權限"
   },
   {
-    "id": "04-borrow",
+    "id": "07-borrow",
     "title": "借用：誰能在這一刻改寫"
   },
   {
-    "id": "05-slices",
+    "id": "08-slices",
     "title": "切片：String 與 &str"
   },
   {
-    "id": "06-structs",
+    "id": "09-structs",
     "title": "結構與方法：接收者的承諾"
   },
   {
-    "id": "07-enums",
+    "id": "10-enums",
     "title": "列舉與比對：把可能性寫全"
   },
   {
-    "id": "08-modules",
+    "id": "11-modules",
     "title": "模組與 crate：守住設計邊界"
   },
   {
-    "id": "09-collections",
+    "id": "12-collections",
     "title": "集合：成長中的緩衝區"
   },
   {
-    "id": "10-errors",
+    "id": "13-errors",
     "title": "錯誤：把失敗交到合適的一層"
   },
   {
-    "id": "11-traits",
+    "id": "14-traits",
     "title": "泛型與 trait：誰選擇實作"
   },
   {
-    "id": "12-lifetimes",
+    "id": "15-lifetimes",
     "title": "生命週期：替借用關係命名"
   },
   {
-    "id": "13-closures",
+    "id": "16-closures",
     "title": "閉包與迭代器：把環境帶上路"
   },
   {
-    "id": "14-pointers",
+    "id": "17-pointers",
     "title": "智慧指標：共享的成本"
   },
   {
-    "id": "15-threads",
+    "id": "18-threads",
     "title": "並行：跨越執行緒的證明"
   },
   {
-    "id": "16-advanced",
+    "id": "19-advanced",
     "title": "進階一瞥：安全介面的背後"
   },
   {
-    "id": "17-field-guide",
+    "id": "20-field-guide",
     "title": "結語：所有權速查表"
   }
 ]

@@ -13,7 +13,7 @@ private slots:
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 18);
+        QCOMPARE(course.lessons().size(), 21);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             QVERIFY(std::any_of(lesson.pages.begin(), lesson.pages.end(),

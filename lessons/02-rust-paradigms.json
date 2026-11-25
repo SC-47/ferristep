@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "取消的 200 元商品會在 total 的哪一步被略過？",
+    "options": [
+      "sum 相加時",
+      "呼叫 Item::net 時",
+      "filter 檢查 cancelled 時"
+    ],
+    "correct": 2,
+    "explanation": "filter 只把未取消的商品送到下一步，因此實際加總的是 110 與 80。"
+  },
+  {
+    "prompt": "把 C# 的 where T : IComparable<T> 換成 Rust 的 T: Ord，兩者都在保證什麼？",
+    "options": [
+      "泛型本體可使用約束所提供的比較操作",
+      "T 必須繼承同一個含價格的類別",
+      "所有值存放在堆積"
+    ],
+    "correct": 0,
+    "explanation": "約束說明可用行為。呼叫者選擇的具體型別必須提供該行為。"
+  },
+  {
+    "prompt": "若新增一種 Deal，編譯器會在哪裡要求補上定價規則？",
+    "options": [
+      "所有借用 Item 的位置",
+      "缺少新變體且沒有萬用分支的 match",
+      "每個使用 sum 的位置"
+    ],
+    "correct": 1,
+    "explanation": "列舉明列所有形狀。編譯器會找出沒有涵蓋新情況的比對。"
+  },
+  {
+    "prompt": "要讓購物車的第一件商品改為已取消，首先要調整什麼？",
+    "options": [
+      "把 Item 改為介面",
+      "把價格換成參考",
+      "以 let mut cart 宣告這份購物車"
+    ],
+    "correct": 2,
+    "explanation": "修改欄位需要可變存取；單純讀取總額只需共享借用。"
+  }
+]

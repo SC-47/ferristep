@@ -213,7 +213,7 @@ private slots:
         Backend reader(dir.path());
         reader.runExample();
         QVERIFY(reader.runner()->busy());
-        reader.openLesson(3);
+        reader.openLesson(6);
         QCOMPARE(reader.runner()->lesson(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
         QVERIFY(reader.runner()->output().contains("乘客｜阿禾"));

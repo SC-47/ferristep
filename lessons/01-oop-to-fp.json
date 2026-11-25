@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "若希望重算十次也不會多發折價券，哪段適合留在純函式 net 裡？",
+    "options": [
+      "發券後傳回折後價",
+      "只根據傳入單價算折後價",
+      "讀取現在時間決定折扣"
+    ],
+    "correct": 1,
+    "explanation": "單價是這條規則需要的全部輸入。把發券留到確認購買時，試算就能安全重做。"
+  },
+  {
+    "prompt": "要只計未取消的折後商品，JS 的 filter、map、reduce 依序對應哪組 LINQ 操作？",
+    "options": [
+      "Select、Where、Aggregate",
+      "Aggregate、Where、Select",
+      "Where、Select、Aggregate"
+    ],
+    "correct": 2,
+    "explanation": "先挑商品，再算金額，最後把金額加進累計值。從 0 起算的空車總額也是 0。"
+  },
+  {
+    "prompt": "Less(var amount) 這個模式挑出什麼？",
+    "options": [
+      "折抵方案以及該方案攜帶的金額",
+      "所有方案的共同基底欄位",
+      "價格比上一件低的商品"
+    ],
+    "correct": 0,
+    "explanation": "模式先選出 Less 這種形狀，再把其中的金額綁到 amount。"
+  },
+  {
+    "prompt": "把 JS 的 net 放進變數再傳給 map，依賴哪項能力？",
+    "options": [
+      "函式必須能修改商品",
+      "函式本身可當作值",
+      "所有陣列都必須不可變"
+    ],
+    "correct": 1,
+    "explanation": "map 接受的是轉換規則，可等到拿到元素才呼叫。"
+  }
+]
