@@ -236,12 +236,13 @@ private slots:
     void runAndRejectExamplesAsynchronously() {
         QTemporaryDir dir;
         Backend reader(dir.path());
+        reader.openPage(1);
         reader.runExample();
         QVERIFY(reader.runner()->busy());
         reader.openLesson(6);
         QCOMPARE(reader.runner()->lesson(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
-        QVERIFY(reader.runner()->output().contains("乘客｜阿禾"));
+        QVERIFY(reader.runner()->output().contains("108"));
         reader.openPage(2);
         reader.runExample();
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
@@ -485,7 +486,8 @@ private slots:
 
         auto *heading = item(window->contentItem(), "pageTitle");
         QVERIFY(heading);
-        QVERIFY(heading->property("text").toString().contains("車票"));
+        QVERIFY(heading->property("text").toString().contains("兩個問題"));
+        backend.openPage(1);
         QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
         QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("done"), 30000);
         QTest::keyClick(window, Qt::Key_J);
