@@ -1,13 +1,13 @@
 [
   {
-    "prompt": "Some(0) 與 None 的差別為何？",
+    "prompt": "把 Reading::Warming 和 Reading::Celsius(0) 分別借給 value，會得到什麼？",
     "options": [
-      "一樣都是假值",
-      "前者確實量到零",
-      "後者代表零度"
+      "兩次都得到 None，因為零和空缺都算假",
+      "依序得到 None 和 Some(0)",
+      "兩次都得到 Some(0)，因為暖機預設為零度"
     ],
     "correct": 1,
-    "explanation": "變體先區分有值與空缺，零屬於有效的量測結果。"
+    "explanation": "value 依變體決定回傳值。Warming 沒有讀數，Celsius(0) 仍帶著有效的整數零。"
   },
   {
     "prompt": "移除 match 的 Warming 分支，沒有萬用分支，能編譯嗎？",
@@ -21,21 +21,21 @@
   {
     "prompt": "為何 Option<&i32> 能與 &i32 一樣大？",
     "options": [
-      "標籤放進 GC 標頭",
-      "所有列舉都不占空間",
-      "有效參考保留了空指標這種圖樣"
+      "None 和 Some 指向同一個整數",
+      "每種 Option 都有固定的指標大小",
+      "空指標是有效參考用不到的位元圖樣"
     ],
     "correct": 2,
-    "explanation": "編碼 None 可使用有效參考不可能出現的空指標。"
+    "explanation": "有效的 &i32 不可能是空指標，Option<&i32> 可借用這個位元圖樣表示 None。"
   },
   {
-    "prompt": "JS 會把 0 與 null 都判為假。Rust 想保留零度讀數，應檢查什麼？",
+    "prompt": "令 result = Some(0_i16)。用 if result { ... } 判斷有沒有讀數，會怎樣？",
     "options": [
-      "數字是否大於零",
-      "是否為 Some，再取出內容",
-      "讀數佔幾個位元組"
+      "能編譯，且會因為內容是零而略過區塊",
+      "無法編譯，可以改用 if let Some(n) = result",
+      "能編譯，而且會因為是 Some 而執行區塊"
     ],
     "correct": 1,
-    "explanation": "Some(0) 表示有量到零。使用變體來選分支就不會把有效數字當作空缺。"
+    "explanation": "if 的條件需要 bool。if let 則按變體比對，所以 Some(0) 會執行對應區塊，並把零綁到 n。"
   }
 ]

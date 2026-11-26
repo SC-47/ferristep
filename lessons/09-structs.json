@@ -1,22 +1,23 @@
 [
   {
-    "prompt": "關卡後禁止繼續借書，何種接收者最直接？",
+    "prompt": "姓名有兩種、本數有三種，且各自獨立選擇。Card 一共有幾種欄位組合？",
     "options": [
-      "&self",
-      "&mut self",
-      "self"
+      "五種，把兩個欄位的可能數相加",
+      "三種，由選項較多的欄位決定",
+      "六種，每個姓名都能配上三種本數"
     ],
     "correct": 2,
-    "explanation": "取得 self 的所有權，呼叫端不能再透過被移走的卡操作。"
+    "explanation": "Card 是積型別，每個值都同時保存姓名和本數。兩個欄位的可能數要相乘。"
   },
   {
-    "prompt": "保留 card.holder() 的結果，在 borrow_book() 後再印它，能編譯嗎？",
+    "prompt": "先用 let name = card.holder() 保存姓名切片，呼叫 card.borrow_book() 後再印 name，會怎樣？",
     "options": [
-      "能",
-      "不能"
+      "能編譯，因為方法實際上只改 loans",
+      "無法編譯，因為兩個方法的借用都涵蓋整張卡",
+      "能編譯，因為 holder() 交出一份獨立的姓名"
     ],
     "correct": 1,
-    "explanation": "回傳的借用仍連到卡，跨越要求 &mut self 的呼叫。"
+    "explanation": "holder() 從 &self 借出切片，借用持續到最後一次讀 name。borrow_book() 的 &mut self 要求獨占整張卡，即使方法內只改 loans，仍與前面的借用重疊。"
   },
   {
     "prompt": "方法把 card.loans 加一且讓呼叫端保有同張卡，選哪一個？",
@@ -29,13 +30,13 @@
     "explanation": "短暫的獨占借用允許原地改寫，結束後卡仍歸原擁有者。"
   },
   {
-    "prompt": "C# 卡片物件的 Close() 返回後仍可保存參考，Rust 的 close(self) 呼叫後少了哪項能力？",
+    "prompt": "執行 let name = card.close(); 後，還能用哪些值？",
     "options": [
-      "再用原 card 呼叫 borrow_book",
-      "使用回傳的姓名",
-      "另建一張卡"
+      "可以用 name，原本的 card 已移出",
+      "兩者都能用，card 仍可呼叫方法",
+      "兩者都不能用，關卡時姓名也已清理"
     ],
     "correct": 0,
-    "explanation": "close 消耗接收者，原卡不能再借書。移出的姓名則由接手者保管。"
+    "explanation": "close(self) 把整張卡移進方法，原綁定已失去使用權。方法再把姓名移給 name，由接手者負責清理。"
   }
 ]

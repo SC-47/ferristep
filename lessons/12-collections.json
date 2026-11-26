@@ -10,13 +10,14 @@
     "explanation": "共享借讀足以讀站名，集合與字串仍由 route 擁有。"
   },
   {
-    "prompt": "只在失敗範例前面加 stops.reserve(100)，能編譯嗎？",
+    "prompt": "先借用 &stops[0]，追加一個元素，再印出借到的值。若借用前先用 reserve 留足容量，能編譯嗎？",
     "options": [
-      "能",
-      "不能"
+      "能，因為這次追加時配置不會搬動",
+      "不能，因為元素借用仍跨過 push 的獨占借用",
+      "能，因為元素參考會在追加時更新位址"
     ],
     "correct": 1,
-    "explanation": "push 的可變借用仍與稍後使用的 first 重疊，容量資訊不改變簽名。"
+    "explanation": "push 的 &mut self 要求獨占向量，但第一格的借用要留到列印。即使事先留足容量，也不會改變兩個借用重疊的事實。"
   },
   {
     "prompt": "報表必須比 route 活得久，哪種鍵最直接？",
@@ -29,13 +30,13 @@
     "explanation": "擁有的鍵可獨立清理；移入或依需要複製即可解除對原路線的依賴。"
   },
   {
-    "prompt": "JS 先取出物件再向陣列 push 仍能讀它。Rust 若只要保留 Vec<i32> 原先的第一個數字，怎麼做？",
+    "prompt": "令 stops = vec![10, 20] 且可變。要在 stops.push(30) 之後印出追加前第一格的數字，該怎麼做？",
     "options": [
-      "用 let first = stops[0] 取整數副本",
-      "借用 &stops[0] 跨過 push",
-      "把 Vec 轉成可變參考後再保留元素借用"
+      "先用 let first = stops[0] 取整數副本",
+      "先用 let first = &stops[0]，追加後沿同一個參考讀取",
+      "先用 let first = &mut stops[0]，獨占第一格後就能追加"
     ],
     "correct": 0,
-    "explanation": "i32 有 Copy，取出的數字有自己的位置，之後追加元素不影響它。"
+    "explanation": "i32 有 Copy，取到的數字有自己的位置。借用第一格則仍依賴原配置，追加可能重配，push 要求的獨占借用會與稍後仍要讀的元素借用衝突。"
   }
 ]

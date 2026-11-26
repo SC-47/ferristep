@@ -29,13 +29,13 @@
     "explanation": "pub(crate) 將可見範圍限制在目前的編譯單位。"
   },
   {
-    "prompt": "JS 只匯出 reserve，呼叫者仍能改它回傳物件的 number。Rust 的 Seat 如何守住號碼？",
+    "prompt": "在 main 裡，令 let mut seat = seats::Seat::reserve(7).unwrap();。接著寫 seat.0 = 0; 會怎樣？",
     "options": [
-      "use 會自動驗證每次賦值",
-      "只准在主程式建構 Seat",
-      "限制欄位可見性並由 reserve 檢查初值"
+      "能編譯，因為 pub struct 公開了座號欄位",
+      "能編譯，因為擁有可變的 seat 就能改所有欄位",
+      "無法編譯，因為座號欄位是私有的"
     ],
     "correct": 2,
-    "explanation": "型別可公開、欄位可私有。外部拿到 Seat 後只能使用公開操作。"
+    "explanation": "pub struct 公開型別名，欄位各自有可見性。mut 允許改寫座位綁定，卻不會讓 main 取得對私有欄位的存取權。"
   }
 ]
