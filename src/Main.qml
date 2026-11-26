@@ -57,22 +57,26 @@ ApplicationWindow {
     Shortcut { sequence: "4"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(3) }
 
     component ReadingBlocks: Repeater {
-        delegate: Label {
-            id: block
+        delegate: Item {
             required property var modelData
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            text: modelData.text
-            textFormat: Text.MarkdownText
-            wrapMode: Text.Wrap
-            font.pixelSize: Math.max(17, theme.textSize + 1)
-            color: theme.foreground
-            padding: modelData.trap ? 16 : 0
-            background: Rectangle {
-                visible: block.modelData.trap
+            implicitHeight: block.implicitHeight
+            Rectangle {
+                anchors.fill: parent
+                visible: parent.modelData.trap
                 color: Qt.alpha(theme.accent, 0.1)
                 border.color: Qt.alpha(theme.accent, 0.55)
                 radius: theme.radius
+            }
+            SelectableText {
+                id: block
+                objectName: "readingBlock"
+                anchors.fill: parent
+                text: parent.modelData.text
+                textFormat: TextEdit.MarkdownText
+                font.pixelSize: Math.max(17, theme.textSize + 1)
+                padding: parent.modelData.trap ? 16 : 0
             }
         }
     }
@@ -162,12 +166,10 @@ ApplicationWindow {
                                 onClicked: backend.openPage(backend.readingPages)
                             }
                         }
-                        Label {
+                        SelectableText {
                             objectName: "pageTitle"
                             Layout.fillWidth: true
-                            textFormat: Text.PlainText
                             text: win.isQuiz ? backend.question.prompt || "" : backend.reading.title || ""
-                            wrapMode: Text.Wrap
                             font.pixelSize: win.isQuiz ? Math.max(22, theme.textSize + 7) : Math.max(28, theme.textSize + 12)
                             font.bold: true
                         }
@@ -234,7 +236,8 @@ ApplicationWindow {
                     ["J / ↓", qsTr("Next lesson")], ["K / ↑", qsTr("Previous lesson")],
                     ["N / P", qsTr("Next / previous page")], ["PgDn / PgUp", qsTr("Scroll the page")],
                     ["1 – 4", qsTr("Select an answer")], ["Space", qsTr("Check answer or continue")],
-                    ["Ctrl+R", qsTr("Run this example")], ["? / Esc", qsTr("Toggle / close shortcuts")], ["Q", qsTr("Quit")]
+                    ["Ctrl+R", qsTr("Run this example")], ["Ctrl+C", qsTr("Copy selected text")],
+                    ["? / Esc", qsTr("Toggle / close shortcuts")], ["Q", qsTr("Quit")]
                 ]
                 delegate: RowLayout {
                     required property var modelData

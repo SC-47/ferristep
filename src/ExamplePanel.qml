@@ -53,18 +53,14 @@ ColumnLayout {
         border.color: Qt.alpha(theme.foreground, 0.13)
         radius: theme.radius
         implicitHeight: program.implicitHeight + 28
-        TextEdit {
+        SelectableText {
             id: program
+            objectName: "exampleCode"
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.margins: 16
             y: 14
             text: backend.reading.code || ""
-            readOnly: true
-            selectByMouse: true
-            color: theme.foreground
-            selectionColor: theme.accent
-            selectedTextColor: theme.accentForeground
             font.family: "monospace"
             font.pixelSize: panel.small
             wrapMode: TextEdit.WrapAnywhere
@@ -85,15 +81,13 @@ ColumnLayout {
             y: 14
             spacing: 6
             Label { text: panel.statusLabel(); color: theme.accent; font.bold: true; font.pixelSize: panel.small }
-            TextEdit {
+            SelectableText {
+                objectName: "exampleOutput"
                 Layout.fillWidth: true
                 visible: text.length > 0
                 text: panel.runner.output.replace(/\s+$/, "")
                 font.family: "monospace"
                 font.pixelSize: panel.small
-                color: theme.foreground
-                readOnly: true
-                selectByMouse: true
                 wrapMode: TextEdit.WrapAnywhere
             }
         }

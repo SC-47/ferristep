@@ -5,6 +5,7 @@
         <file>ExamplePanel.qml</file>
         <file>QuizPane.qml</file>
         <file>ReaderButton.qml</file>
+        <file>SelectableText.qml</file>
         <file alias="ferristep.svg">../share/ferristep.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
         <file>i18n/zh-TW.json</file>

@@ -28,12 +28,13 @@ ColumnLayout {
                     font.pixelSize: Math.max(14, theme.textSize - 2)
                     color: option.selected ? theme.accent : Qt.alpha(theme.foreground, 0.7)
                 }
-                Label {
+                SelectableText {
+                    objectName: "quizOptionText"
                     Layout.fillWidth: true
                     text: option.modelData
-                    textFormat: Text.PlainText
-                    wrapMode: Text.Wrap
                     font.pixelSize: Math.max(16, theme.textSize)
+                    // The editor handles drags, while a tap still picks the option.
+                    TapHandler { onTapped: backend.choose(option.index) }
                 }
             }
             background: Rectangle {
@@ -57,11 +58,9 @@ ColumnLayout {
             y: 16
             spacing: 8
             Label { text: backend.correct ? qsTr("Correct") : qsTr("Try another answer"); color: theme.accent; font.bold: true }
-            Label {
+            SelectableText {
                 Layout.fillWidth: true
                 text: backend.question.explanation || ""
-                textFormat: Text.PlainText
-                wrapMode: Text.Wrap
                 font.pixelSize: Math.max(16, theme.textSize)
             }
         }

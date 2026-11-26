@@ -1,3 +1,4 @@
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -41,6 +42,21 @@ QQuickItem *item(QQuickItem *from, const QString &name) {
             return found;
     }
     return nullptr;
+}
+
+QPoint textPosition(QQuickItem *edit, int position) {
+    QRectF cursor;
+    QMetaObject::invokeMethod(edit, "positionToRectangle", Q_RETURN_ARG(QRectF, cursor),
+                              Q_ARG(int, position));
+    return edit->mapToScene(cursor.center()).toPoint();
+}
+
+void dragText(QQuickWindow *window, QQuickItem *edit, int start, int end) {
+    const QPoint from = textPosition(edit, start);
+    const QPoint to = textPosition(edit, end);
+    QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, from);
+    QTest::mouseMove(window, to);
+    QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, to);
 }
 
 // A hyprctl that answers with response.json beside it and counts its calls.
@@ -487,10 +503,56 @@ private slots:
         auto *heading = item(window->contentItem(), "pageTitle");
         QVERIFY(heading);
         QVERIFY(heading->property("text").toString().contains("兩個問題"));
+        auto *body = item(window->contentItem(), "readingBlock");
+        QVERIFY(body);
+        const QString opening = QStringLiteral("程式都在處理資料");
+        dragText(window, body, 0, opening.size());
+        QCOMPARE(body->property("selectedText").toString(), opening);
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), opening);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(body, 2));
+        QVERIFY(body->hasActiveFocus());
+        QTest::keyClick(window, Qt::Key_J);
+        QCOMPARE(backend.lesson(), 1);
+        QTest::keyClick(window, Qt::Key_Up);
+        QCOMPARE(backend.lesson(), 0);
+
         backend.openPage(1);
+        auto *program = item(window->contentItem(), "exampleCode");
+        QVERIFY(program);
+        const QString source = backend.reading().value("code").toString();
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 3));
+        QCOMPARE(program->property("selectedText").toString(), QString("struct"));
+        dragText(window, program, 0, source.size());
+        QCOMPARE(program->property("selectedText").toString(), source);
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), source);
+        QVERIFY(program->hasActiveFocus());
+
+        QGuiApplication::clipboard()->clear();
+        QTest::mouseClick(window, Qt::RightButton, Qt::NoModifier, textPosition(program, 3));
+        auto *copyMenu = program->findChild<QObject *>("copyMenu");
+        QVERIFY(copyMenu);
+        QTRY_VERIFY(copyMenu->property("opened").toBool());
+        auto *copyAction = copyMenu->findChild<QQuickItem *>("copyAction");
+        QVERIFY(copyAction);
+        QVERIFY(copyAction->isEnabled());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          copyAction->mapToScene(copyAction->boundingRect().center()).toPoint());
+        QCOMPARE(QGuiApplication::clipboard()->text(), source);
+        QTRY_VERIFY(!copyMenu->property("visible").toBool());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 3));
+
         QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
         QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("done"), 30000);
-        QTest::keyClick(window, Qt::Key_J);
+        auto *output = item(window->contentItem(), "exampleOutput");
+        QVERIFY(output);
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(output, 1));
+        QCOMPARE(output->property("selectedText").toString(), QString("108"));
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), QString("108"));
+        QVERIFY(output->hasActiveFocus());
+        QTest::keyClick(window, Qt::Key_Down);
         QCOMPARE(backend.lesson(), 1);
         QTest::keyClick(window, Qt::Key_Up);
         QCOMPARE(backend.lesson(), 0);
@@ -500,6 +562,21 @@ private slots:
         QCOMPARE(backend.page(), 0);
         for (int i = 0; i < backend.readingPages(); ++i)
             QTest::keyClick(window, Qt::Key_Space);
+        auto *option = item(window->contentItem(), "quizOptionText");
+        QVERIFY(option);
+        const QString optionText = backend.question().value("options").toStringList().first();
+        dragText(window, option, 0, optionText.size());
+        QCOMPARE(option->property("selectedText").toString(), optionText);
+        QCOMPARE(backend.selected(), -1);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(option, 2));
+        QCOMPARE(backend.selected(), 0);
+        option = item(window->contentItem(), "quizOptionText");
+        QVERIFY(option);
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(option, 2));
+        const QString word = option->property("selectedText").toString();
+        QVERIFY(!word.isEmpty());
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), word);
         QTest::keyClick(window, Qt::Key_2);
         QTest::keyClick(window, Qt::Key_Space);
         QVERIFY(backend.checked());
