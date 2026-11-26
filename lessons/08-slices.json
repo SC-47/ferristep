@@ -1,41 +1,42 @@
 [
   {
-    "prompt": "「北A站」的 len() 是多少？",
+    "prompt": "day 為 [2, 5, 8, 1]。let noon = &day[1..3]; 之後，noon[0] 從哪裡讀？",
     "options": [
-      "3",
-      "7",
-      "9"
-    ],
-    "correct": 1,
-    "explanation": "len() 數的是 UTF-8 位元組，總共 3 + 1 + 3。三是這段文字的純量值數量。"
-  },
-  {
-    "prompt": "假設 s 是 String，let x = s[0]; 能編譯嗎？",
-    "options": [
-      "能",
-      "不能"
-    ],
-    "correct": 1,
-    "explanation": "String 沒有整數索引介面。先選位元組或 Unicode 純量等單位。"
-  },
-  {
-    "prompt": "&str 要描述哪兩項資訊？",
-    "options": [
-      "起點與位元組數",
-      "起點與配置容量",
-      "所有者與引用計數"
-    ],
-    "correct": 0,
-    "explanation": "它描述一段已驗證有效的 UTF-8 資料，底層配置由別處管理。"
-  },
-  {
-    "prompt": "sign 是 String::from(\"北A站\")。sign.get(..1) 會拿到什麼？",
-    "options": [
-      "Some(\"北\")",
-      "Some(\"\")",
-      "None"
+      "新陣列裡的 5",
+      "原陣列存放 2 的位置",
+      "原陣列存放 5 的位置"
     ],
     "correct": 2,
-    "explanation": "範圍端點以 UTF-8 位元組計算。位移 1 落在「北」的三個位元組之間，無法切出有效的文字，所以 get 回傳 None。要借到完整的「北」，端點應為 3。"
+    "explanation": "切片借用索引 1、2 的兩個元素。切片自己的索引從零起算，因此 noon[0] 和 day[1] 讀的是同一處。"
+  },
+  {
+    "prompt": "let s = String::from(\"A\"); 即使輸入只有一個英文字母，let first = s[0]; 能編譯嗎？",
+    "options": [
+      "不能，String 沒有用單一整數取字元的索引操作",
+      "能，得到字元 'A'",
+      "能，得到第一個位元組 65"
+    ],
+    "correct": 0,
+    "explanation": "索引操作由型別決定。單一整數不能索引 String，即使這次內容剛好是 ASCII。要解碼字元可用 chars()，要讀位元組可用 as_bytes()。"
+  },
+  {
+    "prompt": "s 是「雨A」。哪個範圍能讓 s.get(...) 交出 Some(\"A\")？",
+    "options": [
+      "1..2",
+      "3..4",
+      "2..4"
+    ],
+    "correct": 1,
+    "explanation": "「雨」佔用位移 0 到 3 之前的位元組。A 從位移 3 開始，結束端點為 4，兩端都在 UTF-8 邊界。"
+  },
+  {
+    "prompt": "station 是從 line 借來的 &str。要在 line.clear() 之後列印原站名，該先保留什麼？",
+    "options": [
+      "let saved = station; 得到的第二個切片參考",
+      "station.len() 得到的位元組數",
+      "station.to_owned() 得到的 String"
+    ],
+    "correct": 2,
+    "explanation": "to_owned() 把文字複製到獨立的緩衝區。複製切片參考仍會借用 line，只記長度也無法保存內容。"
   }
 ]
