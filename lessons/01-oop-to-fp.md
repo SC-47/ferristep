@@ -1,132 +1,99 @@
-## 結帳規則可以單獨測嗎？
+## 同一張購物單，從兩個方向讀
 
-市集要算購物車總額。每件商品用整數元計價，單價滿 100 元折 10 元，已取消的商品不計。購物車裡有 120、80、已取消的 200 元三件商品。先用紙算一次：110 加 80，共 190 元。
+單價 120 元的茶折 10 元，80 元的杯子照原價，已取消的 200 元商品免收。要重算這張單，可以讓每筆商品回答「我應收多少」。把資料和可對它執行的操作組在一起，是物件導向（OOP）的一個起點。
 
-把「一件商品折後多少」抽出來。C# 可以把規則存進委派：
+```rust
+struct Item { price: i32, cancelled: bool }
 
-```csharp
-Func<int, int> net = price => price >= 100 ? price - 10 : price;
-```
-
-JavaScript 也可以替這個函式取名，稍後才呼叫：
-
-```javascript
-const net = price => price >= 100 ? price - 10 : price;
-```
-
-這就是**函式也是值**：可以把規則存起來，當作參數交給別的函式。這個規則還是**純函式**：給它 120 永遠得到 110，沒有修改商品，也沒有讀時鐘或寫帳本。若它每被呼叫一次就發一張折價券，重算總額便會重複發券。把這類副作用留到確認結帳時才做，測試單價就只需要輸入與預期結果。
-
----
-
-## C#：商品提供方法，購物車負責加總
-
-在物件導向（OOP）的寫法裡，可以問每件商品「你要收多少？」。商品保管價格與取消狀態，購物車走訪商品並呼叫方法。以下類別採用 C# 的主要建構函式：
-
-```csharp
-class Item(int price, bool cancelled)
-{
-    public int Charge() => cancelled ? 0 : (price >= 100 ? price - 10 : price);
-}
-
-class Cart(params Item[] items)
-{
-    public int Total()
-    {
-        int sum = 0;
-        foreach (var item in items) sum += item.Charge();
-        return sum;
+impl Item {
+    fn charge(&self) -> i32 {
+        if self.cancelled { 0 }
+        else if self.price >= 100 { self.price - 10 }
+        else { self.price }
     }
 }
-```
 
-在呼叫端，`new Cart(new Item(120, false), new Item(80, false), new Item(200, true)).Total()` 得到 190。折扣藏在商品的方法裡，購物車只認得 `Charge()`。
-
-JS 若用一般物件存商品，也能用一個迴圈結帳。把同樣三件商品傳給這個函式，累計金額先變成 110，再變成 190，最後一件跳過：
-
-```javascript
-function totalOf(items) {
-  let total = 0;
-  for (const item of items) {
-    if (item.cancelled) continue;
-    total += item.price >= 100 ? item.price - 10 : item.price;
-  }
-  return total;
+fn main() {
+    let tea = Item { price: 120, cancelled: false };
+    println!("{}", tea.charge());
 }
 ```
 
-下一頁把這個迴圈裡的三個決定分開：「哪些要收」、「每件多少」、「如何合計」。
+`tea` 保存兩個欄位，`charge` 借讀這筆資料來求金額。再換個方向問：知道單價後，算折後價還需要讀哪一欄？把計算的輸入縮到只剩必要的資料，就能拆出一條可單獨驗算的規則。
 
 ---
 
-## JavaScript 與 LINQ：把迴圈拆成三個問題
+## 把規則當成值
 
-```javascript
-const items = [
-  { price: 120, cancelled: false }, { price: 80, cancelled: false },
-  { price: 200, cancelled: true }
-];
-const net = p => p >= 100 ? p - 10 : p;
-const total = items.filter(i => !i.cancelled)
-                   .map(i => net(i.price))
-                   .reduce((sum, amount) => sum + amount, 0);
-```
-
-`filter` 篩出前兩件，`map` 把它們轉成金額 110、80，`reduce` 從 0 起算，依序得到 110、190。空車會留下起始值 0。這是一種函數式（FP）寫法：用小函式描述資料如何轉換，再把它們組合起來。這裡的**不可變性**是指計算過程保留原始商品與單價，再算一次仍會得到 190。JS 的 `const` 只固定綁定，物件欄位仍可能被改寫。
-
-用 C# 的具名元組表示同樣三件商品，LINQ 的順序完全相同：
-
-```csharp
-(int Price, bool Cancelled)[] items = { (120, false), (80, false), (200, true) };
-var total = items.Where(i => !i.Cancelled)
-                 .Select(i => i.Price >= 100 ? i.Price - 10 : i.Price)
-                 .Aggregate(0, (sum, amount) => sum + amount);
-```
-
-若把三步寫回迴圈，每一圈依序問「保留嗎」、「換成什麼」、「怎麼更新累計」。C# 的 Where／Select／Aggregate 就分別對應 filter／map／reduce。JavaScript 陣列的前兩步會各自產生新陣列，LINQ to Objects 的 Where 和 Select 則能等到 Aggregate 取值才處理。
-
----
-
-## 折扣多一種，哪幾處需要改？
-
-假設下一季新增「折固定金額」與「原價」兩種方案。在類別階層裡，可以替每種折扣做子類別並覆寫計價方法；若要集中做報表，常用型別 switch，或讓每個子類別呼叫訪問者（Visitor）對應的方法。
-
-另一種安排是先列出資料的形狀。每筆折扣**擇一**為原價或折抵；折抵這一種才**帶有**金額。這種用「擇一」和「欄位組合」描述資料的型別稱為代數資料型別（ADT）。**模式比對**同時挑選形狀、取出其中的欄位。先用 C# 的 record 與 switch 運算式讀一次：
-
-```csharp
-abstract record Deal;
-record Regular() : Deal;
-record Less(int Amount) : Deal;
-
-class Pricing
-{
-    public static int Net(int price, Deal deal) => deal switch
-    {
-        Regular _ => price,
-        Less(var amount) => Math.Max(0, price - amount),
-        _ => throw new ArgumentOutOfRangeException(nameof(deal))
-    };
-}
-```
-
-C# 的一般基底類別還可能有別的衍生類別。下一課會用 Rust 的 enum 明列所有形狀，漏處理其中一種就能在編譯時發現。
-
----
-
-## 讓條件本身交出金額
-
-陳述式安排動作，例如 C# 的 `return amount;` 讓函式返回。運算式會產生值，例如 JS 的 `price >= 100 ? price - 10 : price`。Rust 的 `if` 本身就是運算式；走到哪個分支，就取那個區塊末尾的值。
+先算一件確定要買的商品。`net` 只讀傳入的單價，相同輸入給相同結果，也沒有改動外界。這樣的函式稱為**純函式**。若在這裡發折價券，每次試算都會多發一張。把發券留在結帳確認之後，試算便能重做。
 
 ```rust
 fn net(price: i32) -> i32 {
     if price >= 100 { price - 10 } else { price }
 }
 
+fn subtotal(price: i32, rule: fn(i32) -> i32) -> i32 {
+    rule(price)
+}
+
 fn main() {
-    assert_eq!(net(100), 90);
-    println!("兩件共 {} 元", net(120) + net(80));
+    let rule = net;
+    println!("兩件共 {} 元", subtotal(120, rule) + subtotal(80, rule));
 }
 ```
 
-| C# / JS 會怎麼做 | Rust 為什麼不同 |
-| --- | --- |
-| 用條件運算式算出折後價，再交給加總。 | if 的兩個分支也能直接產生金額。末尾加上分號會捨棄該值，無法滿足整數回傳型別。 |
+`net` 是可以傳遞的規則，`net(120)` 才是金額。收下函式再使用它的 `subtotal` 是高階函式。把交給它的規則換成原價，就能保留同一段呼叫流程。
+
+---
+
+## 篩選、換算、累計
+
+把購物單看成一串輸入。先保留未取消的項目，再把每筆換成折後金額，最後從零開始累加。用小函式描述這些轉換，再把轉換組合起來，是函數式設計（FP）的一種做法。原始單價一直保留著，重新試算時不會再折一次。
+
+```rust
+fn main() {
+    let items = [(120, false), (80, false), (200, true)];
+    let total = items.iter()
+        .filter(|item| !item.1)
+        .map(|item| if item.0 >= 100 { item.0 - 10 } else { item.0 })
+        .fold(0, |sum, price| sum + price);
+    println!("{total}");
+}
+```
+
+`.0` 是一筆資料的單價，`.1` 是取消標記。`fold` 需要金額才向前取值：第一筆算出 110，第二筆把累計推到 190，第三筆過不了篩選。若全部取消，就留下起始值 0。
+
+> ⚠️ 直覺陷阱
+>
+> 看到 JavaScript 陣列的 `map`，你可能會預期立刻得到一整排折後價。Rust 的迭代器在這一步只保存轉換規則，因為元素由下游逐筆索取。若沒有消費者，折扣函式一次也不會執行。
+
+---
+
+## 讓資料列出規則的可能形狀
+
+優惠只有兩種：原價，或折掉指定金額。可以先寫出資料的形狀，再讓一個計價函式分別處理。把欄位組在一起、把幾種形狀列為擇一，這兩種組織資料的方法構成了代數資料型別（ADT）的基礎。
+
+```rust
+enum Deal { Regular, Less(i32) }
+
+fn price(base: i32, deal: Deal) -> i32 {
+    match deal {
+        Deal::Regular => base,
+        Deal::Less(amount) => (base - amount).max(0),
+    }
+}
+
+fn main() {
+    println!("{} / {}", price(80, Deal::Regular), price(80, Deal::Less(10)));
+}
+```
+
+模式 `Deal::Less(amount)` 同時做兩件事：辨認這一種方案，取出它專有的折抵金額。原價分支根本沒有金額可取。若加入「第二件半價」，哪個計算必須重新考慮？目前這個 `match` 會因為漏掉新分支而無法編譯。
+
+---
+
+## 從結果反查需要的輸入
+
+收據要分別印「原價」和「實收」。請追一件 120 元商品走過計算：輸入的單價仍是 120，轉換產生的金額是 110。兩個數字都在，才算得出省了 10 元。如果直接把原單價覆寫成 110，再試算一次就可能又折 10 元。
+
+在這份設計中，商品可以有方法，方法也可以呼叫純函式。決定怎麼拆之前，先替每一步寫下輸入、輸出，以及它是否會改變外界。發券需要知道交易已經成立，試算只需要商品和規則。這條界線比用了幾個點號更能決定哪些地方可以反覆執行。
