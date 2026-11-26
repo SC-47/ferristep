@@ -1,41 +1,42 @@
 [
   {
-    "prompt": "有 let mut hours = \"3\";，接著寫 hours = 3_i32; 會怎樣？",
+    "prompt": "計數從 let count = 0_u32; 開始。下一行執行 count += 1;，結果如何？",
     "options": [
-      "拒絕賦值，因為原綁定的型別仍是 &str",
-      "成功，mut 允許同一個綁定改存整數",
-      "成功，整數會在賦值時自動變成文字"
+      "得到 1，因為前後都是 u32",
+      "無法編譯，因為累加要改寫已初始化的 count",
+      "得到 1，離開區塊時才恢復為 0"
+    ],
+    "correct": 1,
+    "explanation": "整數相加能產生新值，但 += 還需要把結果寫回 count。宣告為 let mut count 才允許這次寫入。"
+  },
+  {
+    "prompt": "let n = { let x = 8; x / 2 }; 執行後，區塊外可以讀到什麼？",
+    "options": [
+      "n 是 4，x 的名字已離開作用域",
+      "n 和 x 都是 4",
+      "n 是 ()，因為右大括號後有分號"
     ],
     "correct": 0,
-    "explanation": "mut 只允許改寫原位置，該位置仍保存 &str。要用同一個名字保存整數，可以用第二個 let 建立新綁定。"
+    "explanation": "區塊末尾的除法交出 4。大括號外的分號結束整道 let 陳述式，沒有丟棄已綁到 n 的值。"
   },
   {
-    "prompt": "quote 的末行改為 hours * rate;，原函式能編譯嗎？",
+    "prompt": "fn limit() -> u32 { 12_u32; } 哪裡不符合型別約定？",
     "options": [
-      "能",
-      "不能"
-    ],
-    "correct": 1,
-    "explanation": "分號丟棄乘法結果，區塊傳出 ()，與宣告的 i32 不符。"
-  },
-  {
-    "prompt": "只想先檢查專案型別，應下哪個指令？",
-    "options": [
-      "cargo new",
-      "cargo run",
-      "cargo check"
+      "12 還沒有綁到區域變數",
+      "整數函式一定要寫 return",
+      "函式本體交出 ()，回傳型別卻是 u32"
     ],
     "correct": 2,
-    "explanation": "cargo check 檢查程式，省去產生最終可執行檔的步驟。"
+    "explanation": "分號結束了含有 12 的陳述式。移除分號，末尾的整數表達式就能提供回傳值。"
   },
   {
-    "prompt": "hours 是 i32 且值為 3。把報價條件寫成 if hours { 80 } else { 100 } 會怎樣？",
+    "prompt": "let mm = \"6\"; let mm: u32 = mm.parse().unwrap(); 第二行怎麼取得整數？",
     "options": [
-      "交出 80，因為非零整數會當成真",
-      "無法編譯，因為條件需要 bool",
-      "交出 100，因為只有 true 才算真"
+      "把原位置的文字位元直接當整數解讀",
+      "用舊綁定解析文字，再建立同名的整數綁定",
+      "在執行時改變原變數的型別"
     ],
     "correct": 1,
-    "explanation": "if 只接受 bool，整數沒有隱含的真假判定。若要以非零作為條件，可以寫 hours != 0。"
+    "explanation": "右側求值時，mm 仍指前一個綁定。新的 let 可以選另一個型別，後續的 mm 才代表這個新值。"
   }
 ]
