@@ -17,7 +17,7 @@
       "能，得到第一個位元組 65"
     ],
     "correct": 0,
-    "explanation": "索引操作由型別決定。單一整數不能索引 String，即使這次內容剛好是 ASCII。要解碼字元可用 chars()，要讀位元組可用 as_bytes()。"
+    "explanation": "索引操作由型別決定。單一整數不能索引 String，即使這次內容剛好是 ASCII。要解碼 Unicode 純量值可用 chars()，要讀位元組可用 as_bytes()。"
   },
   {
     "prompt": "s 是「雨A」。哪個範圍能讓 s.get(...) 交出 Some(\"A\")？",

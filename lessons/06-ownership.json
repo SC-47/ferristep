@@ -20,14 +20,14 @@
     "explanation": "draft 可以把值移出。接手它的參數是可變綁定，能給 push 所需的寫入權。"
   },
   {
-    "prompt": "函式以 name 作為末尾表達式，呼叫端用 station 接住結果。哪裡會清理回傳的字串？",
+    "prompt": "把 finish 改成 fn finish(mut name: String) { name.push('站'); }。main 呼叫 finish(draft); 後再印 draft，會怎樣？",
     "options": [
-      "離開 finish 時，由 name 清理",
-      "列印完成的瞬間，由 println! 清理",
-      "離開 main 時，由仍持有它的 station 清理"
+      "印出加上「站」的新名字，因為函式改的是同一份字串",
+      "印出舊名字，因為按值傳入會留下原字串",
+      "無法編譯，因為 draft 的字串已交給 finish"
     ],
     "correct": 2,
-    "explanation": "回傳將值移出 name。列印只借讀站名，station 仍持有字串，直到自己的作用域結束。"
+    "explanation": "若傳的是 C# 的類別參考，呼叫者可保留指向同一物件的參考。Rust 的 String 按值傳入時會移給 name，mut 允許 name 改寫字串。函式沒把字串傳回，便在結尾清理它。"
   },
   {
     "prompt": "要在改名後同時列印新舊站名，哪一行適合用來建立可修改的版本？",

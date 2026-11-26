@@ -10,23 +10,24 @@
     "explanation": "use 是名稱匯入；模組由 mod 宣告納入樹中。"
   },
   {
-    "prompt": "在 main 直接寫 seats::Seat(0) 能編譯嗎？",
+    "prompt": "在範例的 main 裡直接寫 seats::Seat(0)，會怎樣？",
     "options": [
-      "能",
-      "不能"
+      "可以直接建立座號為 0 的 Seat，因為型別已公開",
+      "無法編譯，因為元組結構的建構子受私有欄位限制",
+      "可以編譯，但建構子會改回傳 None"
     ],
     "correct": 1,
-    "explanation": "公開了型別，元組結構的欄位與建構子仍受私有可見性限制。"
+    "explanation": "公開型別名後，元組結構的建構子仍受欄位可見性限制。main 必須透過公開介面建立座位，範例由 reserve 檢查零是否有效。"
   },
   {
-    "prompt": "只想讓同一 crate 內其他模組使用某函式，選什麼？",
+    "prompt": "同一個 Cargo 套件同時有 src/lib.rs 和 src/main.rs。若函式庫根模組定義 pub(crate) fn check() {}，執行檔能從函式庫呼叫 check 嗎？",
     "options": [
-      "pub(crate)",
-      "pub",
-      "pub use"
+      "不能，pub(crate) 的範圍只涵蓋函式庫的 crate",
+      "能，兩個根檔案都在同一個 Cargo 套件",
+      "能，只要先用 use 匯入 check"
     ],
     "correct": 0,
-    "explanation": "pub(crate) 將可見範圍限制在目前的編譯單位。"
+    "explanation": "若沿用 C# 專案內的 internal 直覺，可能會把同一套件中的檔案都看成同一個編譯單位。src/lib.rs 和 src/main.rs 各自是不同 crate 的根，pub(crate) 只在函式庫 crate 內可見，use 也不會改變可見性。"
   },
   {
     "prompt": "在 main 裡，令 let mut seat = seats::Seat::reserve(7).unwrap();。接著寫 seat.0 = 0; 會怎樣？",

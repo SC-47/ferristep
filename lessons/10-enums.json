@@ -10,23 +10,24 @@
     "explanation": "value 依變體決定回傳值。Warming 沒有讀數，Celsius(0) 仍帶著有效的整數零。"
   },
   {
-    "prompt": "移除 match 的 Warming 分支，沒有萬用分支，能編譯嗎？",
+    "prompt": "從 value 的 match 移除 Warming 分支，也不加 _。會怎樣？",
     "options": [
-      "能",
-      "不能"
+      "能編譯，遇到 Warming 時會略過 match，繼續執行",
+      "無法編譯，因為沒有涵蓋 Warming",
+      "能編譯，遇到 Warming 時會自動得到 None"
     ],
     "correct": 1,
-    "explanation": "窮盡性檢查發現 Warming 沒有對應結果。"
+    "explanation": "JavaScript 的 switch 可以遇到沒有對應 case 的值並繼續執行。Rust 的 match 必須涵蓋所有變體，Option 回傳型別也不會替遺漏的分支補上 None。"
   },
   {
-    "prompt": "為何 Option<&i32> 能與 &i32 一樣大？",
+    "prompt": "在同一台機器上，Option<&i32> 和 &i32 的大小如何比較？",
     "options": [
-      "None 和 Some 指向同一個整數",
-      "每種 Option 都有固定的指標大小",
-      "空指標是有效參考用不到的位元圖樣"
+      "Option<&i32> 一定比較大，因為要額外存一個是否有值的旗標",
+      "只要這次是 Some，Option<&i32> 就跟 &i32 一樣大",
+      "兩種型別保證一樣大，因為空指標圖樣可用來標記 None"
     ],
     "correct": 2,
-    "explanation": "有效的 &i32 不可能是空指標，Option<&i32> 可借用這個位元圖樣表示 None。"
+    "explanation": "若把 C# Nullable<T> 的 HasValue 想成每種可選值都要額外存放的旗標，就會預期 Option<&i32> 比 &i32 大。有效參考用不到空指標的位元圖樣，Option<&i32> 可以用它表示 None，兩種型別保證大小相同。"
   },
   {
     "prompt": "令 result = Some(0_i16)。用 if result { ... } 判斷有沒有讀數，會怎樣？",
