@@ -1,13 +1,13 @@
 [
   {
-    "prompt": "讓文字 hours 變成同名的整數應使用？",
+    "prompt": "有 let mut hours = \"3\";，接著寫 hours = 3_i32; 會怎樣？",
     "options": [
-      "重新以 let 綁定",
-      "將原文字宣告 mut 再塞入整數",
-      "加上分號"
+      "拒絕賦值，因為原綁定的型別仍是 &str",
+      "成功，mut 允許同一個綁定改存整數",
+      "成功，整數會在賦值時自動變成文字"
     ],
     "correct": 0,
-    "explanation": "遮蔽建立新綁定，允許新型別。mut 允許在同一位置寫入該位置的型別。"
+    "explanation": "mut 只允許改寫原位置，該位置仍保存 &str。要用同一個名字保存整數，可以用第二個 let 建立新綁定。"
   },
   {
     "prompt": "quote 的末行改為 hours * rate;，原函式能編譯嗎？",
@@ -29,13 +29,13 @@
     "explanation": "cargo check 檢查程式，省去產生最終可執行檔的步驟。"
   },
   {
-    "prompt": "JS 可以用 if (hours) 判斷數字是否非零。把整數工時當成 Rust 的 if 條件會怎樣？",
+    "prompt": "hours 是 i32 且值為 3。把報價條件寫成 if hours { 80 } else { 100 } 會怎樣？",
     "options": [
-      "0 和正數都會當成真",
-      "編譯時需要改成 hours != 0 等布林運算式",
-      "只有輸入 0 時才會出錯"
+      "交出 80，因為非零整數會當成真",
+      "無法編譯，因為條件需要 bool",
+      "交出 100，因為只有 true 才算真"
     ],
     "correct": 1,
-    "explanation": "Rust 要求條件的型別是 bool。明寫比較也讓讀者看出零工時的規則。"
+    "explanation": "if 只接受 bool，整數沒有隱含的真假判定。若要以非零作為條件，可以寫 hours != 0。"
   }
 ]

@@ -29,13 +29,13 @@
     "explanation": "兩份描述若都以擁有者身分清理，就會重複釋放同一塊緩衝區。"
   },
   {
-    "prompt": "JS 的 parcel 與 van 可看到同一個 label。若 Rust 櫃台還要保有包裹，估價函式只看標籤，應傳什麼？",
+    "prompt": "先執行 let a = String::from(\"茶\"); let b = a;，接著可以用哪些名字印出原字串？",
     "options": [
-      "交出整個 String",
-      "複製整台車",
-      "傳 &str 暫時借讀"
+      "a 和 b，都指向同一份文字",
+      "只有 a，b 得等 a 離開作用域才能讀",
+      "只有 b"
     ],
     "correct": 2,
-    "explanation": "借讀讓估價員看見標籤，同時讓櫃台繼續擁有包裹。"
+    "explanation": "String 沒有 Copy。賦值把字串和歸還緩衝區的責任移給 b，並未留下 a 作為另一條可讀路徑。"
   }
 ]

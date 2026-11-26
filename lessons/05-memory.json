@@ -10,13 +10,14 @@
     "explanation": "移走的是 Box 的所有權；它指向的配置並未因賦值而重配。"
   },
   {
-    "prompt": "在範例末尾讀取 *first，能編譯嗎？",
+    "prompt": "執行 let sample = *second; 後先 drop(second)，再印 sample，會怎樣？",
     "options": [
-      "能",
-      "不能"
+      "無法編譯，因為 sample 還借用盒內的位置",
+      "印出 41，因為 sample 有自己的整數",
+      "印出 0，因為原配置已歸還"
     ],
     "correct": 1,
-    "explanation": "Box 沒有 Copy，first 已移出；sample 是另一個可獨立使用的整數。"
+    "explanation": "*second 找到盒內的整數，i32 的 Copy 讓 sample 取得獨立的值。drop(second) 只清理原盒子和它的內容。"
   },
   {
     "prompt": "希望在工作區塊結束前釋放守衛，該怎麼做？",
@@ -26,16 +27,16 @@
       "把守衛交給 drop"
     ],
     "correct": 2,
-    "explanation": "drop 取得所有權，呼叫結束便能執行清理。"
+    "explanation": "drop 按值接手守衛，在呼叫返回前就銷毀它。"
   },
   {
-    "prompt": "C# 把陣列參考賦給 second 後仍可讀 first。為何 Rust 範例只能從 second 讀盒內的 41？",
+    "prompt": "在 let first = Box::new(41_i32); 完成後，哪裡保存盒內的 41？",
     "options": [
-      "Box 是唯一擁有者，賦值會移動它",
-      "堆積內容已經清成零",
-      "每一種指標賦值都會複製內容"
+      "Box 指向的堆積配置",
+      "first 的局部位置，因為 i32 是整數",
+      "first 的局部位置，等 Box 被移出才放到堆積"
     ],
     "correct": 0,
-    "explanation": "堆積上的整數留在原位，唯一把手的使用權已移給 second。"
+    "explanation": "i32 決定如何解讀整數的位元。Box::new 當下就在堆積配置空間來存它，局部綁定保存的是負責歸還這份配置的把手。"
   }
 ]

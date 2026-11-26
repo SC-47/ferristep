@@ -7,7 +7,7 @@
       "9"
     ],
     "correct": 1,
-    "explanation": "UTF-8 位元組數為 3 + 1 + 3。"
+    "explanation": "len() 數的是 UTF-8 位元組，總共 3 + 1 + 3。三是這段文字的純量值數量。"
   },
   {
     "prompt": "假設 s 是 String，let x = s[0]; 能編譯嗎？",
@@ -29,13 +29,13 @@
     "explanation": "它描述一段已驗證有效的 UTF-8 資料，底層配置由別處管理。"
   },
   {
-    "prompt": "JS 的「北A站」.slice(0, 1) 讀出北。用 Rust 的 sign.get(..1) 會拿到什麼？",
+    "prompt": "sign 是 String::from(\"北A站\")。sign.get(..1) 會拿到什麼？",
     "options": [
       "Some(\"北\")",
       "Some(\"\")",
       "None"
     ],
     "correct": 2,
-    "explanation": "JS 用 UTF-16 碼元計數。Rust 的範圍以 UTF-8 位元組計數，位置 1 落在北字內部。"
+    "explanation": "範圍端點以 UTF-8 位元組計算。位移 1 落在「北」的三個位元組之間，無法切出有效的文字，所以 get 回傳 None。要借到完整的「北」，端點應為 3。"
   }
 ]
