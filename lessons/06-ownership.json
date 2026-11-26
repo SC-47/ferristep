@@ -1,41 +1,42 @@
 [
   {
-    "prompt": "不可變的 van 擁有字串，平時有哪些權限？",
+    "prompt": "let draft = String::from(\"七堵\"); let station = draft; 此時透過哪個名字能讀到站名？",
     "options": [
-      "只有 R",
-      "R、O",
-      "R、W、O"
+      "兩個都可以，因為文字還在原位",
+      "只有 station",
+      "兩個都可以，直到其中一方修改文字"
     ],
     "correct": 1,
-    "explanation": "不可變綁定仍擁有值，能讀也能移出，只缺少直接寫入的能力。"
+    "explanation": "String 的按值賦值會移動所有權。堆積上的位元組還在，但 draft 的值已移出，只有 station 持有這份字串。"
   },
   {
-    "prompt": "把範例的 van 傳給 drop，再印 van，能編譯嗎？",
+    "prompt": "finish 的呼叫端以 let draft 建立字串，為什麼函式內可以追加「站」？",
     "options": [
-      "能",
-      "不能"
-    ],
-    "correct": 1,
-    "explanation": "drop 按值接收 String，移動之後原位置沒有讀取權。"
-  },
-  {
-    "prompt": "為什麼禁止舊把手繼續負責清理？",
-    "options": [
-      "避免同一配置被歸還兩次",
-      "避免浪費堆疊空間",
-      "確保字串是 UTF-8"
+      "函式取得所有權，並用 mut name 綁定收到的值",
+      "按值傳入時已經複製了一份緩衝區",
+      "只要字串還有容量，任何綁定都能改寫它"
     ],
     "correct": 0,
-    "explanation": "兩份描述若都以擁有者身分清理，就會重複釋放同一塊緩衝區。"
+    "explanation": "draft 可以把值移出。接手它的參數是可變綁定，能給 push 所需的寫入權。"
   },
   {
-    "prompt": "先執行 let a = String::from(\"茶\"); let b = a;，接著可以用哪些名字印出原字串？",
+    "prompt": "函式以 name 作為末尾表達式，呼叫端用 station 接住結果。哪裡會清理回傳的字串？",
     "options": [
-      "a 和 b，都指向同一份文字",
-      "只有 a，b 得等 a 離開作用域才能讀",
-      "只有 b"
+      "離開 finish 時，由 name 清理",
+      "列印完成的瞬間，由 println! 清理",
+      "離開 main 時，由仍持有它的 station 清理"
     ],
     "correct": 2,
-    "explanation": "String 沒有 Copy。賦值把字串和歸還緩衝區的責任移給 b，並未留下 a 作為另一條可讀路徑。"
+    "explanation": "回傳將值移出 name。列印只借讀站名，station 仍持有字串，直到自己的作用域結束。"
+  },
+  {
+    "prompt": "要在改名後同時列印新舊站名，哪一行適合用來建立可修改的版本？",
+    "options": [
+      "let mut station = draft;",
+      "let mut station = draft.clone();",
+      "let station = &draft;"
+    ],
+    "correct": 1,
+    "explanation": "clone 為非空的 String 複製內容。draft 和 station 各有自己的緩衝區，後續追加文字只會改動新版。"
   }
 ]
