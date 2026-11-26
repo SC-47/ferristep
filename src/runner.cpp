@@ -23,12 +23,12 @@ Runner::Runner(QObject *parent) : QObject(parent) {
     });
 }
 
-void Runner::start(int lesson, int page, const Page &source) {
-    if (busy() || !available() || source.code.isEmpty())
+void Runner::start(int lesson, int page, const QString &code, bool expectedFailure) {
+    if (busy() || !available() || code.isEmpty())
         return;
     m_lesson = lesson;
     m_page = page;
-    m_expectedFailure = source.shouldFail;
+    m_expectedFailure = expectedFailure;
     m_timedOut = false;
     m_output.clear();
     m_dir = std::make_unique<QTemporaryDir>();
@@ -38,7 +38,7 @@ void Runner::start(int lesson, int page, const Page &source) {
         return;
     }
     QFile file(m_dir->filePath("main.rs"));
-    const auto bytes = source.code.toUtf8();
+    const auto bytes = code.toUtf8();
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush()) {
         m_output = file.errorString();
         finish("error");

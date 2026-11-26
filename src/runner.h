@@ -1,6 +1,5 @@
 #pragma once
 
-#include "course.h"
 #include <QEventLoopLocker>
 #include <QProcess>
 #include <QTemporaryDir>
@@ -24,7 +23,7 @@ public:
     QString output() const { return m_output; }
     int lesson() const { return m_lesson; }
     int page() const { return m_page; }
-    void start(int lesson, int page, const Page &source);
+    void start(int lesson, int page, const QString &code, bool expectedFailure = false);
 
 signals:
     void changed();

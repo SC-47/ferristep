@@ -48,34 +48,65 @@ QVariantList readingBlocks(const QString &markdown) {
     return blocks;
 }
 
-// One example per page gives Ctrl+R an unambiguous target. Other Markdown
-// fences (including memory diagrams) stay in the surrounding document.
+// One example or exercise per page gives Ctrl+R an unambiguous target.
+// Keep other Markdown fences intact, even if they contain an exercise marker.
 bool parsePage(const QString &source, Page &page) {
     const QString text = source.trimmed();
     const qsizetype end = text.indexOf('\n');
     if (!text.startsWith("## ") || end < 0)
         return false;
     page.title = text.mid(3, end - 3).trimmed();
-    QString body = text.mid(end + 1).trimmed();
-    static const QRegularExpression fence("^```(rust|should_fail)\\n(.*?)^```[ \\t]*$",
-        QRegularExpression::MultilineOption | QRegularExpression::DotMatchesEverythingOption);
-    QString before = body;
-    QString after;
-    auto matches = fence.globalMatch(body);
-    if (matches.hasNext()) {
-        const auto match = matches.next();
-        before = body.left(match.capturedStart()).trimmed();
-        page.code = match.captured(2).trimmed();
-        after = body.mid(match.capturedEnd()).trimmed();
-        page.shouldFail = match.captured(1) == "should_fail";
-        if (page.code.isEmpty() || matches.hasNext())
-            return false;
+    const QString body = text.mid(end + 1).trimmed();
+    static const QRegularExpression fenceLine("^ {0,3}(`{3,}|~{3,})(.*)$");
+    QStringList before, after, codeLines;
+    auto *reading = &before;
+    QString fence;
+    QString *code = nullptr;
+    for (const QString &line : body.split('\n')) {
+        const auto match = fenceLine.match(line);
+        const QString marker = match.captured(1);
+        const QString info = match.captured(2).trimmed();
+        if (!fence.isEmpty()) {
+            if (marker.size() >= fence.size() && marker.startsWith(fence) && info.isEmpty()) {
+                fence.clear();
+                if (code) {
+                    *code = codeLines.join('\n');
+                    codeLines.clear();
+                    if (code->trimmed().isEmpty())
+                        return false;
+                    if (code == &page.code)
+                        *code = code->trimmed();
+                    code = nullptr;
+                    continue;
+                }
+            } else if (code) {
+                codeLines << line;
+                continue;
+            }
+        } else if (match.hasMatch()) {
+            fence = marker;
+            if (info == "rust" || info == "should_fail" || info == "exercise") {
+                if (!page.code.isEmpty() || !page.starter.isEmpty())
+                    return false;
+                code = info == "exercise" ? &page.starter : &page.code;
+                page.shouldFail = info == "should_fail";
+            } else if (info == "check" || info == "solution") {
+                code = info == "check" ? &page.check : &page.solution;
+                if (page.starter.isEmpty() || !code->isEmpty()
+                    || (info == "solution" && page.check.isEmpty()))
+                    return false;
+            }
+            if (code) {
+                reading = &after;
+                continue;
+            }
+        }
+        *reading << line;
     }
-    if (before.contains("```rust") || before.contains("```should_fail")
-        || after.contains("```rust") || after.contains("```should_fail"))
+    if (code || (!page.starter.isEmpty() && (page.check.isEmpty() || page.solution.isEmpty())))
         return false;
-    page.before = readingBlocks(before);
-    page.after = readingBlocks(after);
+    page.before = readingBlocks(before.join('\n'));
+    page.after = readingBlocks(after.join('\n'));
     return !page.title.isEmpty() && !body.isEmpty();
 }
 }

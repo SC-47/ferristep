@@ -41,5 +41,9 @@ cmake --install build --prefix ~/.local
 課程順序與標題列在 [lessons/index.json](lessons/index.json)。每個 `id` 對應同名的 Markdown 與 JSON 檔，新增或編修後執行 `bin/test`，再重新安裝即可。
 
 - Markdown 的每一頁以二級標題開頭，分頁線為獨立一行的 `---`。每頁可有一段完整的 Rust 程式，程式碼圍欄標記為 `rust` 或 `should_fail`。C# 與 JavaScript 對照用 `csharp`、`javascript` 圍欄，只供閱讀。記憶體圖可使用 `text` 圍欄，也可以直接寫 Markdown 表格。
+- 「自己試試」頁可用一組練習取代 `rust` 或 `should_fail` 範例。先用 Markdown 寫題目，再依序放三個程式碼圍欄。
+  - `exercise` 是編輯器顯示的起始程式，未完成處通常用 `todo!()`。
+  - `check` 是隱藏的檢查程式。寫一個 `fn main()`，用 `assert_eq!` 或 `assert!` 驗證結果。按 Ctrl+R 時，檢查程式會接在讀者的程式後面一同編譯執行。
+  - `solution` 是與起始程式同樣形式的參考解答。讀者執行過一次後，才能按「看解答」顯示。
 - 測驗 JSON 是三到五個題目組成的陣列。每題有 `prompt`、二到四個 `options`、從零算起的正解索引 `correct` 與作答後顯示的 `explanation`。存檔以題幹與選項文字辨識答案，調換選項順序仍能辨認既有進度。
-- C++ 後端、QML 元件與介面字串目錄在 [src/](src/)。[tests/](tests/) 會讀取嵌入的整套教材、檢查評分與存檔、驅動真實視窗，並編譯每個範例、執行每個預期成功的程式。
+- C++ 後端、QML 元件與介面字串目錄在 [src/](src/)。[tests/](tests/) 會讀取嵌入的整套教材、檢查評分與存檔、驅動真實視窗，並編譯每個範例、執行每個預期成功的程式。每道練習的解答必須通過檢查，起始程式則必須編譯失敗或在執行時觸發 panic。

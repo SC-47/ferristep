@@ -23,6 +23,14 @@ Backend::Backend(const QString &directory, QObject *parent)
             }
     }
     restoreSelection();
+    connect(&m_runner, &Runner::changed, this, [this] {
+        if (m_runner.status() != "done")
+            return;
+        const int lesson = m_runner.lesson();
+        const int page = m_runner.page();
+        if (!m_course.lessons()[lesson].pages[page].starter.isEmpty())
+            saveExerciseChange(lesson, page, "passed", true);
+    });
 }
 
 QStringList Backend::titles() const {
@@ -44,7 +52,54 @@ QVariantMap Backend::reading() const {
     if (m_page >= readingPages())
         return {};
     const auto &p = m_course.lessons()[m_lesson].pages[m_page];
-    return {{"title", p.title}, {"before", p.before}, {"after", p.after}, {"code", p.code}, {"shouldFail", p.shouldFail}};
+    return {{"title", p.title}, {"before", p.before}, {"after", p.after}, {"code", p.code},
+            {"shouldFail", p.shouldFail}, {"exercise", !p.starter.isEmpty()}};
+}
+
+const Page *Backend::currentExercise() const {
+    if (m_page >= readingPages())
+        return nullptr;
+    const auto &page = m_course.lessons()[m_lesson].pages[m_page];
+    return page.starter.isEmpty() ? nullptr : &page;
+}
+
+QJsonValue Backend::exerciseValue(const QString &key) const {
+    const auto pending = m_exerciseChanges.constFind({m_lesson, m_page});
+    if (pending != m_exerciseChanges.cend() && pending->contains(key))
+        return pending->value(key);
+    return m_progress.value("exercises").toObject()
+        .value(m_course.lessons()[m_lesson].id).toObject()
+        .value(QString::number(m_page)).toObject().value(key);
+}
+
+QString Backend::exerciseCode() const {
+    const auto *exercise = currentExercise();
+    return exercise ? exerciseValue("code").toString(exercise->starter) : QString();
+}
+
+QString Backend::exerciseSolution() const {
+    const auto *exercise = currentExercise();
+    return exercise && exerciseValue("attempted").toBool() ? exercise->solution : QString();
+}
+
+bool Backend::exercisePassed() const {
+    return currentExercise() && exerciseValue("passed").toBool();
+}
+
+void Backend::saveExerciseChange(int lesson, int page, const QString &key, const QJsonValue &value) {
+    m_exerciseChanges[{lesson, page}].insert(key, value);
+    persist(false);
+    emit changed();
+}
+
+void Backend::setExerciseCode(const QString &code) {
+    if (currentExercise() && code != exerciseCode())
+        saveExerciseChange(m_lesson, m_page, "code", code);
+}
+
+void Backend::resetExercise() {
+    if (currentExercise())
+        saveExerciseChange(m_lesson, m_page, "code", QJsonValue::Null);
 }
 
 const Question *Backend::currentQuestion() const {
@@ -164,7 +219,7 @@ bool Backend::readProgress(QJsonObject &state) {
     if (file.open(QIODevice::ReadOnly)) {
         const auto doc = QJsonDocument::fromJson(file.readAll());
         const int version = doc.object().value("version").toInt();
-        if (doc.isObject() && (version == 1 || version == 2) && doc.object().value("answers").isObject()) {
+        if (doc.isObject() && version >= 1 && version <= 3 && doc.object().value("answers").isObject()) {
             state = doc.object();
             if (version == 1) {
                 // Reading pages and the original questions kept their order.
@@ -180,6 +235,10 @@ bool Backend::readProgress(QJsonObject &state) {
                 }
                 state.insert("answers", answers);
             }
+            // The exercise now sits between the third ownership page and its quiz.
+            if (version < 3 && state.value("lastLesson").toString() == "06-ownership"
+                && state.value("page").toInt() >= 3)
+                state.insert("page", state.value("page").toInt() + 1);
             return true;
         }
     }
@@ -209,19 +268,44 @@ bool Backend::persist(bool submit) {
     for (const auto &entry : m_course.lessons())
         if (passed(entry, answers.value(entry.id).toObject()))
             done.append(entry.id);
-    state = {{"version", 2}, {"lastLesson", lesson.id}, {"page", m_page},
-             {"answers", answers}, {"completed", done}};
+    auto exercises = state.value("exercises").toObject();
+    for (auto it = m_exerciseChanges.cbegin(); it != m_exerciseChanges.cend(); ++it) {
+        const auto &[lessonIndex, pageIndex] = it.key();
+        const auto &id = m_course.lessons()[lessonIndex].id;
+        const QString page = QString::number(pageIndex);
+        auto local = exercises.value(id).toObject();
+        auto entry = local.value(page).toObject();
+        for (auto field = it->begin(); field != it->end(); ++field) {
+            if (field.value().isNull())
+                entry.remove(field.key());
+            else
+                entry.insert(field.key(), field.value());
+        }
+        local.insert(page, entry);
+        exercises.insert(id, local);
+    }
+    state = {{"version", 3}, {"lastLesson", lesson.id}, {"page", m_page},
+             {"answers", answers}, {"completed", done}, {"exercises", exercises}};
     QSaveFile file(path);
     file.setDirectWriteFallback(false);
     const QByteArray data = QJsonDocument(state).toJson();
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
         return false;
     m_progress = state;
+    m_exerciseChanges.clear();
     m_progressError.clear();
     return true;
 }
 
 void Backend::runExample() {
-    if (m_page < readingPages())
-        m_runner.start(m_lesson, m_page, m_course.lessons()[m_lesson].pages[m_page]);
+    if (m_page >= readingPages() || m_runner.busy() || !m_runner.available())
+        return;
+    const auto &page = m_course.lessons()[m_lesson].pages[m_page];
+    if (page.starter.isEmpty()) {
+        m_runner.start(m_lesson, m_page, page.code, page.shouldFail);
+    } else {
+        const QString source = exerciseCode() + '\n' + page.check;
+        saveExerciseChange(m_lesson, m_page, "attempted", true);
+        m_runner.start(m_lesson, m_page, source);
+    }
 }

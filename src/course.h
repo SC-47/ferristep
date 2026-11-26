@@ -10,6 +10,9 @@ struct Page {
     QString code;
     QVariantList after;
     bool shouldFail = false;
+    QString starter;
+    QString check;
+    QString solution;
 };
 
 struct Question {

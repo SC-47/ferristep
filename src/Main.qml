@@ -19,6 +19,7 @@ ApplicationWindow {
 
     readonly property bool rightToLeft: Qt.locale(translator.language).textDirection === Qt.RightToLeft
     readonly property bool hasCourse: backend.titles.length > 0
+    readonly property bool readerShortcuts: !help.visible && !example.editing
     readonly property bool isQuiz: hasCourse && backend.page >= backend.readingPages
     readonly property int small: Math.max(13, theme.textSize - 3)
     readonly property int sideMargin: width < 800 ? 18 : 36
@@ -39,22 +40,22 @@ ApplicationWindow {
         return backend.lesson + 1 === backend.titles.length ? qsTr("Review lesson") : qsTr("Next lesson")
     }
 
-    Shortcut { sequence: "?"; onActivated: help.visible ? help.close() : help.open() }
-    Shortcut { sequence: "Q"; onActivated: win.close() }
-    Shortcut { sequence: "J"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson + 1) }
-    Shortcut { sequence: "Down"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson + 1) }
-    Shortcut { sequence: "K"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson - 1) }
-    Shortcut { sequence: "Up"; enabled: !help.visible; onActivated: backend.openLesson(backend.lesson - 1) }
-    Shortcut { sequence: "N"; enabled: !help.visible; onActivated: backend.openPage(backend.page + 1) }
-    Shortcut { sequence: "P"; enabled: !help.visible; onActivated: backend.openPage(backend.page - 1) }
-    Shortcut { sequence: "PgDown"; enabled: !help.visible; onActivated: win.scrollByScreen(1) }
-    Shortcut { sequence: "PgUp"; enabled: !help.visible; onActivated: win.scrollByScreen(-1) }
-    Shortcut { sequence: "Space"; enabled: !help.visible; onActivated: backend.advance() }
+    Shortcut { sequence: "?"; enabled: !example.editing; onActivated: help.visible ? help.close() : help.open() }
+    Shortcut { sequence: "Q"; enabled: !example.editing; onActivated: win.close() }
+    Shortcut { sequence: "J"; enabled: win.readerShortcuts; onActivated: backend.openLesson(backend.lesson + 1) }
+    Shortcut { sequence: "Down"; enabled: win.readerShortcuts; onActivated: backend.openLesson(backend.lesson + 1) }
+    Shortcut { sequence: "K"; enabled: win.readerShortcuts; onActivated: backend.openLesson(backend.lesson - 1) }
+    Shortcut { sequence: "Up"; enabled: win.readerShortcuts; onActivated: backend.openLesson(backend.lesson - 1) }
+    Shortcut { sequence: "N"; enabled: win.readerShortcuts; onActivated: backend.openPage(backend.page + 1) }
+    Shortcut { sequence: "P"; enabled: win.readerShortcuts; onActivated: backend.openPage(backend.page - 1) }
+    Shortcut { sequence: "PgDown"; enabled: win.readerShortcuts; onActivated: win.scrollByScreen(1) }
+    Shortcut { sequence: "PgUp"; enabled: win.readerShortcuts; onActivated: win.scrollByScreen(-1) }
+    Shortcut { sequence: "Space"; enabled: win.readerShortcuts; onActivated: backend.advance() }
     Shortcut { sequence: "Ctrl+R"; enabled: !help.visible; onActivated: backend.runExample() }
-    Shortcut { sequence: "1"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(0) }
-    Shortcut { sequence: "2"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(1) }
-    Shortcut { sequence: "3"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(2) }
-    Shortcut { sequence: "4"; enabled: !help.visible && win.isQuiz; onActivated: backend.choose(3) }
+    Shortcut { sequence: "1"; enabled: win.readerShortcuts && win.isQuiz; onActivated: backend.choose(0) }
+    Shortcut { sequence: "2"; enabled: win.readerShortcuts && win.isQuiz; onActivated: backend.choose(1) }
+    Shortcut { sequence: "3"; enabled: win.readerShortcuts && win.isQuiz; onActivated: backend.choose(2) }
+    Shortcut { sequence: "4"; enabled: win.readerShortcuts && win.isQuiz; onActivated: backend.choose(3) }
 
     component ReadingBlocks: Repeater {
         delegate: Item {
@@ -174,7 +175,7 @@ ApplicationWindow {
                             font.bold: true
                         }
                         ReadingBlocks { model: backend.reading.before || [] }
-                        ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code }
+                        ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code || exercise }
                         ReadingBlocks { model: backend.reading.after || [] }
                         QuizPane { Layout.fillWidth: true; visible: win.isQuiz }
                     }
@@ -236,8 +237,8 @@ ApplicationWindow {
                     ["J / ↓", qsTr("Next lesson")], ["K / ↑", qsTr("Previous lesson")],
                     ["N / P", qsTr("Next / previous page")], ["PgDn / PgUp", qsTr("Scroll the page")],
                     ["1 – 4", qsTr("Select an answer")], ["Space", qsTr("Check answer or continue")],
-                    ["Ctrl+R", qsTr("Run this example")], ["Ctrl+C", qsTr("Copy selected text")],
-                    ["? / Esc", qsTr("Toggle / close shortcuts")], ["Q", qsTr("Quit")]
+                    ["Ctrl+R", qsTr("Run the example or check the exercise")], ["Ctrl+C", qsTr("Copy selected text")],
+                    ["? / Esc", qsTr("Toggle or close shortcuts / leave the editor")], ["Q", qsTr("Quit")]
                 ]
                 delegate: RowLayout {
                     required property var modelData

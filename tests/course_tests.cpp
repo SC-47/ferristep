@@ -10,6 +10,56 @@ class CourseTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void parseExercise_data() {
+        QTest::addColumn<QString>("fences");
+        QTest::addColumn<bool>("valid");
+        const QString starter = "```exercise\nfn length() { todo!() }\n```\n";
+        const QString check = "```check\nfn main() { assert!(true); }\n```\n";
+        const QString solution = "```solution\nfn length() {}\n```\n";
+        QTest::newRow("complete") << (starter + check + solution) << true;
+        QTest::newRow("no checks") << (starter + solution) << false;
+        QTest::newRow("no solution") << (starter + check) << false;
+        QTest::newRow("stray checks") << check << false;
+        QTest::newRow("unclosed solution") << (starter + check + solution.chopped(4)) << false;
+        QTest::newRow("duplicate exercise") << (starter + check + solution + starter) << false;
+        QTest::newRow("with example") << (starter + check + solution + "```rust\nfn main() {}\n```\n") << false;
+    }
+
+    void parseExercise() {
+        QFETCH(QString, fences);
+        QFETCH(bool, valid);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile index(dir.filePath("index.json"));
+        QVERIFY(index.open(QIODevice::WriteOnly));
+        index.write(R"([{"id":"exercise","title":"Lesson"}])");
+        index.close();
+        QFile quiz(dir.filePath("exercise.json"));
+        QVERIFY(quiz.open(QIODevice::WriteOnly));
+        quiz.write(R"([
+            {"prompt":"One","options":["A","B"],"correct":0,"explanation":"A"},
+            {"prompt":"Two","options":["A","B"],"correct":0,"explanation":"A"},
+            {"prompt":"Three","options":["A","B"],"correct":0,"explanation":"A"}
+        ])");
+        quiz.close();
+        QFile markdown(dir.filePath("exercise.md"));
+        QVERIFY(markdown.open(QIODevice::WriteOnly));
+        markdown.write(("## Exercise\n\nWrite a function.\n\n" + fences).toUtf8());
+        markdown.close();
+        const Course course(dir.path());
+        QCOMPARE(course.error(), valid ? QString() : markdown.fileName());
+        if (!valid)
+            return;
+        const Page &page = course.lessons().first().pages.first();
+        QCOMPARE(page.starter, QString("fn length() { todo!() }"));
+        QCOMPARE(page.check, QString("fn main() { assert!(true); }"));
+        QCOMPARE(page.solution, QString("fn length() {}"));
+        QVERIFY(page.code.isEmpty());
+        QCOMPARE(page.before.size(), 1);
+        QCOMPARE(page.before.first().toMap().value("text").toString(), QString("Write a function."));
+        QVERIFY(page.after.isEmpty());
+    }
+
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
@@ -23,20 +73,25 @@ private slots:
 
     void compileExamples_data() {
         QTest::addColumn<QString>("code");
-        QTest::addColumn<bool>("shouldFail");
+        QTest::addColumn<QString>("expected");
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
         for (const auto &lesson : course.lessons())
             for (qsizetype i = 0; i < lesson.pages.size(); ++i) {
                 const auto &page = lesson.pages[i];
+                const QString name = lesson.id + "/" + QString::number(i + 1);
                 if (!page.code.isEmpty())
-                    QTest::newRow(qPrintable(lesson.id + "/" + QString::number(i + 1))) << page.code << page.shouldFail;
+                    QTest::newRow(qPrintable(name)) << page.code << QString(page.shouldFail ? "reject" : "pass");
+                if (!page.starter.isEmpty()) {
+                    QTest::newRow(qPrintable(name + "/solution")) << (page.solution + "\n" + page.check) << QString("pass");
+                    QTest::newRow(qPrintable(name + "/starter")) << (page.starter + "\n" + page.check) << QString("fail");
+                }
             }
     }
 
     void compileExamples() {
         QFETCH(QString, code);
-        QFETCH(bool, shouldFail);
+        QFETCH(QString, expected);
         QString rustc = QStandardPaths::findExecutable("rustc");
         if (rustc.isEmpty())
             rustc = QStandardPaths::findExecutable("rustc", {QDir::homePath() + "/.cargo/bin"});
@@ -50,18 +105,26 @@ private slots:
         QProcess process;
         process.setWorkingDirectory(dir.path());
         process.start(rustc, {"--edition=2021", "main.rs", "-o", "example"});
+        QVERIFY(process.waitForStarted());
         QVERIFY(process.waitForFinished(30000));
         QCOMPARE(process.exitStatus(), QProcess::NormalExit);
         const QByteArray errors = process.readAllStandardError();
-        QVERIFY2((process.exitCode() != 0) == shouldFail, errors.constData());
-        if (shouldFail) {
+        if (expected == "reject") {
+            QVERIFY2(process.exitCode() != 0, errors.constData());
             QVERIFY2(errors.contains("error[E"), errors.constData());
-        } else {
-            process.start(dir.filePath("example"), {});
-            QVERIFY(process.waitForFinished(5000));
-            QCOMPARE(process.exitStatus(), QProcess::NormalExit);
-            QCOMPARE(process.exitCode(), 0);
+            return;
         }
+        if (expected == "fail" && process.exitCode() != 0)
+            return;
+        QVERIFY2(process.exitCode() == 0, errors.constData());
+        process.start(dir.filePath("example"), {});
+        QVERIFY(process.waitForStarted());
+        QVERIFY(process.waitForFinished(5000));
+        QCOMPARE(process.exitStatus(), QProcess::NormalExit);
+        const QByteArray output = process.readAllStandardError();
+        QCOMPARE(process.exitCode(), expected == "fail" ? 101 : 0);
+        if (expected == "fail")
+            QVERIFY2(output.contains("panicked at"), output.constData());
     }
 };
 

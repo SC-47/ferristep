@@ -224,16 +224,25 @@ private slots:
                  course.lessons()[3].id);
     }
 
+    void resumeRenumberedLesson_data() {
+        QTest::addColumn<int>("version");
+        QTest::addColumn<QString>("id");
+        QTest::newRow("v1 renumbered lesson") << 1 << QString("03-ownership");
+        QTest::newRow("v2 ownership") << 2 << QString("06-ownership");
+    }
+
     void resumeRenumberedLesson() {
+        QFETCH(int, version);
+        QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
         const auto &lesson = course.lessons()[6];
         QCOMPARE(lesson.id, QString("06-ownership"));
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
-        const QJsonObject old{{"version", 1}, {"lastLesson", "03-ownership"},
-                              {"page", int(lesson.pages.size())},
-                              {"answers", QJsonObject{{"03-ownership", savedAnswers}}}};
+        const QJsonObject old{{"version", version}, {"lastLesson", id},
+                              {"page", 3}, // The quiz followed three reading pages in v1 and v2.
+                              {"answers", QJsonObject{{id, savedAnswers}}}};
         const QString path = dir.filePath("progress.json");
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
@@ -245,8 +254,55 @@ private slots:
         QCOMPARE(restored.page(), reader.readingPages() + 1);
         restored.openPage(reader.readingPages());
         QVERIFY(restored.correct());
-        QCOMPARE(readCatalog(path).value("version").toInt(), 2);
+        QCOMPARE(readCatalog(path).value("version").toInt(), 3);
         QCOMPARE(readCatalog(path).value("answers").toObject().value(lesson.id).toObject(), savedAnswers);
+    }
+
+    void exerciseProgressRoundTrip() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        Backend reader(dir.path());
+        reader.openLesson(6);
+        const int exercise = reader.readingPages() - 1;
+        reader.openPage(exercise);
+        QVERIFY(reader.reading().value("exercise").toBool());
+        const QString starter = reader.exerciseCode();
+        QVERIFY(starter.contains("todo!()"));
+        QVERIFY(reader.exerciseSolution().isEmpty());
+        QVERIFY(!reader.exercisePassed());
+
+        reader.setExerciseCode("");
+        Backend emptyDraft(dir.path());
+        QCOMPARE(emptyDraft.exerciseCode(), QString());
+        reader.resetExercise();
+        QCOMPARE(reader.exerciseCode(), starter);
+        Backend reset(dir.path());
+        QCOMPARE(reset.exerciseCode(), starter);
+
+        reader.setExerciseCode("not valid Rust!");
+        reader.runExample();
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("error"), 30000);
+        QVERIFY(reader.runner()->output().contains("error"));
+        QVERIFY(!reader.exercisePassed());
+        Backend attempted(dir.path());
+        QCOMPARE(attempted.exerciseCode(), QString("not valid Rust!"));
+        QVERIFY(!attempted.exerciseSolution().isEmpty());
+
+        const QString solution = reader.exerciseSolution() + "\n// My answer\n";
+        reader.setExerciseCode(solution);
+        reader.runExample();
+        reader.openPage(0);
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
+        QCOMPARE(reader.page(), 0);
+        QVERIFY(!reader.exercisePassed());
+        Backend passed(dir.path());
+        QCOMPARE(passed.page(), 0);
+        passed.openPage(exercise);
+        QCOMPARE(passed.exerciseCode(), solution);
+        QVERIFY(passed.exercisePassed());
+        passed.resetExercise();
+        QCOMPARE(passed.exerciseCode(), starter);
+        QVERIFY(passed.exercisePassed());
     }
 
     void runAndRejectExamplesAsynchronously() {
@@ -597,6 +653,47 @@ private slots:
         // A Material popup animates out: `opened` drops at once, `visible` after.
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!help->property("visible").toBool());
+
+        backend.openLesson(6);
+        backend.openPage(backend.readingPages() - 1);
+        auto *editor = item(window->contentItem(), "exerciseEditor");
+        auto *reveal = item(window->contentItem(), "revealSolution");
+        auto *solution = item(window->contentItem(), "exerciseSolution");
+        QVERIFY(editor && editor->isVisible());
+        QVERIFY(reveal && !reveal->isEnabled());
+        QVERIFY(solution && !solution->isVisible());
+        const QString starter = editor->property("text").toString();
+        editor->forceActiveFocus();
+        editor->setProperty("cursorPosition", starter.size());
+        QTest::keyClick(window, Qt::Key_J);
+        QCOMPARE(backend.lesson(), 6);
+        QCOMPARE(editor->property("text").toString(), starter + "j");
+        QTest::keyClick(window, Qt::Key_Tab);
+        QCOMPARE(editor->property("text").toString(), starter + "j    ");
+        QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), starter + "j    ");
+        backend.resetExercise();
+        QCOMPARE(editor->property("text").toString(), starter);
+        QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
+        QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("error"), 30000);
+        QVERIFY(backend.runner()->output().contains("panicked at"));
+        QVERIFY(reveal->isEnabled());
+        QTest::keyClick(window, Qt::Key_Escape);
+        QVERIFY(!editor->hasActiveFocus());
+        QTest::keyClick(window, Qt::Key_J);
+        QCOMPARE(backend.lesson(), 7);
+        backend.openLesson(6);
+        backend.openPage(backend.readingPages() - 1);
+        QVERIFY(!solution->isVisible());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          reveal->mapToScene(reveal->boundingRect().center()).toPoint());
+        QVERIFY(solution->isVisible());
+        QVERIFY(solution->property("readOnly").toBool());
+        solution->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QGuiApplication::clipboard()->text(), backend.exerciseSolution());
 
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
         QCoreApplication::removeTranslator(&translator);

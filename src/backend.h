@@ -1,7 +1,9 @@
 #pragma once
 
 #include "runner.h"
+#include "course.h"
 #include <QJsonObject>
+#include <QMap>
 #include <QObject>
 #include <QVariantMap>
 
@@ -17,6 +19,9 @@ class Backend : public QObject {
     Q_PROPERTY(int readingPages READ readingPages NOTIFY changed)
     Q_PROPERTY(int questionCount READ questionCount NOTIFY changed)
     Q_PROPERTY(QVariantMap reading READ reading NOTIFY changed)
+    Q_PROPERTY(QString exerciseCode READ exerciseCode NOTIFY changed)
+    Q_PROPERTY(QString exerciseSolution READ exerciseSolution NOTIFY changed)
+    Q_PROPERTY(bool exercisePassed READ exercisePassed NOTIFY changed)
     Q_PROPERTY(QVariantMap question READ question NOTIFY changed)
     Q_PROPERTY(int selected READ selected NOTIFY changed)
     Q_PROPERTY(bool checked READ checked NOTIFY changed)
@@ -35,6 +40,9 @@ public:
     int readingPages() const;
     int questionCount() const;
     QVariantMap reading() const;
+    QString exerciseCode() const;
+    QString exerciseSolution() const;
+    bool exercisePassed() const;
     QVariantMap question() const;
     int selected() const { return m_selected; }
     bool checked() const { return m_checked; }
@@ -44,11 +52,16 @@ public:
     Q_INVOKABLE void openPage(int index);
     Q_INVOKABLE void choose(int index);
     Q_INVOKABLE void advance();
+    Q_INVOKABLE void setExerciseCode(const QString &code);
+    Q_INVOKABLE void resetExercise();
 
 signals:
     void changed();
 
 private:
+    const Page *currentExercise() const;
+    QJsonValue exerciseValue(const QString &key) const;
+    void saveExerciseChange(int lesson, int page, const QString &key, const QJsonValue &value);
     const Question *currentQuestion() const;
     void restoreSelection();
     bool readProgress(QJsonObject &state);
@@ -60,6 +73,7 @@ private:
     QString m_directory;
     QString m_progressError;
     QJsonObject m_progress;
+    QMap<QPair<int, int>, QJsonObject> m_exerciseChanges;
     int m_lesson = 0;
     int m_page = 0;
     int m_selected = -1;

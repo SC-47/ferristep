@@ -61,3 +61,30 @@ fn main() {
 診斷會指出移動發生在 `let mut station = draft;`，而最後一行還想讀 `draft`。就算 `push` 恰好沒有重新配置，結果也一樣：移動當下，來源就失去了這個字串。
 
 若工作是「修訂前後各印一次」，可以在移交前就印 `draft`，最後只印 `station`。若工作是「保留兩個版本，稍後一併列印」，就讓第二行使用 `draft.clone()`。`String` 的複製會為這份非空文字配置獨立的緩衝區，因此修改新版站名後，舊版仍是「七堵」，兩個版本也能各自清理。
+
+---
+
+## 借來的站名有多長？
+
+完成 `station_length`，回傳站名的 UTF-8 位元組數。參數是借來的 `&str`，所以呼叫後原本的站名還能繼續使用。例如「七堵」佔 6 個位元組。
+
+```exercise
+fn station_length(name: &str) -> usize {
+    todo!()
+}
+```
+
+```check
+fn main() {
+    let name = String::from("七堵");
+    assert_eq!(station_length(&name), 6);
+    assert_eq!(station_length("Rust"), 4);
+    assert_eq!(station_length(""), 0);
+}
+```
+
+```solution
+fn station_length(name: &str) -> usize {
+    name.len()
+}
+```
