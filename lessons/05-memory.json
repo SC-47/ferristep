@@ -1,42 +1,42 @@
 [
   {
-    "prompt": "執行 let second = first 後，哪個圖正確？",
+    "prompt": "record 把 Box<u32> 傳回 main。record 的呼叫框架收回後，為什麼還能讀盒內的整數？",
     "options": [
-      "兩個可用把手各管同一塊堆積",
-      "second 負責原先的堆積配置",
-      "整數必須搬到另一塊堆積"
-    ],
-    "correct": 1,
-    "explanation": "移走的是 Box 的所有權；它指向的配置並未因賦值而重配。"
-  },
-  {
-    "prompt": "執行 let sample = *second; 後先 drop(second)，再印 sample，會怎樣？",
-    "options": [
-      "無法編譯，因為 sample 還借用盒內的位置",
-      "印出 41，因為 sample 有自己的整數",
-      "印出 0，因為原配置已歸還"
-    ],
-    "correct": 1,
-    "explanation": "*second 找到盒內的整數，i32 的 Copy 讓 sample 取得獨立的值。drop(second) 只清理原盒子和它的內容。"
-  },
-  {
-    "prompt": "希望在工作區塊結束前釋放守衛，該怎麼做？",
-    "options": [
-      "等待 GC",
-      "複製守衛",
-      "把守衛交給 drop"
+      "框架要等盒子銷毀後才收回",
+      "整數已複製到 main 的框架裡",
+      "盒子移給呼叫端，原來的堆積配置仍有效"
     ],
     "correct": 2,
-    "explanation": "drop 按值接手守衛，在呼叫返回前就銷毀它。"
+    "explanation": "區域變數的位置只在這次呼叫內有效，盒子所擁有的配置可以活得更久。呼叫端接手了讀取和歸還它的權利。"
   },
   {
-    "prompt": "在 let first = Box::new(41_i32); 完成後，哪裡保存盒內的 41？",
+    "prompt": "只有 struct Reading { mm: u32 } 這項宣告。let last = first; 之後再印 first.mm 呢？",
     "options": [
-      "Box 指向的堆積配置",
-      "first 的局部位置，因為 i32 是整數",
-      "first 的局部位置，等 Box 被移出才放到堆積"
+      "無法編譯，整個 Reading 已經移出",
+      "印出原數字，因為結構的欄位全都可以複製",
+      "印出原數字，因為區域變數會自動複製"
     ],
     "correct": 0,
-    "explanation": "i32 決定如何解讀整數的位元。Box::new 當下就在堆積配置空間來存它，局部綁定保存的是負責歸還這份配置的把手。"
+    "explanation": "能否隱式複製取決於被取用的型別。Reading 並未實作 Copy，移走整個值也移走了其中的欄位。"
+  },
+  {
+    "prompt": "saved 是裝著 12_u32 的盒子。先 let n = *saved; 再 drop(saved);，還能印 n 嗎？",
+    "options": [
+      "不能，n 借用了已歸還的空間",
+      "能，n 自己存著整數 12",
+      "能，盒子會等 n 離開才歸還空間"
+    ],
+    "correct": 1,
+    "explanation": "星號找到盒內的 u32，按值取用它會複製整數。歸還盒子的配置不會改動 n 的值。"
+  },
+  {
+    "prompt": "若把範例裡的 drop(batch) 這一行拿掉，何時印出「結束記錄，共 3 筆」？",
+    "options": [
+      "移出 current 的當下",
+      "印出「讀數已核對」之前",
+      "印出「開始下一批」之後"
+    ],
+    "correct": 2,
+    "explanation": "內層區塊把這個值交給了 batch。沒有提前移出或銷毀它，最後在 main 結束時才執行清理。"
   }
 ]
