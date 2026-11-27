@@ -1,8 +1,25 @@
 #include "runner.h"
 
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
+#include <QGuiApplication>
 #include <QStandardPaths>
+#include <QTextBlock>
+#include <QTextCursor>
+#include <QTextDocument>
+
+namespace {
+
+// QTextDocument uses one position for a CRLF pair. Keep the original offsets
+// for clipboard selections and use document offsets only for styling.
+qsizetype originalPosition(const QString &text, qsizetype position) {
+    for (qsizetype cr = text.indexOf("\r\n"); cr >= 0 && cr < position; cr = text.indexOf("\r\n", cr + 2))
+        ++position;
+    return position;
+}
+
+} // namespace
 
 Runner::Runner(QObject *parent) : QObject(parent) {
     m_compiler = QStandardPaths::findExecutable("rustc", {QDir::homePath() + "/.cargo/bin"});
@@ -23,14 +40,60 @@ Runner::Runner(QObject *parent) : QObject(parent) {
     });
 }
 
-void Runner::start(int lesson, int page, const QString &code, bool expectedFailure) {
+QVariantList Runner::guide() const {
+    QVariantList guide;
+    for (const auto &item : m_diagnostics.guide)
+        guide.append(QVariantMap{{"kind", item.kind}, {"values", item.values}});
+    return guide;
+}
+
+void Runner::styleOutput(QQuickTextDocument *quickDocument, const QColor &warning, const QColor &error) const {
+    auto *document = quickDocument->textDocument();
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    for (qsizetype i = 0; i < m_diagnostics.blocks.size(); ++i) {
+        const auto &block = m_diagnostics.blocks.at(i);
+        const int start = block.start - QStringView(m_output).first(block.start).count(u"\r\n");
+        cursor.setPosition(start);
+        auto paragraph = cursor.blockFormat();
+        paragraph.setTopMargin(start > 0 ? 8 : 0);
+        cursor.setBlockFormat(paragraph);
+
+        QColor color;
+        if (block.kind == "warning" || block.kind == "warningSummary")
+            color = warning;
+        else if (block.kind == "error" || block.kind == "panic")
+            color = error;
+        if (color.isValid()) {
+            const qsizetype end = i + 1 < m_diagnostics.blocks.size()
+                ? m_diagnostics.blocks.at(i + 1).start : m_output.size();
+            cursor.setPosition(end - QStringView(m_output).first(end).count(u"\r\n"), QTextCursor::KeepAnchor);
+            QTextCharFormat format;
+            format.setForeground(color);
+            cursor.mergeCharFormat(format);
+        }
+    }
+    cursor.endEditBlock();
+}
+
+void Runner::copyOutput(int selectionStart, int selectionEnd) const {
+    const auto start = originalPosition(m_output, selectionStart);
+    const auto end = originalPosition(m_output, selectionEnd);
+    if (end > start)
+        QGuiApplication::clipboard()->setText(m_output.mid(start, end - start));
+}
+
+void Runner::start(int lesson, int page, const QString &code, bool expectedFailure, qsizetype readerLines) {
     if (busy() || !available() || code.isEmpty())
         return;
     m_lesson = lesson;
     m_page = page;
     m_expectedFailure = expectedFailure;
+    m_readerLines = readerLines;
     m_timedOut = false;
     m_output.clear();
+    m_diagnostics = {};
+    m_compilerLength = 0;
     m_dir = std::make_unique<QTemporaryDir>();
     if (!m_dir->isValid()) {
         m_output = m_dir->errorString();
@@ -55,6 +118,8 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
 
 void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
     m_output += QString::fromUtf8(m_process.readAll());
+    if (m_status == "compile")
+        m_compilerLength = m_output.size();
     if (m_timedOut) {
         finish("timeout");
     } else if (exitStatus != QProcess::NormalExit) {
@@ -67,6 +132,7 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
         finish("error");
     } else if (m_status == "compile") {
         m_status = "run";
+        m_diagnostics = analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
         m_timeout.start(10000);
         m_process.start(m_dir->filePath("example"), {});
         emit changed();
@@ -78,6 +144,7 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
 void Runner::finish(const QString &status) {
     m_timeout.stop();
     m_status = status;
+    m_diagnostics = analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
     m_dir.reset();
     emit changed();
     m_locker.reset();

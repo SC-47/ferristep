@@ -304,8 +304,9 @@ void Backend::runExample() {
     if (page.starter.isEmpty()) {
         m_runner.start(m_lesson, m_page, page.code, page.shouldFail);
     } else {
-        const QString source = exerciseCode() + '\n' + page.check;
+        const QString reader = exerciseCode();
+        const QString source = reader + '\n' + page.check;
         saveExerciseChange(m_lesson, m_page, "attempted", true);
-        m_runner.start(m_lesson, m_page, source);
+        m_runner.start(m_lesson, m_page, source, false, reader.count('\n') + 1);
     }
 }

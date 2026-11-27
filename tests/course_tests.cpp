@@ -1,4 +1,6 @@
 #include "course.h"
+#include "outputdiagnostics.h"
+#include "runner.h"
 
 #include <QDir>
 #include <QProcess>
@@ -10,6 +12,67 @@ class CourseTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void explainOutput_data() {
+        QTest::addColumn<QString>("reader");
+        QTest::addColumn<QString>("check");
+        QTest::addColumn<QStringList>("guide");
+        QTest::addColumn<QStringList>("kinds");
+        QTest::newRow("unused variable")
+            << QString("fn main() { let name = \"Rust\"; }") << QString()
+            << QStringList{"unusedVariable|name", "location|1|17", "finished"}
+            << QStringList{"warning", "warningSummary"};
+        QTest::newRow("use after move")
+            << QString("fn main() { let a = String::new(); let b = a; println!(\"{a} {b}\"); }") << QString()
+            << QStringList{"moved", "location|1|58"} << QStringList{"error", "error"};
+        QTest::newRow("mismatched types")
+            << QString("fn main() { let _: u32 = \"Rust\"; }") << QString()
+            << QStringList{"types", "location|1|26"} << QStringList{"error", "error"};
+        QTest::newRow("todo panic")
+            << QString("fn main() { todo!() }") << QString()
+            << QStringList{"todo"} << QStringList{"panic"};
+        QTest::newRow("assertion")
+            << QString("fn value() -> i32 { 6 }")
+            << QString("fn main() { assert_eq!(value(), 4); }")
+            << QStringList{"assertion|6|4"} << QStringList{"panic"};
+        QTest::newRow("hidden location")
+            << QString("fn value() -> i32 { 1 }")
+            << QString("fn main() { let _: bool = value(); }")
+            << QStringList{"types", "hiddenLocation"} << QStringList{"error", "error"};
+        QTest::newRow("ordinary panic")
+            << QString("fn main() { panic!(\"something broke\"); }") << QString()
+            << QStringList{"panic|something broke", "location|1|13"} << QStringList{"panic"};
+        QTest::newRow("panic in hidden check")
+            << QString("fn value() -> i32 { 6 }")
+            << QString("fn main() { println!(\"before\"); assert!(value() == 4); }")
+            << QStringList{"panic|assertion failed: value() == 4", "hiddenLocation"}
+            << QStringList{"normal", "panic"};
+        QTest::newRow("passed with diagnostic-like stdout")
+            << QString("fn value() -> i32 { 4 }")
+            << QString("fn main() { println!(\"warning: printed by the program\"); assert_eq!(value(), 4); }")
+            << QStringList{"passed"} << QStringList{"normal"};
+    }
+
+    void explainOutput() {
+        QFETCH(QString, reader);
+        QFETCH(QString, check);
+        QFETCH(QStringList, guide);
+        QFETCH(QStringList, kinds);
+        const bool exercise = !check.isEmpty();
+        Runner runner;
+        QVERIFY(runner.available());
+        runner.start(0, 0, exercise ? reader + '\n' + check : reader);
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 30000);
+        const auto result = analyzeOutput(runner.output(), runner.compilerLength(), runner.status(),
+                                          exercise ? reader.count('\n') + 1 : -1);
+        QStringList actualGuide, actualKinds;
+        for (const auto &item : result.guide)
+            actualGuide << (QStringList{item.kind} + item.values).join('|');
+        for (const auto &block : result.blocks)
+            actualKinds << block.kind;
+        QCOMPARE(actualGuide, guide);
+        QCOMPARE(actualKinds, kinds);
+    }
+
     void parseExercise_data() {
         QTest::addColumn<QString>("fences");
         QTest::addColumn<bool>("valid");

@@ -136,6 +136,7 @@ ApplicationWindow {
                 }
                 Flickable {
                     id: scroll
+                    objectName: "readingScroll"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true

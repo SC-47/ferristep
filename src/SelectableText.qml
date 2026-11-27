@@ -11,6 +11,7 @@ TextEdit {
     color: theme.foreground
     selectionColor: theme.accent
     selectedTextColor: theme.accentForeground
+    property var copySelection: () => readerText.copy()
 
     TapHandler {
         acceptedButtons: Qt.RightButton
@@ -24,7 +25,7 @@ TextEdit {
             objectName: "copyAction"
             text: qsTr("Copy")
             enabled: readerText.selectedText.length > 0
-            onTriggered: readerText.copy()
+            onTriggered: readerText.copySelection()
         }
     }
 }
