@@ -29,14 +29,14 @@ fn main() {
 
 ```rust
 fn main() {
-    let name = String::from("草地商店的柳木短劍");
+    let name = String::from("草地商店的橘之鏢");
     println!("{name}");
 }
 ```
 
 | 堆疊上 `main` 的暫用空間 | 堆積上另外配置的空間 |
 | --- | --- |
-| `name` 記著文字放在哪裡、用了多大空間等資訊 | 草地商店的柳木短劍 |
+| `name` 記著文字放在哪裡、用了多大空間等資訊 | 草地商店的橘之鏢 |
 
 > ⚠️ 直覺陷阱
 >
@@ -52,7 +52,7 @@ fn main() {
 fn main() {
     let price = 8;
     {
-        let name = String::from("草地商店的柳木短劍");
+        let name = String::from("草地商店的橘之鏢");
         println!("{name}");
     }
     println!("標價 {price} 枚金幣");

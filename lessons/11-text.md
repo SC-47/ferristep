@@ -8,11 +8,11 @@ fn show(line: &str) {
 }
 
 fn main() {
-    let name = String::from("柳木短劍");
+    let name = String::from("橘之鏢");
     let english = String::from("Wooden Sword");
     show(&name);
     show(&english);
-    show("店員：要修理這把劍嗎？");
+    show("店員：要修理這支鏢嗎？");
 }
 ```
 
@@ -22,11 +22,11 @@ fn main() {
 
 ## 一個一個看字元
 
-`chars()` 讓 `for` 一次取出一個 `char`，就像第 05 課一次取一個數字。Rust 的 `char` 在這裡代表一個 **Unicode 字元**。Unicode 為各地文字和符號編號，例如「劍」和 `A` 各有自己的編號。有些顯示成一個字形的文字由多個 Unicode 字元組成。
+`chars()` 讓 `for` 一次取出一個 `char`，就像第 05 課一次取一個數字。Rust 的 `char` 在這裡代表一個 **Unicode 字元**。Unicode 為各地文字和符號編號，例如「鏢」和 `A` 各有自己的編號。有些顯示成一個字形的文字由多個 Unicode 字元組成。
 
 ```rust
 fn main() {
-    let name = "劍A";
+    let name = "鏢A";
     let mut count: usize = 0;
     for letter in name.chars() {
         println!("{letter}");
@@ -36,7 +36,7 @@ fn main() {
 }
 ```
 
-想逐個看「劍」和 `A`，就用 `chars()`。先猜只留下「劍」時迴圈會走幾輪。
+想逐個看「鏢」和 `A`，就用 `chars()`。先猜只留下「鏢」時迴圈會走幾輪。
 
 ---
 
@@ -48,7 +48,7 @@ fn main() {
 
 ```rust
 fn main() {
-    let name = "劍A";
+    let name = "鏢A";
     let bytes = name.as_bytes();
     println!("{name} 用了 {} 個位元組", bytes.len());
 }
@@ -57,12 +57,12 @@ fn main() {
 | 文字 | Unicode 字元數 | UTF-8 位元組數 |
 | --- | --- | --- |
 | `A` | 1 | 1 |
-| 劍 | 1 | 3 |
-| 劍A | 2 | 4 |
+| 鏢 | 1 | 3 |
+| 鏢A | 2 | 4 |
 
 > ⚠️ 直覺陷阱
 >
-> 「劍」看起來只有一個字，記憶體裡卻要用 3 個位元組存下它。從開頭數過 1 個位元組就切，會切進「劍」的中間。在這個名稱裡，從開頭數過 3 個位元組才是「劍」和 `A` 之間的**字元邊界**，也就是可以切開文字的交界。
+> 「鏢」看起來只有一個字，記憶體裡卻要用 3 個位元組存下它。從開頭數過 1 個位元組就切，會切進「鏢」的中間。在這個名稱裡，從開頭數過 3 個位元組才是「鏢」和 `A` 之間的**字元邊界**，也就是可以切開文字的交界。
 
 ---
 
@@ -86,10 +86,10 @@ fn main() {
     assert_eq!(byte_count(""), 0);
     assert_eq!(character_count("Sword"), 5);
     assert_eq!(byte_count("Sword"), 5);
-    assert_eq!(character_count("劍A"), 2);
-    assert_eq!(byte_count("劍A"), 4);
-    assert_eq!(character_count("柳木短劍"), 4);
-    assert_eq!(byte_count("柳木短劍"), 12);
+    assert_eq!(character_count("鏢A"), 2);
+    assert_eq!(byte_count("鏢A"), 4);
+    assert_eq!(character_count("橘之鏢"), 3);
+    assert_eq!(byte_count("橘之鏢"), 9);
 }
 ```
 

@@ -1,6 +1,6 @@
 ## 買入、查看、穿戴
 
-卡比巴拉買下柳木短劍。第 08 課少收的 2 枚金幣仍然算數。先在紙上畫一格放裝備名稱。每次呼叫時，寫下有誰能讀，並用箭頭標出主人。
+卡比巴拉買下橘之鏢。第 08 課少收的 2 枚金幣仍然算數。先在紙上畫一格放裝備名稱。每次呼叫時，寫下有誰能讀，並用箭頭標出主人。
 
 ```rust
 fn buy(name: String) -> String {
@@ -18,7 +18,7 @@ fn wear(name: String) -> String {
 }
 
 fn main() {
-    let shop = String::from("草地商店的柳木短劍");
+    let shop = String::from("草地商店的橘之鏢");
     let bag = buy(shop);
     let first = view_price(&bag, 8);
     let second = view_price(&bag, 8);
@@ -49,7 +49,7 @@ fn view_price(name: String) {
 }
 
 fn main() {
-    let bag = String::from("草地商店的柳木短劍");
+    let bag = String::from("草地商店的橘之鏢");
     view_price(bag);
     let worn = bag;
     println!("穿戴 {worn}");
@@ -105,10 +105,10 @@ fn journey(shop: String, price: i32, coins: &mut i32) -> String {
 ```check
 fn main() {
     let mut coins = 12;
-    let shop = String::from("草地商店的柳木短劍");
+    let shop = String::from("草地商店的橘之鏢");
     let returned_to_shop = journey(shop, 6, &mut coins);
     assert_eq!(coins, 6);
-    assert_eq!(returned_to_shop, "草地商店的柳木短劍");
+    assert_eq!(returned_to_shop, "草地商店的橘之鏢");
     assert_eq!(view_price(&returned_to_shop, 6), 6);
 
     let returned_to_shop = journey(String::from("草葉披風"), 4, &mut coins);
@@ -183,7 +183,7 @@ fn check_outfit(name: &str, price: i32, expected: i32) {
 }
 
 fn main() {
-    check_outfit("草地商店的柳木短劍", 8, 6);
+    check_outfit("草地商店的橘之鏢", 8, 6);
     check_outfit("草葉披風", 5, 3);
 }
 ```

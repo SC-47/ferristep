@@ -1,6 +1,6 @@
 ## 借來看看
 
-卡比巴拉想讓店員看看劍的名稱。上一課把 `String` 直接交給函式會換主人。這次用 `&worn` 給函式一個可以讀原值的方式，叫做**讀取借用**。參數的型別寫成 `&String`，意思是借來讀的 `String`。
+卡比巴拉想讓店員看看鏢的名稱。上一課把 `String` 直接交給函式會換主人。這次用 `&worn` 給函式一個可以讀原值的方式，叫做**讀取借用**。參數的型別寫成 `&String`，意思是借來讀的 `String`。
 
 ```rust
 fn inspect(name: &String) {
@@ -8,7 +8,7 @@ fn inspect(name: &String) {
 }
 
 fn main() {
-    let worn = String::from("草地商店的柳木短劍");
+    let worn = String::from("草地商店的橘之鏢");
     inspect(&worn);
     println!("卡比巴拉穿著 {worn}");
 }
@@ -22,7 +22,7 @@ fn main() {
 
 ## 借來修理
 
-**耐久**是裝備還能用多少的數字。短劍現在只有 3 點，店員可以補回 2 點。要讓函式改原來的值，用 `&mut durability` 做**修改借用**。接它的參數是 `&mut i32`。在參數名前加 `*`，可以讀或更新借來的那個值。
+**耐久**是裝備還能用多少的數字。橘之鏢現在只有 3 點，店員可以補回 2 點。要讓函式改原來的值，用 `&mut durability` 做**修改借用**。接它的參數是 `&mut i32`。在參數名前加 `*`，可以讀或更新借來的那個值。
 
 ```rust
 fn repair(points: &mut i32) {
@@ -111,12 +111,12 @@ fn repair(points: &mut i32) {
 
 ```check
 fn main() {
-    let worn = String::from("草地商店的柳木短劍");
-    let sword = String::from("草地商店的柳木短劍");
+    let worn = String::from("草地商店的橘之鏢");
+    let sword = String::from("草地商店的橘之鏢");
     let cloak = String::from("草葉披風");
     assert_eq!(is_named(&worn, &sword), true);
     assert_eq!(is_named(&worn, &cloak), false);
-    assert_eq!(worn, "草地商店的柳木短劍");
+    assert_eq!(worn, "草地商店的橘之鏢");
 
     let mut durability = 3;
     repair(&mut durability);

@@ -1,6 +1,6 @@
-## 跟著同一把劍走
+## 跟著同一支鏢走
 
-卡比巴拉要把商店的柳木短劍放進背包，再穿戴到身上。這一課先用一個 `String` 代表這件裝備。**所有權**決定誰能把資料交出去，以及誰最後負責收回它。擁有資料的名字就是它目前的**主人**。
+卡比巴拉要把商店的橘之鏢放進背包，再裝備到身上。這一課先用一個 `String` 代表這件裝備。**所有權**決定誰能把資料交出去，以及誰最後負責收回它。擁有資料的名字就是它目前的**主人**。
 
 ```rust
 fn equip(gear: String) -> String {
@@ -9,7 +9,7 @@ fn equip(gear: String) -> String {
 }
 
 fn main() {
-    let shop = String::from("草地商店的柳木短劍");
+    let shop = String::from("草地商店的橘之鏢");
     let bag = shop;
     let worn = equip(bag);
     println!("卡比巴拉穿著 {worn}");
@@ -28,7 +28,7 @@ fn main() {
 
 > ⚠️ 直覺陷阱
 >
-> 帳上多了一個名字，看起來像多了一把劍。順著三次交接看，堆積上始終是原來那串文字。最後由 `worn` 負責收回。
+> 帳上多了一個名字，看起來像多了一支鏢。順著三次交接看，堆積上始終是原來那串文字。最後由 `worn` 負責收回。
 
 ---
 
@@ -38,7 +38,7 @@ fn main() {
 
 ```should_fail
 fn main() {
-    let shop = String::from("草地商店的柳木短劍");
+    let shop = String::from("草地商店的橘之鏢");
     let bag = shop;
     println!("背包裡有 {bag}");
     println!("商店還有 {shop}");
@@ -73,7 +73,7 @@ fn main() {
 
 ```rust
 fn main() {
-    let shop = String::from("草地商店的柳木短劍");
+    let shop = String::from("草地商店的橘之鏢");
     let sign = shop.clone();
     println!("原名稱 {shop}");
     println!("展示牌名稱 {sign}");
@@ -106,8 +106,8 @@ fn outfit(shop: String) -> String {
 
 ```check
 fn main() {
-    assert_eq!(put_in_bag(String::from("草地商店的柳木短劍")), "草地商店的柳木短劍");
-    assert_eq!(outfit(String::from("草地商店的柳木短劍")), "草地商店的柳木短劍（已穿戴）");
+    assert_eq!(put_in_bag(String::from("草地商店的橘之鏢")), "草地商店的橘之鏢");
+    assert_eq!(outfit(String::from("草地商店的橘之鏢")), "草地商店的橘之鏢（已穿戴）");
     assert_eq!(outfit(String::from("草葉披風")), "草葉披風（已穿戴）");
 }
 ```
