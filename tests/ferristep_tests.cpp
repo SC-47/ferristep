@@ -26,6 +26,13 @@ bool write(const QString &path, const QByteArray &contents) {
     return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size();
 }
 
+int lessonIndex(const Course &course, const QString &id) {
+    for (int i = 0; i < course.lessons().size(); ++i)
+        if (course.lessons()[i].id == id)
+            return i;
+    return -1;
+}
+
 int lines(const QString &path) {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll().count('\n') : 0;
@@ -236,8 +243,9 @@ private slots:
         QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
-        const auto &lesson = course.lessons()[6];
-        QCOMPARE(lesson.id, QString("06-ownership"));
+        const int ownership = lessonIndex(course, "06-ownership");
+        QVERIFY(ownership >= 0);
+        const auto &lesson = course.lessons()[ownership];
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
         const QJsonObject old{{"version", version}, {"lastLesson", id},
@@ -247,7 +255,7 @@ private slots:
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), 6);
+        QCOMPARE(reader.lesson(), ownership);
         QVERIFY(reader.correct());
         reader.advance();
         Backend restored(dir.path());
@@ -258,11 +266,42 @@ private slots:
         QCOMPARE(readCatalog(path).value("answers").toObject().value(lesson.id).toObject(), savedAnswers);
     }
 
+    void retiredLessonProgressIsDropped() {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("progress.json");
+        const Course course;
+        const int ownership = lessonIndex(course, "06-ownership");
+        QVERIFY(ownership >= 0);
+        const auto &lesson = course.lessons()[ownership];
+        QJsonObject savedAnswers;
+        for (const auto &q : lesson.quiz)
+            savedAnswers.insert(q.prompt, q.options[q.correct]);
+        const QJsonObject old{{"version", 3}, {"lastLesson", "04-basics"}, {"page", 4},
+                              {"answers", QJsonObject{{"04-basics", QJsonObject{{"old", "answer"}}},
+                                                      {lesson.id, savedAnswers}}},
+                              {"exercises", QJsonObject{{"00-two-axes", QJsonObject{{"0", true}}}}},
+                              {"completed", QJsonArray{"04-basics", lesson.id}}};
+        QVERIFY(write(path, QJsonDocument(old).toJson()));
+
+        Backend reader(dir.path());
+        QVERIFY(reader.progressError().isEmpty());
+        QCOMPARE(reader.lesson(), 0);
+        QCOMPARE(reader.page(), 0);
+        QCOMPARE(reader.completed(), QStringList{lesson.title});
+        reader.openLesson(ownership);
+        const auto progress = readCatalog(path);
+        QCOMPARE(progress.value("answers").toObject(), QJsonObject({{lesson.id, savedAnswers}}));
+        QVERIFY(progress.value("exercises").toObject().isEmpty());
+        QCOMPARE(progress.value("completed").toArray(), QJsonArray{lesson.id});
+    }
+
     void exerciseProgressRoundTrip() {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
         Backend reader(dir.path());
-        reader.openLesson(6);
+        const int functions = lessonIndex(Course(), "06-functions");
+        QVERIFY(functions >= 0);
+        reader.openLesson(functions);
         const int exercise = reader.readingPages() - 1;
         reader.openPage(exercise);
         QVERIFY(reader.reading().value("exercise").toBool());
@@ -308,17 +347,24 @@ private slots:
     void runAndRejectExamplesAsynchronously() {
         QTemporaryDir dir;
         Backend reader(dir.path());
-        reader.openPage(1);
+        const Course course;
+        const int ownership = lessonIndex(course, "06-ownership");
+        const int errors = lessonIndex(course, "07-errors");
+        QVERIFY(ownership >= 0 && errors >= 0);
         reader.runExample();
         QVERIFY(reader.runner()->busy());
-        reader.openLesson(6);
+        reader.openLesson(ownership);
         QCOMPARE(reader.runner()->lesson(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
-        QVERIFY(reader.runner()->output().contains("108"));
+        QCOMPARE(reader.runner()->output().trimmed(), QString("冒險開始\n遇見第一隻怪"));
         reader.openPage(2);
         reader.runExample();
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
         QVERIFY(reader.runner()->output().contains("E0382"));
+        reader.openLesson(errors);
+        reader.runExample();
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
+        QVERIFY(reader.runner()->output().contains("E0308"));
     }
 
     void corruptProgressSurvivesNavigation() {
@@ -559,10 +605,10 @@ private slots:
 
         auto *heading = item(window->contentItem(), "pageTitle");
         QVERIFY(heading);
-        QVERIFY(heading->property("text").toString().contains("兩個問題"));
+        QCOMPARE(heading->property("text").toString(), QString("先把步驟排好"));
         auto *body = item(window->contentItem(), "readingBlock");
         QVERIFY(body);
-        const QString opening = QStringLiteral("程式都在處理資料");
+        const QString opening = QStringLiteral("你要做一款可愛的冒險遊戲");
         dragText(window, body, 0, opening.size());
         QCOMPARE(body->property("selectedText").toString(), opening);
         QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
@@ -578,8 +624,8 @@ private slots:
         auto *program = item(window->contentItem(), "exampleCode");
         QVERIFY(program);
         const QString source = backend.reading().value("code").toString();
-        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 3));
-        QCOMPARE(program->property("selectedText").toString(), QString("struct"));
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 1));
+        QCOMPARE(program->property("selectedText").toString(), QString("fn"));
         dragText(window, program, 0, source.size());
         QCOMPARE(program->property("selectedText").toString(), source);
         QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
@@ -587,7 +633,7 @@ private slots:
         QVERIFY(program->hasActiveFocus());
 
         QGuiApplication::clipboard()->clear();
-        QTest::mouseClick(window, Qt::RightButton, Qt::NoModifier, textPosition(program, 3));
+        QTest::mouseClick(window, Qt::RightButton, Qt::NoModifier, textPosition(program, 1));
         auto *copyMenu = program->findChild<QObject *>("copyMenu");
         QVERIFY(copyMenu);
         QTRY_VERIFY(copyMenu->property("opened").toBool());
@@ -598,7 +644,7 @@ private slots:
                           copyAction->mapToScene(copyAction->boundingRect().center()).toPoint());
         QCOMPARE(QGuiApplication::clipboard()->text(), source);
         QTRY_VERIFY(!copyMenu->property("visible").toBool());
-        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 3));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(program, 1));
 
         QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
         QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("done"), 30000);
@@ -608,12 +654,12 @@ private slots:
         QVERIFY(output);
         QVERIFY(readingScroll);
         QVERIFY(viewport);
-        QTRY_VERIFY(readingScroll->contains(readingScroll->mapFromScene(textPosition(output, 1)))
-                    && viewport->contains(viewport->mapFromScene(textPosition(output, 1))));
-        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(output, 1));
-        QCOMPARE(output->property("selectedText").toString(), QString("108"));
+        QTRY_VERIFY(readingScroll->contains(readingScroll->mapFromScene(textPosition(output, 0)))
+                    && viewport->contains(viewport->mapFromScene(textPosition(output, 0))));
+        QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, textPosition(output, 0));
+        QCOMPARE(output->property("selectedText").toString(), QString("1"));
         QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
-        QCOMPARE(QGuiApplication::clipboard()->text(), QString("108"));
+        QCOMPARE(QGuiApplication::clipboard()->text(), QString("1"));
         QVERIFY(output->hasActiveFocus());
         QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
         QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
@@ -670,7 +716,9 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!help->property("visible").toBool());
 
-        backend.openLesson(6);
+        const int ownership = lessonIndex(Course(), "06-ownership");
+        QVERIFY(ownership >= 0);
+        backend.openLesson(ownership);
         backend.openPage(backend.readingPages() - 1);
         auto *editor = item(window->contentItem(), "exerciseEditor");
         auto *reveal = item(window->contentItem(), "revealSolution");
@@ -682,7 +730,7 @@ private slots:
         editor->forceActiveFocus();
         editor->setProperty("cursorPosition", starter.size());
         QTest::keyClick(window, Qt::Key_J);
-        QCOMPARE(backend.lesson(), 6);
+        QCOMPARE(backend.lesson(), ownership);
         QCOMPARE(editor->property("text").toString(), starter + "j");
         QTest::keyClick(window, Qt::Key_Tab);
         QCOMPARE(editor->property("text").toString(), starter + "j    ");
@@ -717,8 +765,8 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QVERIFY(!editor->hasActiveFocus());
         QTest::keyClick(window, Qt::Key_J);
-        QCOMPARE(backend.lesson(), 7);
-        backend.openLesson(6);
+        QCOMPARE(backend.lesson(), ownership + 1);
+        backend.openLesson(ownership);
         backend.openPage(backend.readingPages() - 1);
         QVERIFY(!solution->isVisible());
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,

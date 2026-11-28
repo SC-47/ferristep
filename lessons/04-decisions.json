@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "5 和 2 都是 i32。5 / 2 和 5 % 2 的結果依序是多少？",
+    "options": [
+      "2.5、0",
+      "2、0",
+      "2、1"
+    ],
+    "correct": 2,
+    "explanation": "整數除法捨去小數部分。每袋 2 顆用掉 4 顆，還剩 1 顆。"
+  },
+  {
+    "prompt": "經驗剛好 12 點。哪個條件會得到 true，且經驗超過 12 時也會得到 true？",
+    "options": [
+      "xp > 12",
+      "xp >= 12",
+      "xp == 12"
+    ],
+    "correct": 1,
+    "explanation": ">= 把相等和超過都算進去。> 只算超過，== 只算相等。"
+  },
+  {
+    "prompt": "原有 2 點血，傷害是 3。先算 remaining = hp - damage，再用 if remaining < 0 { 0 } else { remaining }。會交出哪個值？",
+    "options": [
+      "0",
+      "-1",
+      "2"
+    ],
+    "correct": 0,
+    "explanation": "先算出 -1，條件為真，if 第一段就交出 0。"
+  }
+]

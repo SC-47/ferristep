@@ -239,6 +239,18 @@ bool Backend::readProgress(QJsonObject &state) {
             if (version < 3 && state.value("lastLesson").toString() == "06-ownership"
                 && state.value("page").toInt() >= 3)
                 state.insert("page", state.value("page").toInt() + 1);
+
+            const auto answers = state.value("answers").toObject();
+            const auto exercises = state.value("exercises").toObject();
+            QJsonObject activeAnswers, activeExercises;
+            for (const auto &lesson : m_course.lessons()) {
+                if (answers.contains(lesson.id))
+                    activeAnswers.insert(lesson.id, answers.value(lesson.id));
+                if (exercises.contains(lesson.id))
+                    activeExercises.insert(lesson.id, exercises.value(lesson.id));
+            }
+            state.insert("answers", activeAnswers);
+            state.insert("exercises", activeExercises);
             return true;
         }
     }

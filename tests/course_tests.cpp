@@ -126,11 +126,30 @@ private slots:
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 21);
+        QCOMPARE(course.lessons().size(), 24);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
-            QVERIFY(std::any_of(lesson.pages.begin(), lesson.pages.end(),
-                                [](const Page &p) { return !p.code.isEmpty() && !p.shouldFail; }));
+            const bool shouldFail = lesson.id == "07-errors";
+            QVERIFY2(std::any_of(lesson.pages.begin(), lesson.pages.end(),
+                                 [shouldFail](const Page &p) {
+                                     return !p.code.isEmpty() && p.shouldFail == shouldFail;
+                                 }), qPrintable(lesson.id));
+        }
+    }
+
+    void partOneEndsWithExercises() {
+        const Course course;
+        const QStringList partOne{"00-steps", "01-first-program", "02-variables", "03-types",
+                                  "04-decisions", "05-loops", "06-functions", "07-errors"};
+        QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
+        QVERIFY(course.lessons().size() >= partOne.size());
+        for (qsizetype i = 0; i < partOne.size(); ++i) {
+            const auto &lesson = course.lessons()[i];
+            QCOMPARE(lesson.id, partOne[i]);
+            const auto &last = lesson.pages.last();
+            QCOMPARE(last.title, QString("自己試試"));
+            QVERIFY(last.starter.contains("todo!()"));
+            QVERIFY(last.check.contains("assert_eq!"));
         }
     }
 

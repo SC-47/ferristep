@@ -1,24 +1,35 @@
 [
   {
-    "id": "00-two-axes",
-    "title": "序：兩條軸的地圖"
+    "id": "00-steps",
+    "title": "先把步驟排好"
   },
   {
-    "id": "01-oop-to-fp",
-    "title": "典範軸（上）：從 OOP 到 FP"
+    "id": "01-first-program",
+    "title": "第一個 Rust 程式"
   },
   {
-    "id": "02-rust-paradigms",
-    "title": "典範軸（下）：Rust 站在哪裡"
+    "id": "02-variables",
+    "title": "值與變數"
   },
   {
-    "id": "03-memory-axis",
-    "title": "記憶體軸：手動、GC、所有權"
+    "id": "03-types",
+    "title": "型別與數字能裝多少"
   },
   {
-    "id": "04-basics",
-    "title": "基礎：讓區塊交出值",
-    "previousId": "01-basics"
+    "id": "04-decisions",
+    "title": "算式與判斷"
+  },
+  {
+    "id": "05-loops",
+    "title": "用迴圈重複做"
+  },
+  {
+    "id": "06-functions",
+    "title": "把步驟寫成函式"
+  },
+  {
+    "id": "07-errors",
+    "title": "從錯誤訊息找回出錯的一步"
   },
   {
     "id": "05-memory",

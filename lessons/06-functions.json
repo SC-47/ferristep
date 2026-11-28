@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "函式最後一行有三種寫法。哪種會把 battles 的數字交給呼叫它的地方？",
+    "options": [
+      "println!(\"{battles}\");",
+      "battles;",
+      "battles"
+    ],
+    "correct": 2,
+    "explanation": "最後一行是 battles 且沒有分號時，這個值會成為函式的結果。println! 只顯示文字。"
+  },
+  {
+    "prompt": "呼叫 damage(1, 2) 時，函式先判斷 attack < defense，為真就 return 0;。接著會怎麼走？",
+    "options": [
+      "先交出 0，再跑最後一行減法",
+      "這次呼叫立刻結束，交出 0",
+      "畫面顯示 0，呼叫處得到 -1"
+    ],
+    "correct": 1,
+    "explanation": "return 會立刻交回結果。這一次呼叫不會再走到後面的減法。"
+  },
+  {
+    "prompt": "錯誤公式直接用攻擊減防禦。哪一個斷言會抓到它沒有把負傷害壓回 0？",
+    "options": [
+      "assert_eq!(damage(1, 2), 0);",
+      "assert_eq!(damage(2, 2), 0);",
+      "assert_eq!(damage(5, 2), 3);"
+    ],
+    "correct": 0,
+    "explanation": "攻擊 1 減防禦 2 會得到 -1，和預期的 0 不同。另兩個案例用錯誤公式也算得對。"
+  }
+]
