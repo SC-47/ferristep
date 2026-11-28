@@ -108,7 +108,7 @@ fn outfit(shop: String) -> String {
 fn main() {
     assert_eq!(put_in_bag(String::from("草地商店的橘之鏢")), "草地商店的橘之鏢");
     assert_eq!(outfit(String::from("草地商店的橘之鏢")), "草地商店的橘之鏢（已穿戴）");
-    assert_eq!(outfit(String::from("草葉披風")), "草葉披風（已穿戴）");
+    assert_eq!(outfit(String::from("溫泉毛巾披風")), "溫泉毛巾披風（已穿戴）");
 }
 ```
 

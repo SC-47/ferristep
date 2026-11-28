@@ -113,7 +113,7 @@ fn repair(points: &mut i32) {
 fn main() {
     let worn = String::from("草地商店的橘之鏢");
     let sword = String::from("草地商店的橘之鏢");
-    let cloak = String::from("草葉披風");
+    let cloak = String::from("溫泉毛巾披風");
     assert_eq!(is_named(&worn, &sword), true);
     assert_eq!(is_named(&worn, &cloak), false);
     assert_eq!(worn, "草地商店的橘之鏢");

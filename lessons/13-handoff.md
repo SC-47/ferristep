@@ -111,9 +111,9 @@ fn main() {
     assert_eq!(returned_to_shop, "草地商店的橘之鏢");
     assert_eq!(view_price(&returned_to_shop, 6), 6);
 
-    let returned_to_shop = journey(String::from("草葉披風"), 4, &mut coins);
+    let returned_to_shop = journey(String::from("溫泉毛巾披風"), 4, &mut coins);
     assert_eq!(coins, 2);
-    assert_eq!(returned_to_shop, "草葉披風");
+    assert_eq!(returned_to_shop, "溫泉毛巾披風");
     assert_eq!(view_price(&returned_to_shop, 4), 4);
 }
 ```
@@ -184,7 +184,7 @@ fn check_outfit(name: &str, price: i32, expected: i32) {
 
 fn main() {
     check_outfit("草地商店的橘之鏢", 8, 6);
-    check_outfit("草葉披風", 5, 3);
+    check_outfit("溫泉毛巾披風", 5, 3);
 }
 ```
 
