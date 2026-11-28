@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "shop 裡的名稱給了 bag，bag 傳給 equip 的 gear，再把 gear 回傳給 worn。三次交接後的主人依序是誰？",
+    "options": [
+      "bag → gear → worn",
+      "shop → bag → gear",
+      "shop、bag、worn 一直都是主人"
+    ],
+    "correct": 0,
+    "explanation": "每次搬移都由接手的名字成為主人。堆積上的文字始終只有一份。"
+  },
+  {
+    "prompt": "equip 已回傳給 worn。裝備名稱何時收回？",
+    "options": [
+      "equip 一回傳，名稱就收回",
+      "main 結束時，由 worn 負責收回",
+      "shop 和 bag 各會收回一次"
+    ],
+    "correct": 1,
+    "explanation": "回傳把所有權交給 worn。原來的 shop 和 bag 都已交出資料，不能再讀或收回它。"
+  },
+  {
+    "prompt": "用 let receipt = price 記一個 i32，又用 let sign = shop.clone() 留一份 String。接下來還能用 price 和 shop 嗎？",
+    "options": [
+      "兩個都不能用，指定一定會搬移",
+      "只能用 price，clone 會交出原文字",
+      "兩個都能用，數字直接複製，clone 做了文字副本"
+    ],
+    "correct": 2,
+    "explanation": "i32 會直接複製小值。clone 明白要求另外做副本，所以原本的 shop 仍能用。"
+  }
+]

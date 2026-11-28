@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "商店把名稱給 buy，背包接回後查看兩次，最後穿戴。查看與穿戴完後，主人分別是誰？",
+    "options": [
+      "查看後是店員，穿戴後是角色",
+      "查看後是 bag，穿戴回傳後是 worn",
+      "查看後是 bag，穿戴後仍是 bag"
+    ],
+    "correct": 1,
+    "explanation": "查看只暫借讀。穿戴用 String 接手，再把所有權回傳給 worn。"
+  },
+  {
+    "prompt": "view_price(bag) 搬移了名稱，之後 wear(bag) 被擋下。怎麼讓同一件裝備能重複查看又能穿戴？",
+    "options": [
+      "讓查看接 &str，用 view_price(&bag)，最後照樣把 bag 交給 wear",
+      "每次查看都複製名稱，當成一件新裝備",
+      "把 wear(bag) 搬到最前面，接著照樣用 bag 查看"
+    ],
+    "correct": 0,
+    "explanation": "查看需要讀取借用。裝備仍由 bag 保管，直到穿戴時才把所有權交出去。"
+  },
+  {
+    "prompt": "專案圖上有 shop → bag → 角色 → returned_to_shop。穿戴後已經交還。此時哪項標記正確？",
+    "options": [
+      "角色會在穿戴的函式結束時收回名稱，returned_to_shop 只能再找一件",
+      "查看時店員成為主人，查看結束時收回名稱",
+      "returned_to_shop 是主人，還能借給店員看，由它在所在區塊結尾負責收回"
+    ],
+    "correct": 2,
+    "explanation": "查看只借來讀。穿戴後回傳同一個 String 給商店，收回點跟著目前的主人。"
+  }
+]

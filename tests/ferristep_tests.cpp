@@ -234,8 +234,8 @@ private slots:
     void resumeRenumberedLesson_data() {
         QTest::addColumn<int>("version");
         QTest::addColumn<QString>("id");
-        QTest::newRow("v1 renumbered lesson") << 1 << QString("03-ownership");
-        QTest::newRow("v2 ownership") << 2 << QString("06-ownership");
+        QTest::newRow("v1 renumbered lesson") << 1 << QString("06-structs");
+        QTest::newRow("v2 retained lesson") << 2 << QString("09-structs");
     }
 
     void resumeRenumberedLesson() {
@@ -243,19 +243,19 @@ private slots:
         QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
-        const int ownership = lessonIndex(course, "06-ownership");
-        QVERIFY(ownership >= 0);
-        const auto &lesson = course.lessons()[ownership];
+        const int structs = lessonIndex(course, "09-structs");
+        QVERIFY(structs >= 0);
+        const auto &lesson = course.lessons()[structs];
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
         const QJsonObject old{{"version", version}, {"lastLesson", id},
-                              {"page", 3}, // The quiz followed three reading pages in v1 and v2.
+                              {"page", static_cast<int>(lesson.pages.size())},
                               {"answers", QJsonObject{{id, savedAnswers}}}};
         const QString path = dir.filePath("progress.json");
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), ownership);
+        QCOMPARE(reader.lesson(), structs);
         QVERIFY(reader.correct());
         reader.advance();
         Backend restored(dir.path());
@@ -266,21 +266,35 @@ private slots:
         QCOMPARE(readCatalog(path).value("answers").toObject().value(lesson.id).toObject(), savedAnswers);
     }
 
+    void retiredLessonProgressIsDropped_data() {
+        QTest::addColumn<int>("version");
+        QTest::addColumn<QString>("retiredId");
+        QTest::newRow("part one") << 3 << QString("04-basics");
+        QTest::newRow("v1 ownership") << 1 << QString("03-ownership");
+        QTest::newRow("v2 ownership") << 2 << QString("06-ownership");
+        QTest::newRow("memory") << 3 << QString("05-memory");
+        QTest::newRow("ownership") << 3 << QString("06-ownership");
+        QTest::newRow("borrow") << 3 << QString("07-borrow");
+        QTest::newRow("slices") << 3 << QString("08-slices");
+    }
+
     void retiredLessonProgressIsDropped() {
+        QFETCH(int, version);
+        QFETCH(QString, retiredId);
         QTemporaryDir dir;
         const QString path = dir.filePath("progress.json");
         const Course course;
-        const int ownership = lessonIndex(course, "06-ownership");
+        const int ownership = lessonIndex(course, "09-ownership");
         QVERIFY(ownership >= 0);
         const auto &lesson = course.lessons()[ownership];
         QJsonObject savedAnswers;
         for (const auto &q : lesson.quiz)
             savedAnswers.insert(q.prompt, q.options[q.correct]);
-        const QJsonObject old{{"version", 3}, {"lastLesson", "04-basics"}, {"page", 4},
-                              {"answers", QJsonObject{{"04-basics", QJsonObject{{"old", "answer"}}},
+        const QJsonObject old{{"version", version}, {"lastLesson", retiredId}, {"page", 4},
+                              {"answers", QJsonObject{{retiredId, QJsonObject{{"old", "answer"}}},
                                                       {lesson.id, savedAnswers}}},
-                              {"exercises", QJsonObject{{"00-two-axes", QJsonObject{{"0", true}}}}},
-                              {"completed", QJsonArray{"04-basics", lesson.id}}};
+                              {"exercises", QJsonObject{{retiredId, QJsonObject{{"0", true}}}}},
+                              {"completed", QJsonArray{retiredId, lesson.id}}};
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
@@ -348,19 +362,25 @@ private slots:
         QTemporaryDir dir;
         Backend reader(dir.path());
         const Course course;
-        const int ownership = lessonIndex(course, "06-ownership");
+        const int ownership = lessonIndex(course, "09-ownership");
+        const int borrowing = lessonIndex(course, "10-borrowing");
         const int errors = lessonIndex(course, "07-errors");
-        QVERIFY(ownership >= 0 && errors >= 0);
+        QVERIFY(ownership >= 0 && borrowing >= 0 && errors >= 0);
         reader.runExample();
         QVERIFY(reader.runner()->busy());
         reader.openLesson(ownership);
         QCOMPARE(reader.runner()->lesson(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("done"), 30000);
         QCOMPARE(reader.runner()->output().trimmed(), QString("冒險開始\n遇見第一隻怪"));
-        reader.openPage(2);
+        reader.openPage(1);
         reader.runExample();
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
         QVERIFY(reader.runner()->output().contains("E0382"));
+        reader.openLesson(borrowing);
+        reader.openPage(2);
+        reader.runExample();
+        QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
+        QVERIFY(reader.runner()->output().contains("E0502"));
         reader.openLesson(errors);
         reader.runExample();
         QTRY_COMPARE_WITH_TIMEOUT(reader.runner()->status(), QString("rejected"), 30000);
@@ -716,7 +736,7 @@ private slots:
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(!help->property("visible").toBool());
 
-        const int ownership = lessonIndex(Course(), "06-ownership");
+        const int ownership = lessonIndex(Course(), "09-ownership");
         QVERIFY(ownership >= 0);
         backend.openLesson(ownership);
         backend.openPage(backend.readingPages() - 1);

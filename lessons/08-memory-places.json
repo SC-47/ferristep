@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "商店正在執行 checkout(8)。看第一頁的圖，這次呼叫的 price 和 discount 在哪裡？",
+    "options": [
+      "main 的堆疊那一層",
+      "checkout 暫用的堆疊那一層",
+      "跟裝備文字放在同一塊堆積"
+    ],
+    "correct": 1,
+    "explanation": "呼叫 checkout 會加一層堆疊給這次呼叫使用。結果交回後，這一層就收回。"
+  },
+  {
+    "prompt": "讀到 name 就能印出「草地商店的柳木短劍」。整串文字放在哪裡？",
+    "options": [
+      "name 旁邊的堆疊格裡",
+      "checkout 的折扣旁邊",
+      "String 另外配置的堆積空間"
+    ],
+    "correct": 2,
+    "explanation": "堆疊上的小份資料記住位置等資訊，名稱的文字放在堆積。"
+  },
+  {
+    "prompt": "內層區塊結束了，但畫面還在商店。此時內層的 name 和外層的 price 各怎麼了？",
+    "options": [
+      "name 離開範圍，文字空間收回。price 還能用",
+      "兩個都要等到離開商店畫面才收回",
+      "兩個名字一起離開範圍"
+    ],
+    "correct": 0,
+    "explanation": "走到內層的右大括號後，內層才取的名字已不能用。外層的 price 還在自己的範圍內。"
+  }
+]

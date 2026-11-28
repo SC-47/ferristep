@@ -222,8 +222,7 @@ bool Backend::readProgress(QJsonObject &state) {
         if (doc.isObject() && version >= 1 && version <= 3 && doc.object().value("answers").isObject()) {
             state = doc.object();
             if (version == 1) {
-                // Reading pages and the original questions kept their order.
-                // The replacement introduction starts at page zero by default.
+                // Retained lessons kept their reading pages and quiz order.
                 auto answers = state.value("answers").toObject();
                 for (const auto &lesson : m_course.lessons()) {
                     if (lesson.previousId.isEmpty())
@@ -235,11 +234,6 @@ bool Backend::readProgress(QJsonObject &state) {
                 }
                 state.insert("answers", answers);
             }
-            // The exercise now sits between the third ownership page and its quiz.
-            if (version < 3 && state.value("lastLesson").toString() == "06-ownership"
-                && state.value("page").toInt() >= 3)
-                state.insert("page", state.value("page").toInt() + 1);
-
             const auto answers = state.value("answers").toObject();
             const auto exercises = state.value("exercises").toObject();
             QJsonObject activeAnswers, activeExercises;

@@ -32,24 +32,28 @@
     "title": "從錯誤訊息找回出錯的一步"
   },
   {
-    "id": "05-memory",
-    "title": "記憶體模型：值住在哪裡",
-    "previousId": "02-memory"
+    "id": "08-memory-places",
+    "title": "記憶體與資料的住處"
   },
   {
-    "id": "06-ownership",
-    "title": "所有權：逐行追蹤權限",
-    "previousId": "03-ownership"
+    "id": "09-ownership",
+    "title": "所有權與搬移"
   },
   {
-    "id": "07-borrow",
-    "title": "借用：誰能在這一刻改寫",
-    "previousId": "04-borrow"
+    "id": "10-borrowing",
+    "title": "借來看，借來改"
   },
   {
-    "id": "08-slices",
-    "title": "切片：String 與 &str",
-    "previousId": "05-slices"
+    "id": "11-text",
+    "title": "字串、字元與位元組"
+  },
+  {
+    "id": "12-slices",
+    "title": "借看一段資料"
+  },
+  {
+    "id": "13-handoff",
+    "title": "把資料交給下一站"
   },
   {
     "id": "09-structs",

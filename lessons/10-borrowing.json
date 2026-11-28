@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "呼叫 inspect(&worn) 給店員看名稱。呼叫做完後，誰是裝備名稱的主人？",
+    "options": [
+      "函式的參數 name",
+      "原來的 worn",
+      "兩個名字輪流擁有它"
+    ],
+    "correct": 1,
+    "explanation": "讀取借用給 inspect 讀名稱的方式。worn 在借用期間與結束後都保有所有權。"
+  },
+  {
+    "prompt": "先用 let view = &durability，接著以 &mut durability 修理，最後印出 view。哪裡重疊了？",
+    "options": [
+      "前一次讀取借用從取到 view 持續到印出它，中途開始修改借用",
+      "兩次借用各在寫下那行就結束，沒有重疊",
+      "只有兩次修改借用才會重疊"
+    ],
+    "correct": 0,
+    "explanation": "最後還要用 view 讀，所以在修理開始時，先前的讀取借用仍在使用期間。"
+  },
+  {
+    "prompt": "first 借來改耐久並用完，下一行才取 second 來改，而且後面都不用 first。編譯器會怎麼判斷？",
+    "options": [
+      "兩個在同一個區塊，所以一定會被拒絕",
+      "第二次必須複製耐久才能改",
+      "兩次修改借用先後進行，可以更新原值"
+    ],
+    "correct": 2,
+    "explanation": "第一次借用用完後才開始第二次。若在使用 second 後又用 first，兩次才會重疊。"
+  }
+]
