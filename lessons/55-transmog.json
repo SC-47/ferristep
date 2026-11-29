@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "把橘之鏢幻化成木劍，哪兩件事應在遊戲裡發生？",
+    "options": [
+      "換入木劍武器，再把它的攻擊改成 8",
+      "換外觀欄位，結算仍向橘之鏢問加成",
+      "武器不動，結算改向木劍外觀問加成"
+    ],
+    "correct": 1,
+    "explanation": "畫面從外觀欄位取名稱。武器仍是橘之鏢，攻擊加成從武器欄位來。"
+  },
+  {
+    "prompt": "look 欄位是 Box<dyn Appearance>。換成 OrangePeelLook 後，look.label() 由誰回答？",
+    "options": [
+      "由欄位最初放入的 WoodenSwordLook 回答",
+      "外觀型別不同，所以不能呼叫 label()",
+      "由現在盒子裡的 OrangePeelLook 回答"
+    ],
+    "correct": 2,
+    "explanation": "欄位型別指出可以使用 Appearance 的方法。程式執行時由放在欄位裡的部件提供實作。"
+  },
+  {
+    "prompt": "若欄位是 Slot<WoodenSwordLook>，直接把橘皮木劍放進 item 可行嗎？",
+    "options": [
+      "不可行，這個欄位的具體型別固定是 WoodenSwordLook",
+      "可行，只要兩個型別都實作 Appearance",
+      "可行，Slot<T> 每次放東西時會重選 T"
+    ],
+    "correct": 0,
+    "explanation": "泛型結構的 T 在建立格子時決定。要讓同一欄位保存不同的外觀實作，可用 Box<dyn Appearance>。"
+  }
+]

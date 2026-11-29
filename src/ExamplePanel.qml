@@ -53,6 +53,7 @@ ColumnLayout {
             case "moved": detail = qsTr("The value was moved. The code tries to use it again from its old place."); break
             case "mutableBorrow": detail = qsTr("Two parts of the code try to borrow the same value to change it at the same time."); break
             case "mixedBorrow": detail = qsTr("The code tries to borrow a value to change it while it is still borrowed for reading, or the other way around."); break
+            case "borrowedTooLong": detail = qsTr("The value is dropped before the last use of the reference. Follow the borrow, the drop, and the later use below."); break
             case "types": detail = qsTr("The value is a different kind of data from what this line expects. Look for expected and found below."); break
             case "missingName": detail = qsTr("Rust cannot find this name here. Check its spelling and where it was defined."); break
             case "immutableAssignment": detail = qsTr("This variable was already given a value and was declared without mut, so it cannot be assigned again."); break

@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "total_bonus 的迴圈會對每個元素呼叫 attack_bonus()。型別參數要有哪個限制？",
+    "options": [
+      "T 必須能直接和另一個 T 相加",
+      "T 必須是 i32",
+      "T 必須實作 AttackBonus"
+    ],
+    "correct": 2,
+    "explanation": "迴圈先用 AttackBonus 問出每件裝備的 i32 加成，再用整數加法加總。"
+  },
+  {
+    "prompt": "同一個 total_bonus 先收到一個武器清單，再收到一個護符清單。兩次的 T 怎麼決定？",
+    "options": [
+      "第一次是 Weapon，第二次是 Charm",
+      "第一次決定成 Weapon，之後都只能用 Weapon",
+      "兩次呼叫都讓各元素自己挑 T，所以一個清單可隨意混裝"
+    ],
+    "correct": 0,
+    "explanation": "T 在每次呼叫由該清單的元素型別決定。同一份清單的元素仍共用一個型別。"
+  },
+  {
+    "prompt": "已經建立 Slot<Weapon>。想用同一個 Slot 定義放一個 Look，怎麼做？",
+    "options": [
+      "直接把原格子裡的 item 換成 Look",
+      "另建一個 Slot<Look>",
+      "給原格子加上 AttackBonus 限制就能放 Look"
+    ],
+    "correct": 1,
+    "explanation": "Slot 的定義可重用。每個格子建立時會決定 item 的型別。"
+  },
+  {
+    "prompt": "傳入一個空的護符清單，範例中的加總會回傳什麼？",
+    "options": [
+      "第一件護符的預設加成",
+      "空清單會讓程式中止",
+      "0"
+    ],
+    "correct": 2,
+    "explanation": "迴圈沒走到任何元素，total 保持起始值 0。"
+  }
+]

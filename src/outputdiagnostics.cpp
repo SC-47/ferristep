@@ -34,6 +34,7 @@ void analyzeCompiler(OutputDiagnostics &result, QStringView text, qsizetype read
     static const QHash<QString, QString> codes{
         {"E0382", "moved"}, {"E0499", "mutableBorrow"}, {"E0502", "mixedBorrow"},
         {"E0308", "types"}, {"E0425", "missingName"}, {"E0384", "immutableAssignment"},
+        {"E0597", "borrowedTooLong"},
     };
 
     qsizetype start = 0;

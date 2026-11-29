@@ -45,6 +45,10 @@ private slots:
         QTest::newRow("mismatched types")
             << QString("fn main() { let _: u32 = \"Rust\"; }") << QString()
             << QStringList{"types", "location|1|26"} << QStringList{"error", "error"};
+        QTest::newRow("borrow outlives value")
+            << QString("fn main() {\n    let name;\n    {\n        let look = String::new();\n        name = &look;\n    }\n    println!(\"{name}\");\n}")
+            << QString() << QStringList{"borrowedTooLong", "location|5|16"}
+            << QStringList{"error", "error"};
         QTest::newRow("todo panic")
             << QString("fn main() { todo!() }") << QString()
             << QStringList{"todo"} << QStringList{"panic"};

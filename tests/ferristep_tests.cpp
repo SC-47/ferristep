@@ -235,9 +235,9 @@ private slots:
     void resumeRenumberedLesson_data() {
         QTest::addColumn<int>("version");
         QTest::addColumn<QString>("id");
-        QTest::newRow("v1 renumbered lesson") << 1 << QString("11-traits");
-        QTest::newRow("v2 retained lesson") << 2 << QString("14-traits");
-        QTest::newRow("v3 retained lesson") << 3 << QString("14-traits");
+        QTest::newRow("v1 renumbered lesson") << 1 << QString("15-threads");
+        QTest::newRow("v2 retained lesson") << 2 << QString("18-threads");
+        QTest::newRow("v3 retained lesson") << 3 << QString("18-threads");
     }
 
     void resumeRenumberedLesson() {
@@ -245,9 +245,9 @@ private slots:
         QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
-        const int traits = lessonIndex(course, "14-traits");
-        QVERIFY(traits >= 0);
-        const auto &lesson = course.lessons()[traits];
+        const int threads = lessonIndex(course, "18-threads");
+        QVERIFY(threads >= 0);
+        const auto &lesson = course.lessons()[threads];
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
         const QJsonObject old{{"version", version}, {"lastLesson", id},
@@ -257,7 +257,7 @@ private slots:
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), traits);
+        QCOMPARE(reader.lesson(), threads);
         QVERIFY(reader.correct());
         reader.advance();
         Backend restored(dir.path());
@@ -292,6 +292,15 @@ private slots:
         QTest::newRow("v1 modules") << 1 << QString("08-modules");
         QTest::newRow("v2 modules") << 2 << QString("11-modules");
         QTest::newRow("v3 modules") << 3 << QString("11-modules");
+        QTest::newRow("v1 traits") << 1 << QString("11-traits");
+        QTest::newRow("v2 traits") << 2 << QString("14-traits");
+        QTest::newRow("v3 traits") << 3 << QString("14-traits");
+        QTest::newRow("v1 lifetimes") << 1 << QString("12-lifetimes");
+        QTest::newRow("v2 lifetimes") << 2 << QString("15-lifetimes");
+        QTest::newRow("v3 lifetimes") << 3 << QString("15-lifetimes");
+        QTest::newRow("v1 pointers") << 1 << QString("14-pointers");
+        QTest::newRow("v2 pointers") << 2 << QString("17-pointers");
+        QTest::newRow("v3 pointers") << 3 << QString("17-pointers");
     }
 
     void retiredLessonProgressIsDropped() {

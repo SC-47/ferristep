@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "結算畫面要向武器和護符問加成。AttackBonus 要約定哪一件事？",
+    "options": [
+      "兩種裝備都要有 sharpness 欄位",
+      "兩種裝備都能借看自身並回傳整數加成",
+      "兩種裝備的加成必須用相同的公式"
+    ],
+    "correct": 1,
+    "explanation": "呼叫者只需要方法與回傳型別。各種裝備可從自己的欄位算出答案。"
+  },
+  {
+    "prompt": "護符已在 impl Charm 裡寫了一個同名的 attack_bonus 方法。這就算實作 AttackBonus 了嗎？",
+    "options": [
+      "算，只要方法同名",
+      "算，只要回傳的是整數",
+      "還要用 impl AttackBonus for Charm 寫出這個約定的實作"
+    ],
+    "correct": 2,
+    "explanation": "同名方法可以獨立存在。Rust 會從 impl AttackBonus for Charm 確認護符實作了該 trait。"
+  },
+  {
+    "prompt": "武器鋒利度是 8，磨刀石加 3，護符編繩加 4。按照練習規則，分別問武器和護符會得到什麼？",
+    "options": [
+      "武器 11，護符 4",
+      "武器 8，護符 4",
+      "武器 11，護符 11"
+    ],
+    "correct": 0,
+    "explanation": "武器的實作用自己的兩個欄位相加。護符的實作只回傳自己的編繩加成。"
+  }
+]

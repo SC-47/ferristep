@@ -64,6 +64,7 @@
   "Rust cannot find this name here. Check its spelling and where it was defined.": "Rust 在這裡找不到這個名稱。檢查看看有沒有拼錯，以及它是在哪裡定義的。",
   "This variable was already given a value and was declared without mut, so it cannot be assigned again.": "這個變數已經有值了，而且宣告時沒有加 mut，所以不能再指定一次。",
   "You can look up rustc --explain %1.": "可以搜尋 rustc --explain %1。",
+  "The value is dropped before the last use of the reference. Follow the borrow, the drop, and the later use below.": "資料在參考值最後一次使用前就被收回了。到下方找借出、收回和後續使用的位置。",
   "Error: compilation failed. Fix this before the program can run.": "錯誤（error）：編譯沒有通過，先修好才能執行。",
   "Look at line %1, character %2.": "問題在第 %1 行第 %2 個字。",
   "This happened in the exercise’s hidden check.": "這個位置在練習的隱藏檢查裡。",

@@ -204,19 +204,28 @@
     "title": "和 AI 一起寫 Rust"
   },
   {
-    "id": "14-traits",
-    "title": "泛型與 trait：誰選擇實作",
-    "previousId": "11-traits"
+    "id": "51-traits",
+    "title": "用 trait 約定能做什麼"
   },
   {
-    "id": "15-lifetimes",
-    "title": "生命週期：替借用關係命名",
-    "previousId": "12-lifetimes"
+    "id": "52-generics",
+    "title": "用泛型重用同一套步驟"
   },
   {
-    "id": "17-pointers",
-    "title": "智慧指標：共享的成本",
-    "previousId": "14-pointers"
+    "id": "53-lifetimes",
+    "title": "生命週期：借回來的東西能用多久"
+  },
+  {
+    "id": "54-smart-pointers",
+    "title": "何時獨有、共用或需要時再改"
+  },
+  {
+    "id": "55-transmog",
+    "title": "把外觀和加成組起來"
+  },
+  {
+    "id": "56-new-parts",
+    "title": "用新部件驗證介面"
   },
   {
     "id": "18-threads",
