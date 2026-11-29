@@ -236,8 +236,12 @@ bool Backend::readProgress(QJsonObject &state) {
             }
             const auto answers = state.value("answers").toObject();
             const auto exercises = state.value("exercises").toObject();
+            const auto lastLesson = state.value("lastLesson").toString();
+            bool hasLastLesson = false;
             QJsonObject activeAnswers, activeExercises;
             for (const auto &lesson : m_course.lessons()) {
+                if (lesson.id == lastLesson)
+                    hasLastLesson = true;
                 if (answers.contains(lesson.id))
                     activeAnswers.insert(lesson.id, answers.value(lesson.id));
                 if (exercises.contains(lesson.id))
@@ -245,6 +249,10 @@ bool Backend::readProgress(QJsonObject &state) {
             }
             state.insert("answers", activeAnswers);
             state.insert("exercises", activeExercises);
+            if (!hasLastLesson) {
+                state.remove("lastLesson");
+                state.remove("page");
+            }
             return true;
         }
     }

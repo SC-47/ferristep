@@ -126,7 +126,7 @@ private slots:
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 26);
+        QCOMPARE(course.lessons().size(), 28);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             const bool shouldFail = lesson.id == "07-errors";
@@ -137,21 +137,26 @@ private slots:
         }
     }
 
-    void beginnerLessonsEndWithExercises() {
+    void beginnerLessonsIncludeExercises() {
         const Course course;
         const QStringList beginnerLessons{"00-steps", "01-first-program", "02-variables", "03-types",
                                           "04-decisions", "05-loops", "06-functions", "07-errors",
                                           "08-memory-places", "09-ownership", "10-borrowing", "11-text",
-                                          "12-slices", "13-handoff"};
+                                          "12-slices", "13-handoff", "14-characters", "15-player-states",
+                                          "16-optional-results", "17-backpack", "18-tables-and-sets",
+                                          "19-gear-iterators", "20-player-loadout"};
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
         QVERIFY(course.lessons().size() >= beginnerLessons.size());
         for (qsizetype i = 0; i < beginnerLessons.size(); ++i) {
             const auto &lesson = course.lessons()[i];
             QCOMPARE(lesson.id, beginnerLessons[i]);
-            const auto &last = lesson.pages.last();
-            QCOMPARE(last.title, QString("自己試試"));
-            QVERIFY(last.starter.contains("todo!()"));
-            QVERIFY(last.check.contains("assert_eq!"));
+            const bool partThreeProject = lesson.id == "20-player-loadout";
+            if (partThreeProject)
+                QCOMPARE(lesson.pages.last().title, QString("帶得走的觀念"));
+            const auto &exercise = lesson.pages[lesson.pages.size() - (partThreeProject ? 2 : 1)];
+            QCOMPARE(exercise.title, partThreeProject ? QString("專案｜角色與配置表") : QString("自己試試"));
+            QVERIFY(exercise.starter.contains("todo!()"));
+            QVERIFY(exercise.check.contains("assert_eq!"));
         }
     }
 

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "state 原本是 Jumping，現在指定成 State::Reviving(3)。這格存著什麼？",
+    "options": [
+      "同時存著跳躍和復活中",
+      "只存數字 3",
+      "復活中，還帶著秒數 3"
+    ],
+    "correct": 2,
+    "explanation": "一個列舉值只選一種變體。復活中本身還帶有秒數。"
+  },
+  {
+    "prompt": "match 漏掉 Dead，這次拿來比對的值恰好是 Standing。執行前會發生什麼？",
+    "options": [
+      "編譯器會補上死亡分支",
+      "編譯器會指出少了死亡分支",
+      "能編譯，只有拿 Dead 來比對時才會報錯"
+    ],
+    "correct": 1,
+    "explanation": "Rust 在編譯時檢查 match 是否涵蓋 State 的所有可能值。"
+  },
+  {
+    "prompt": "目前是 Reviving(2)。照練習的規則，每秒呼叫一次 tick。接下來兩秒依序是什麼？",
+    "options": [
+      "Reviving(1)，接著 Standing",
+      "Standing，接著 Dead",
+      "Reviving(1)，接著 Reviving(0)"
+    ],
+    "correct": 0,
+    "explanation": "第一秒取出 2 並減 1。下一秒取出 1，進到倒數結束的分支，交回 Standing。"
+  }
+]

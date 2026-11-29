@@ -56,29 +56,37 @@
     "title": "把資料交給下一站"
   },
   {
-    "id": "09-structs",
-    "title": "結構與方法：接收者的承諾",
-    "previousId": "06-structs"
+    "id": "14-characters",
+    "title": "結構與方法"
   },
   {
-    "id": "10-enums",
-    "title": "列舉與比對：把可能性寫全",
-    "previousId": "07-enums"
+    "id": "15-player-states",
+    "title": "列舉與比對"
+  },
+  {
+    "id": "16-optional-results",
+    "title": "可能沒有，可能失敗"
+  },
+  {
+    "id": "17-backpack",
+    "title": "可增減的清單"
+  },
+  {
+    "id": "18-tables-and-sets",
+    "title": "查表與集合"
+  },
+  {
+    "id": "19-gear-iterators",
+    "title": "用迭代器整理清單"
+  },
+  {
+    "id": "20-player-loadout",
+    "title": "把角色、裝備與技能接起來"
   },
   {
     "id": "11-modules",
     "title": "模組與 crate：守住設計邊界",
     "previousId": "08-modules"
-  },
-  {
-    "id": "12-collections",
-    "title": "集合：成長中的緩衝區",
-    "previousId": "09-collections"
-  },
-  {
-    "id": "13-errors",
-    "title": "錯誤：把失敗交到合適的一層",
-    "previousId": "10-errors"
   },
   {
     "id": "14-traits",
@@ -89,11 +97,6 @@
     "id": "15-lifetimes",
     "title": "生命週期：替借用關係命名",
     "previousId": "12-lifetimes"
-  },
-  {
-    "id": "16-closures",
-    "title": "閉包與迭代器：把環境帶上路",
-    "previousId": "13-closures"
   },
   {
     "id": "17-pointers",

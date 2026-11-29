@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "依序有三件裝備，重量是 3、2、1，防禦是 4、1、2。用 iter、filter 留下重量不超過 2，再 map 取防禦並 sum。結果是什麼？",
+    "options": [
+      "總和 2，原清單剩一件",
+      "總和 7，原清單仍有三件",
+      "總和 3，原清單仍有三件"
+    ],
+    "correct": 2,
+    "explanation": "留下重量 2 和 1 的裝備，防禦相加是 1 + 2。iter 只借看原清單。"
+  },
+  {
+    "prompt": "左欄有三個名字，右欄有兩個重量。zip 之後再 enumerate 會得到哪些索引？",
+    "options": [
+      "0、1",
+      "0、1、2，最後一行補空白",
+      "1、2"
+    ],
+    "correct": 0,
+    "explanation": "zip 在較短的那欄用完時停止。enumerate 從索引 0 開始，只給已配好的兩組編號。"
+  },
+  {
+    "prompt": "清單用 names.into_iter() 交給 zip 之後，還能用 names.len() 嗎？",
+    "options": [
+      "可以，zip 只看兩欄的前幾項",
+      "不能，into_iter 已接手整份清單",
+      "可以，只要清單裡的項目是 &str"
+    ],
+    "correct": 1,
+    "explanation": "into_iter 接手 Vec，原名字不能再讀。只借看時可以改用 iter。"
+  }
+]

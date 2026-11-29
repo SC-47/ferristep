@@ -234,8 +234,9 @@ private slots:
     void resumeRenumberedLesson_data() {
         QTest::addColumn<int>("version");
         QTest::addColumn<QString>("id");
-        QTest::newRow("v1 renumbered lesson") << 1 << QString("06-structs");
-        QTest::newRow("v2 retained lesson") << 2 << QString("09-structs");
+        QTest::newRow("v1 renumbered lesson") << 1 << QString("08-modules");
+        QTest::newRow("v2 retained lesson") << 2 << QString("11-modules");
+        QTest::newRow("v3 retained lesson") << 3 << QString("11-modules");
     }
 
     void resumeRenumberedLesson() {
@@ -243,9 +244,9 @@ private slots:
         QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
-        const int structs = lessonIndex(course, "09-structs");
-        QVERIFY(structs >= 0);
-        const auto &lesson = course.lessons()[structs];
+        const int modules = lessonIndex(course, "11-modules");
+        QVERIFY(modules >= 0);
+        const auto &lesson = course.lessons()[modules];
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
         const QJsonObject old{{"version", version}, {"lastLesson", id},
@@ -255,7 +256,7 @@ private slots:
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), structs);
+        QCOMPARE(reader.lesson(), modules);
         QVERIFY(reader.correct());
         reader.advance();
         Backend restored(dir.path());
@@ -276,6 +277,17 @@ private slots:
         QTest::newRow("ownership") << 3 << QString("06-ownership");
         QTest::newRow("borrow") << 3 << QString("07-borrow");
         QTest::newRow("slices") << 3 << QString("08-slices");
+        QTest::newRow("v1 structs") << 1 << QString("06-structs");
+        QTest::newRow("v1 enums") << 1 << QString("07-enums");
+        QTest::newRow("v1 collections") << 1 << QString("09-collections");
+        QTest::newRow("v1 errors") << 1 << QString("10-errors");
+        QTest::newRow("v1 closures") << 1 << QString("13-closures");
+        QTest::newRow("v2 structs") << 2 << QString("09-structs");
+        QTest::newRow("structs") << 3 << QString("09-structs");
+        QTest::newRow("enums") << 3 << QString("10-enums");
+        QTest::newRow("collections") << 3 << QString("12-collections");
+        QTest::newRow("errors") << 3 << QString("13-errors");
+        QTest::newRow("closures") << 3 << QString("16-closures");
     }
 
     void retiredLessonProgressIsDropped() {

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "hero 和 friend 各用 Player { ... } 建好。執行 hero.heal(2) 時，哪份血量可以被改？",
+    "options": [
+      "兩位的血量都可以改，因為欄位同名",
+      "只有 hero 的血量可以改",
+      "只有最後建立的 friend 可以改"
+    ],
+    "correct": 1,
+    "explanation": "點號左邊是 hero。&mut self 借來改的是這次呼叫的那份角色資料。"
+  },
+  {
+    "prompt": "dart 已用 let mut 宣告，但 repair 只接 &self。這個方法能直接改 dart 的耐久嗎？",
+    "options": [
+      "可以，let mut 已經給方法修改權",
+      "可以，只要耐久用 i32",
+      "不能，方法還要用 &mut self 借來改"
+    ],
+    "correct": 2,
+    "explanation": "let mut 讓 dart 可以被修改。&self 給這次呼叫讀取借用，要改欄位需要修改借用。"
+  },
+  {
+    "prompt": "heal_amount 在 impl Solution 裡，參數只有 hp 和 limit。哪個呼叫符合這個定義？",
+    "options": [
+      "Solution::heal_amount(6, 10)",
+      "hero.heal_amount(6, 10)",
+      "Solution::heal_amount(&hero, 6, 10)"
+    ],
+    "correct": 0,
+    "explanation": "沒有 self 的函式從型別用 :: 呼叫，直接傳入它宣告的兩個數字。"
+  }
+]

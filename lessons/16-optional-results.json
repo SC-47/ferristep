@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "商店收到三筆可省略的等級：沒填、填 0、填「橘子」。依序應該得到哪三種結果？",
+    "options": [
+      "Ok(Some(0))、Ok(Some(0))、Ok(None)",
+      "Ok(None)、Ok(Some(0))、Err 裡有錯誤",
+      "Err 裡有錯誤、Ok(None)、Ok(Some(0))"
+    ],
+    "correct": 1,
+    "explanation": "沒填是允許的，填 0 也讀得成數字。填了讀不成數字的文字才會交回錯誤。"
+  },
+  {
+    "prompt": "quote 裡的 text.parse()? 遇到讀取錯誤。接下來做什麼？",
+    "options": [
+      "把 Err 交回呼叫 quote 的地方，略過算價格",
+      "接著用等級 0 算價格",
+      "自動請玩家再輸入一次"
+    ],
+    "correct": 0,
+    "explanation": "? 讓這次呼叫提早回傳錯誤，呼叫者再決定怎麼處理。"
+  },
+  {
+    "prompt": "新玩家的披風欄可能是 None。想顯示欄位內容，哪個做法能在空欄時印出提示？",
+    "options": [
+      "先用 unwrap() 拿出名稱，再判斷是否空欄",
+      "把 None 當成數字 0 顯示",
+      "用 match 分別處理 Some(name) 和 None"
+    ],
+    "correct": 2,
+    "explanation": "None 分支可以顯示空欄。unwrap() 遇到 None 會中止，沒有機會印空欄提示。"
+  }
+]
