@@ -116,6 +116,34 @@
     "title": "函式呼叫自己"
   },
   {
+    "id": "29-linked-lists",
+    "title": "鏈結串列逐個交接"
+  },
+  {
+    "id": "30-tree-traversals",
+    "title": "樹、深度優先和廣度優先"
+  },
+  {
+    "id": "31-trie",
+    "title": "Trie 用共同開頭找詞"
+  },
+  {
+    "id": "32-heaps",
+    "title": "堆積每次先取優先項目"
+  },
+  {
+    "id": "33-backtracking",
+    "title": "回溯：試一條路，再把選擇撤回"
+  },
+  {
+    "id": "34-graph-search",
+    "title": "圖、格子擴散與最短步數"
+  },
+  {
+    "id": "35-topological-sort",
+    "title": "拓撲排序排出技能前置順序"
+  },
+  {
     "id": "11-modules",
     "title": "模組與 crate：守住設計邊界",
     "previousId": "08-modules"

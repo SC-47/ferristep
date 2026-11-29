@@ -126,7 +126,7 @@ private slots:
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 36);
+        QCOMPARE(course.lessons().size(), 43);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             const bool shouldFail = lesson.id == "07-errors";
@@ -147,7 +147,9 @@ private slots:
                                           "19-gear-iterators", "20-player-loadout", "21-problem-solving",
                                           "22-hash-table-pairs", "23-two-pointers", "24-sliding-window",
                                           "25-stacks", "26-monotonic-stack", "27-binary-search",
-                                          "28-recursion"};
+                                          "28-recursion", "29-linked-lists",
+                                          "30-tree-traversals", "31-trie", "32-heaps", "33-backtracking",
+                                          "34-graph-search", "35-topological-sort"};
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
         QVERIFY(course.lessons().size() >= beginnerLessons.size());
         for (qsizetype i = 0; i < beginnerLessons.size(); ++i) {

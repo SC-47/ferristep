@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "為什麼 next 裡要放 Box？",
+    "options": [
+      "把下一個節點複製到目前的節點",
+      "用大小固定的把手擁有下一個節點",
+      "讓每個節點自動指向前一站"
+    ],
+    "correct": 1,
+    "explanation": "Box 的大小固定，Rust 就能算出每個節點的大小。把手擁有記憶體堆積裡的下一個節點。"
+  },
+  {
+    "prompt": "1 → 2 → 3 從節點 1 呼叫 next.take()，並把結果放進 remaining。現在誰握有節點 2？",
+    "options": [
+      "節點 1 的 next 和 remaining 都有",
+      "節點 1 的 next 仍握有",
+      "只有 remaining 握有，節點 1 的 next 是 None"
+    ],
+    "correct": 2,
+    "explanation": "take() 把原值交給接住它的 remaining，同時把原欄位留為 None。"
+  },
+  {
+    "prompt": "已反接 2 → 1，未處理的第一站是 3。拆下 3 後該怎麼接？",
+    "options": [
+      "把 3 的 next 接到 2，再以 3 為第一站",
+      "讓 3 留著原 next，直接換第一站",
+      "把 1 的 next 接到 3，仍以 2 為第一站"
+    ],
+    "correct": 0,
+    "explanation": "把已反接的整串交給 3 的 next，才能得到 3 → 2 → 1。"
+  }
+]
