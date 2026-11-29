@@ -3,10 +3,28 @@
 #include "runner.h"
 
 #include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QtTest>
+
+namespace {
+
+bool write(const QString &path, const QByteArray &contents) {
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size();
+}
+
+QString cargoTool() {
+    const auto rustup = QStandardPaths::findExecutable("cargo", {QDir::homePath() + "/.cargo/bin"});
+    return rustup.isEmpty() ? QStandardPaths::findExecutable("cargo") : rustup;
+}
+
+} // namespace
 
 class CourseTests : public QObject {
     Q_OBJECT
@@ -123,16 +141,201 @@ private slots:
         QVERIFY(page.after.isEmpty());
     }
 
+    void parseCargo_data() {
+        QTest::addColumn<QString>("source");
+        QTest::addColumn<bool>("valid");
+        QFile fixture(QStringLiteral(CARGO_FIXTURE_DIR "/cargo-demo.md"));
+        QVERIFY(fixture.open(QIODevice::ReadOnly));
+        const QString exercise = QString::fromUtf8(fixture.readAll()).section("\n---\n", 0, 0);
+        auto replace = [&exercise](const QString &from, const QString &to) {
+            QString source = exercise;
+            return source.replace(from, to);
+        };
+        QTest::newRow("exercise") << exercise << true;
+        QTest::newRow("separator inside source") << replace("mod stride;", "/*\n---\n*/\nmod stride;") << true;
+        QTest::newRow("unmarked content") << replace("// file: Cargo.toml", "[package]") << false;
+        QTest::newRow("missing root manifest") << replace("// file: Cargo.toml", "// file: sub/Cargo.toml") << false;
+        QTest::newRow("absolute path") << replace("tests/steps.rs", "/steps.rs") << false;
+        QTest::newRow("parent path") << replace("tests/steps.rs", "src/../steps.rs") << false;
+        QTest::newRow("duplicate file") << replace("version = ", "// file: Cargo.toml\nversion = ") << false;
+        QTest::newRow("colliding check") << replace("tests/steps.rs", "src/lib.rs") << false;
+        QTest::newRow("file and directory conflict") << replace("tests/steps.rs", "src/lib.rs/check.rs") << false;
+        QTest::newRow("solution adds file") << replace(
+            "cargo solution\n// file: src/lib.rs", "cargo solution\n// file: src/extra.rs") << false;
+        QTest::newRow("missing solution") << exercise.section("```cargo solution", 0, 0) << false;
+        QTest::newRow("unclosed solution") << exercise.left(exercise.lastIndexOf("```")) << false;
+        QTest::newRow("mixed example types") << (exercise + "\n```rust\nfn main() {}\n```") << false;
+    }
+
+    void parseCargo() {
+        QFETCH(QString, source);
+        QFETCH(bool, valid);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QFile::copy(QStringLiteral(CARGO_FIXTURE_DIR "/index.json"), dir.filePath("index.json")));
+        QVERIFY(QFile::copy(QStringLiteral(CARGO_FIXTURE_DIR "/cargo-demo.json"), dir.filePath("cargo-demo.json")));
+        QVERIFY(write(dir.filePath("cargo-demo.md"), source.toUtf8()));
+        const Course course(dir.path());
+        QCOMPARE(course.error(), valid ? QString() : dir.filePath("cargo-demo.md"));
+        if (!valid)
+            return;
+        const auto &page = course.lessons().first().pages.first();
+        QVERIFY(page.isExercise());
+        QCOMPARE(page.cargo.files.size(), 3);
+        QCOMPARE(page.cargo.files.first().path, QString("Cargo.toml"));
+        QCOMPARE(page.cargo.files.first().text, QString("[package]\nname = \"step_demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"));
+        QCOMPARE(page.cargo.checks.first().path, QString("tests/steps.rs"));
+        QCOMPARE(page.cargo.solution.size(), 2);
+    }
+
+    void projectWriting() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QString error;
+        ProjectFiles files{{"Cargo.toml", "# 設定\n"}, {"src/nested/code.rs", "  // 測試\n"}, {"src/empty.rs", ""}};
+        QVERIFY2(writeProject(dir.path(), files, error), qPrintable(error));
+        QVERIFY2(writeProject(dir.path(), files, error), qPrintable(error));
+        for (const auto &entry : files) {
+            QFile file(dir.filePath(entry.path));
+            QVERIFY(file.open(QIODevice::ReadOnly));
+            QCOMPARE(file.readAll(), entry.text.toUtf8());
+        }
+        files.append(ProjectFile{"../escape", "bad"});
+        QVERIFY(!writeProject(dir.path(), files, error));
+        files.removeLast();
+        QVERIFY(QFile::link(dir.filePath("src/empty.rs"), dir.filePath("src/alias.rs")));
+        files.append(ProjectFile{"src/alias.rs", "bad"});
+        QVERIFY(!writeProject(dir.path(), files, error));
+    }
+
+    void offlineCargoError() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto home = qgetenv("CARGO_HOME");
+        const auto restore = qScopeGuard([&] { home.isNull() ? qunsetenv("CARGO_HOME") : qputenv("CARGO_HOME", home); });
+        qputenv("CARGO_HOME", dir.filePath("cargo-home").toUtf8());
+        const ProjectFiles files{{"Cargo.toml", "[package]\nname = \"offline_demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"
+                                                "[dependencies]\nferristep_cache_miss = \"1\"\n"},
+                                 {"src/main.rs", "fn main() {}\n"}};
+        Runner runner;
+        QVERIFY(runner.cargoAvailable());
+        runner.startCargo(0, 0, "offline", dir.path(), files, false, true, true);
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 30000);
+        QCOMPARE(runner.status(), QString("cargoDownload"));
+    }
+
+    void validateCargo_data() {
+        QTest::addColumn<QString>("root");
+        QTest::addColumn<int>("lesson");
+        QTest::addColumn<int>("page");
+        QTest::addColumn<QString>("expected");
+        for (const QString &root : {QString(":/lessons"), QStringLiteral(CARGO_FIXTURE_DIR)}) {
+            const Course course(root);
+            QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
+            for (int li = 0; li < course.lessons().size(); ++li) {
+                const auto &lesson = course.lessons()[li];
+                for (int pi = 0; pi < lesson.pages.size(); ++pi) {
+                    const auto &page = lesson.pages[pi];
+                    if (page.cargo.files.isEmpty())
+                        continue;
+                    const QString row = lesson.id + "/" + QString::number(pi + 1);
+                    if (page.cargo.isExercise()) {
+                        QTest::newRow(qPrintable(row + "/solution")) << root << li << pi << QString("solution");
+                        QTest::newRow(qPrintable(row + "/starter")) << root << li << pi << QString("starter");
+                    } else {
+                        QTest::newRow(qPrintable(row)) << root << li << pi << QString(page.shouldFail ? "reject" : "run");
+                    }
+                }
+            }
+        }
+    }
+
+    void validateCargo() {
+        QFETCH(QString, root);
+        QFETCH(int, lesson);
+        QFETCH(int, page);
+        QFETCH(QString, expected);
+        const Course course(root);
+        const auto &project = course.lessons()[lesson].pages[page].cargo;
+        auto files = project.files + project.checks;
+        if (expected == "solution")
+            for (auto &file : files)
+                if (const auto *solution = findProjectFile(project.solution, file.path))
+                    file.text = solution->text;
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const bool online = qgetenv("FERRISTEP_ONLINE_TESTS") == "1";
+        const auto home = qgetenv("CARGO_HOME");
+        const auto restore = qScopeGuard([&] { home.isNull() ? qunsetenv("CARGO_HOME") : qputenv("CARGO_HOME", home); });
+        if (!online)
+            qputenv("CARGO_HOME", dir.filePath("cargo-home").toUtf8());
+
+        // Cargo classifies dependency sources without reading a registry. Also
+        // inspect nested manifests for dependencies of local path packages.
+        const auto metadataDir = dir.filePath("metadata");
+        QString error;
+        QVERIFY2(writeProject(metadataDir, files, error), qPrintable(error));
+        for (const auto &file : files) {
+            if (online || QFileInfo(file.path).fileName() != "Cargo.toml")
+                continue;
+            QProcess metadata;
+            metadata.setWorkingDirectory(metadataDir);
+            metadata.start(cargoTool(), {"metadata", "--offline", "--no-deps", "--format-version=1",
+                                         "--manifest-path", file.path});
+            QVERIFY(metadata.waitForFinished());
+            QCOMPARE(metadata.exitStatus(), QProcess::NormalExit);
+            const auto errors = metadata.readAllStandardError();
+            QVERIFY2(metadata.exitCode() == 0, errors.constData());
+            const auto document = QJsonDocument::fromJson(metadata.readAllStandardOutput());
+            const auto packages = document.object().value("packages").toArray();
+            QVERIFY(!packages.isEmpty());
+            for (const auto &package : packages)
+                for (const auto &dep : package.toObject().value("dependencies").toArray())
+                    if (dep.toObject().value("source").isString())
+                        QSKIP("External Cargo dependencies require FERRISTEP_ONLINE_TESTS=1.");
+        }
+
+        Runner runner;
+        QVERIFY(runner.cargoAvailable());
+        runner.startCargo(lesson, page, "validation", dir.path(), files, project.isExercise(), expected == "reject", !online);
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), online ? 125000 : 30000);
+        const QString output = runner.output();
+        const auto guide = runner.guide();
+        if (expected == "starter") {
+            QVERIFY2(runner.status() == "error", qPrintable(output));
+            QVERIFY2(cargoRejected(QStringView(output).first(cargoCompilerLength(output)))
+                     || std::any_of(guide.cbegin(), guide.cend(), [](const QVariant &entry) {
+                            return entry.toMap().value("kind") == "cargoTestFailed";
+                        }), qPrintable(output));
+        } else {
+            QVERIFY2(runner.status() == (expected == "reject" ? "rejected" : "done"), qPrintable(output));
+        }
+        if (root == QStringLiteral(CARGO_FIXTURE_DIR)) {
+            QStringList kinds;
+            for (const auto &entry : guide)
+                kinds << entry.toMap().value("kind").toString();
+            if (expected == "starter")
+                QVERIFY(kinds.contains("cargoTestFailed"));
+            if (project.isExercise())
+                QVERIFY(kinds.contains("cargoTestCounts"));
+            if (expected == "reject")
+                QVERIFY(kinds.contains("fileLocation"));
+            if (expected == "run")
+                QVERIFY(output.endsWith("4\n"));
+        }
+    }
+
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 50);
+        QVERIFY(course.lessons().size() >= 50);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             const bool shouldFail = lesson.id == "07-errors";
             QVERIFY2(std::any_of(lesson.pages.begin(), lesson.pages.end(),
                                  [shouldFail](const Page &p) {
-                                     return !p.code.isEmpty() && p.shouldFail == shouldFail;
+                                     return (!p.code.isEmpty() || !p.cargo.files.isEmpty()) && p.shouldFail == shouldFail;
                                  }), qPrintable(lesson.id));
         }
     }

@@ -12,6 +12,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -605,6 +606,101 @@ private slots:
             }
         }
         QVERIFY2(problems.isEmpty(), qPrintable(problems.join('\n')));
+    }
+
+    void cargoExerciseEditsAndChecksMultipleFiles() {
+        QTest::failOnWarning(QRegularExpression(".*"));
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(write(dir.filePath("language"), "zh-TW\n"));
+        Translator translator(dir.filePath("language"));
+        QCoreApplication::installTranslator(&translator);
+        Theme theme(dir.path());
+        const auto offline = qgetenv("CARGO_NET_OFFLINE");
+        const auto restore = qScopeGuard([&] {
+            offline.isNull() ? qunsetenv("CARGO_NET_OFFLINE") : qputenv("CARGO_NET_OFFLINE", offline);
+        });
+        qputenv("CARGO_NET_OFFLINE", "true");
+        const QString fixture = QStringLiteral(CARGO_FIXTURE_DIR);
+        Backend backend(dir.filePath("data"), nullptr, fixture);
+        QCOMPARE(backend.courseError(), QString());
+        QVERIFY(backend.runner()->cargoAvailable());
+
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("translator", &translator);
+        engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("backend", &backend);
+        engine.load(QUrl("qrc:/Main.qml"));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+
+        auto *selector = item(window->contentItem(), "projectFileSelector");
+        auto *editor = item(window->contentItem(), "exerciseEditor");
+        auto *program = item(window->contentItem(), "exampleCode");
+        QVERIFY(selector && selector->isVisible() && editor && editor->isVisible() && program);
+        QCOMPARE(selector->property("currentText").toString(), QString("src/lib.rs"));
+        QCOMPARE(selector->property("count").toInt(), 3);
+        QCOMPARE(backend.exerciseSolution(), QString());
+
+        auto select = [&](int index) {
+            selector->forceActiveFocus();
+            const int current = selector->property("currentIndex").toInt();
+            for (int i = 0; i < std::abs(index - current); ++i)
+                QTest::keyClick(window, index > current ? Qt::Key_Down : Qt::Key_Up);
+        };
+        select(0);
+        QCOMPARE(selector->property("currentText").toString(), QString("Cargo.toml"));
+        QVERIFY(program->isVisible());
+        QVERIFY(!editor->isVisible());
+        QVERIFY(program->property("text").toString().startsWith("[package]"));
+        select(1);
+
+        QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
+        QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("error"), 30000);
+        auto *guide = item(window->contentItem(), "outputGuide");
+        auto *explanation = guide ? item(guide, "outputExplanation") : nullptr;
+        QVERIFY(explanation);
+        QCOMPARE(explanation->property("text").toString(), QString("Cargo 測試結果：0 項通過，1 項失敗。"));
+
+        const QString lib = backend.exerciseSolution();
+        QVERIFY(!lib.isEmpty());
+        auto edit = [&](const QString &code) {
+            editor->forceActiveFocus();
+            QGuiApplication::clipboard()->setText(code);
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+            QCOMPARE(backend.exerciseCode(), code);
+        };
+        edit(lib);
+        select(2);
+        QCOMPARE(selector->property("currentText").toString(), QString("src/stride.rs"));
+        const QString stride = backend.exerciseSolution();
+        QVERIFY(!stride.isEmpty() && stride != lib);
+        edit(stride);
+        select(1);
+        QCOMPARE(editor->property("text").toString(), lib);
+
+        QTest::keyClick(window, Qt::Key_R, Qt::ControlModifier);
+        QTRY_COMPARE_WITH_TIMEOUT(backend.runner()->status(), QString("done"), 30000);
+        QVERIFY(backend.exercisePassed());
+
+        backend.openPage(1);
+        QCOMPARE(selector->property("currentText").toString(), QString("Cargo.toml"));
+        backend.openPage(0);
+        QCOMPARE(editor->property("text").toString(), lib);
+        Backend reopened(dir.filePath("data"), nullptr, fixture);
+        QVERIFY(reopened.exercisePassed());
+        QCOMPARE(reopened.exerciseCode(), lib);
+        reopened.selectProjectFile(2);
+        QCOMPARE(reopened.exerciseCode(), stride);
+        backend.resetExercise();
+        QVERIFY(editor->property("text").toString().contains("+ laps"));
+        backend.selectProjectFile(2);
+        QVERIFY(editor->property("text").toString().contains("    1"));
     }
 
     void windowLoadsAndAnswersTheKeyboard() {

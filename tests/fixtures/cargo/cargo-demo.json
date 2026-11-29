@@ -1,0 +1,5 @@
+[
+  {"prompt":"專案設定在哪個檔案？","options":["Cargo.toml","src/main.rs"],"correct":0,"explanation":"Cargo 從 Cargo.toml 讀取專案設定。"},
+  {"prompt":"哪個指令會執行測試？","options":["cargo run","cargo test"],"correct":1,"explanation":"cargo test 會編譯並執行測試。"},
+  {"prompt":"整合測試通常放在哪個目錄？","options":["src/","tests/"],"correct":1,"explanation":"Cargo 會找到 tests/ 底下的整合測試。"}
+]

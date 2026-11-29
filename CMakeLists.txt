@@ -34,6 +34,9 @@ set_tests_properties(ferristep_tests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offs
 add_executable(course_tests tests/course_tests.cpp)
 target_link_libraries(course_tests PRIVATE ferristep_core Qt6::Test)
 add_test(NAME course_tests COMMAND course_tests)
+foreach(target ferristep_tests course_tests)
+  target_compile_definitions(${target} PRIVATE CARGO_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/cargo")
+endforeach()
 
 file(GLOB lesson_files CONFIGURE_DEPENDS lessons/*.md lessons/*.json)
 foreach(target ferristep ferristep_tests course_tests)
