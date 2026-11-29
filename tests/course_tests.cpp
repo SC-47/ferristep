@@ -30,6 +30,50 @@ class CourseTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void runnerAddsRustToolDirectoryToChildPath() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString tools = dir.filePath(".cargo/bin");
+        QVERIFY(QDir().mkpath(tools));
+        const QString cargo = tools + "/cargo";
+        const QString rustc = tools + "/rustc";
+        QVERIFY(write(cargo, "#!/bin/sh\nexec rustc -vV\n"));
+        QVERIFY(write(rustc, R"(#!/bin/sh
+test "$PATH" = "$HOME/.cargo/bin:/usr/local/bin:/usr/bin" || exit 1
+if [ "$1" = "-vV" ]; then
+    echo 'found rustc'
+else
+    printf '#!/bin/sh\necho ran example\n' > example
+    /usr/bin/chmod +x example
+fi
+)"));
+        for (const auto &tool : {cargo, rustc})
+            QVERIFY(QFile::setPermissions(tool, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        const auto home = qgetenv("HOME");
+        const auto path = qgetenv("PATH");
+        const auto restore = qScopeGuard([&] {
+            home.isNull() ? qunsetenv("HOME") : qputenv("HOME", home);
+            path.isNull() ? qunsetenv("PATH") : qputenv("PATH", path);
+        });
+        qputenv("HOME", dir.path().toUtf8());
+        qputenv("PATH", "/usr/local/bin:/usr/bin");
+
+        Runner runner;
+        QVERIFY(runner.available());
+        QVERIFY(runner.cargoAvailable());
+        runner.start(0, 0, "fn main() {}");
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 5000);
+        QVERIFY2(runner.status() == "done", qPrintable(runner.output()));
+        QCOMPARE(runner.output(), QString("ran example\n"));
+
+        const ProjectFiles files{{"Cargo.toml", "[package]\nname = \"path_test\"\nversion = \"0.1.0\"\n"}};
+        runner.startCargo(0, 1, "path", dir.path(), files, Runner::CargoMode::Test, false, true);
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 5000);
+        QVERIFY2(runner.status() == "done", qPrintable(runner.output()));
+        QCOMPARE(runner.output(), QString("found rustc\n"));
+        QCOMPARE(qgetenv("PATH"), QByteArray("/usr/local/bin:/usr/bin"));
+    }
+
     void explainOutput_data() {
         QTest::addColumn<QString>("reader");
         QTest::addColumn<QString>("check");

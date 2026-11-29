@@ -4,6 +4,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QStandardPaths>
 #include <QTextBlock>
@@ -24,6 +25,22 @@ qsizetype originalPosition(const QString &text, qsizetype position) {
 QString findTool(const QString &name) {
     const auto rustupTool = QStandardPaths::findExecutable(name, {QDir::homePath() + "/.cargo/bin"});
     return rustupTool.isEmpty() ? QStandardPaths::findExecutable(name) : rustupTool;
+}
+
+QProcessEnvironment toolEnvironment(const QString &cargo, const QString &compiler) {
+    auto environment = QProcessEnvironment::systemEnvironment();
+    const auto separator = QDir::listSeparator();
+    auto paths = environment.contains("PATH")
+        ? environment.value("PATH").split(separator) : QStringList{};
+    for (const auto &tool : {cargo, compiler}) {
+        if (tool.isEmpty())
+            continue;
+        const auto directory = QFileInfo(tool).absolutePath();
+        if (!paths.contains(directory))
+            paths.prepend(directory);
+    }
+    environment.insert("PATH", paths.join(separator));
+    return environment;
 }
 
 } // namespace
@@ -136,7 +153,7 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
     prepare(lesson, page, expectedFailure, readerLines);
     m_usingCargo = false;
     m_process.setUnixProcessParameters(QProcess::UnixProcessFlags{});
-    m_process.setProcessEnvironment(QProcessEnvironment(QProcessEnvironment::InheritFromParent));
+    m_process.setProcessEnvironment(toolEnvironment(m_cargo, m_compiler));
     m_dir = std::make_unique<QTemporaryDir>();
     if (!m_dir->isValid()) {
         m_output = m_dir->errorString();
@@ -202,7 +219,7 @@ void Runner::startCargo(int lesson, int page, const QString &key, const QString 
         return;
     }
 
-    auto environment = QProcessEnvironment::systemEnvironment();
+    auto environment = toolEnvironment(m_cargo, m_compiler);
     environment.insert("CARGO_TARGET_DIR", root.absoluteFilePath("target"));
     m_process.setProcessEnvironment(environment);
     m_process.setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession);
