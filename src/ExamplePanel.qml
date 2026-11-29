@@ -25,6 +25,7 @@ ColumnLayout {
         switch (runner.status) {
         case "compile": return qsTr("Compiling…")
         case "run": return qsTr("Running…")
+        case "stopped": return qsTr("Execution stopped")
         case "done": return exercise ? qsTr("Exercise passed") : qsTr("Program output")
         case "cargoDownload": return qsTr("Cargo could not download dependencies. Check your internet connection and try again.")
         case "projectBusy": return qsTr("This Cargo project is already running in another window.")

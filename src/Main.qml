@@ -11,6 +11,7 @@ ApplicationWindow {
     minimumHeight: 440
     visible: true
     title: qsTr("Ferris Step")
+    onClosing: backend.runner.stop()
     color: theme.background
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent
@@ -114,6 +115,13 @@ ApplicationWindow {
                         text: backend.titles[backend.lesson] || ""
                         elide: Text.ElideRight
                         font.pixelSize: win.small
+                    }
+                    ReaderButton {
+                        objectName: "stopExample"
+                        compact: true
+                        visible: backend.runner.busy
+                        text: qsTr("Stop")
+                        onClicked: backend.runner.stop()
                     }
                     ReaderButton {
                         compact: true

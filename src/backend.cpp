@@ -406,7 +406,9 @@ void Backend::runExample() {
             saveExerciseChange(m_lesson, m_page, "attempted", true);
         }
         const auto key = m_course.lessons()[m_lesson].id + "/" + QString::number(m_page + 1);
-        m_runner.startCargo(m_lesson, m_page, key, QDir(m_directory).filePath("cargo"), files, check, page->shouldFail);
+        const auto mode = check ? Runner::CargoMode::Test
+                                 : page->cargo.opensWindow ? Runner::CargoMode::Window : Runner::CargoMode::Run;
+        m_runner.startCargo(m_lesson, m_page, key, QDir(m_directory).filePath("cargo"), files, mode, page->shouldFail);
     } else if (m_runner.available()) {
         if (page->starter.isEmpty()) {
             m_runner.start(m_lesson, m_page, page->code, page->shouldFail);

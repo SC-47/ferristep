@@ -37,6 +37,12 @@ Runner::Runner(QObject *parent) : QObject(parent) {
         killProcess();
     });
     m_process.setProcessChannelMode(QProcess::MergedChannels);
+    connect(&m_process, &QProcess::readyRead, this, [this] {
+        if (m_usingCargo && m_cargoMode == CargoMode::Window) {
+            m_output += m_outputDecoder(m_process.readAll());
+            emit outputChanged();
+        }
+    });
     connect(&m_process, &QProcess::finished, this, &Runner::finished);
     connect(&m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
@@ -47,10 +53,18 @@ Runner::Runner(QObject *parent) : QObject(parent) {
 }
 
 Runner::~Runner() {
-    if (m_usingCargo && m_process.state() != QProcess::NotRunning) {
+    if (m_process.state() != QProcess::NotRunning) {
         m_process.disconnect(this);
         killProcess();
         m_process.waitForFinished();
+    }
+}
+
+void Runner::stop() {
+    if (busy()) {
+        m_timeout.stop();
+        m_stopped = true;
+        killProcess();
     }
 }
 
@@ -109,7 +123,9 @@ void Runner::prepare(int lesson, int page, bool expectedFailure, qsizetype reade
     m_expectedFailure = expectedFailure;
     m_readerLines = readerLines;
     m_timedOut = false;
+    m_stopped = false;
     m_output.clear();
+    m_outputDecoder.resetState();
     m_diagnostics = {};
     m_compilerLength = 0;
 }
@@ -140,16 +156,17 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
     m_process.setWorkingDirectory(m_dir->path());
     m_timeout.start(45000);
     m_process.start(m_compiler, {"--edition=2021", "--color=never", "main.rs", "-o", "example"});
+    emit outputChanged();
     emit changed();
 }
 
 void Runner::startCargo(int lesson, int page, const QString &key, const QString &cache,
-                        const ProjectFiles &files, bool check, bool expectedFailure, bool offline) {
+                        const ProjectFiles &files, CargoMode mode, bool expectedFailure, bool offline) {
     if (busy() || !cargoAvailable())
         return;
     prepare(lesson, page, expectedFailure, -1);
     m_usingCargo = true;
-    m_cargoCheck = check;
+    m_cargoMode = mode;
 
     // Reuse a project and its lockfile for identical inputs, even across app
     // windows. Changed inputs get a clean directory; build artifacts are shared.
@@ -190,21 +207,26 @@ void Runner::startCargo(int lesson, int page, const QString &key, const QString 
     m_process.setProcessEnvironment(environment);
     m_process.setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession);
     m_process.setWorkingDirectory(directory);
-    QStringList arguments{check ? "test" : "run", "--color", "never"};
+    QStringList arguments{mode == CargoMode::Build ? "build" : mode == CargoMode::Test ? "test" : "run",
+                          "--color", "never"};
     if (offline)
         arguments << "--offline";
     m_locker = std::make_unique<QEventLoopLocker>();
     m_status = "run";
-    m_timeout.start(120000);
+    if (mode != CargoMode::Window)
+        m_timeout.start(120000);
     m_process.start(m_cargo, arguments);
+    emit outputChanged();
     emit changed();
 }
 
 void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
-    m_output += QString::fromUtf8(m_process.readAll());
+    m_output += m_outputDecoder(m_process.readAll());
     if (m_status == "compile")
         m_compilerLength = m_output.size();
-    if (m_timedOut) {
+    if (m_stopped) {
+        finish("stopped");
+    } else if (m_timedOut) {
         finish("timeout");
     } else if (exitStatus != QProcess::NormalExit) {
         finish("error");
@@ -229,6 +251,7 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
         m_diagnostics = analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
         m_timeout.start(10000);
         m_process.start(m_dir->filePath("example"), {});
+        emit outputChanged();
         emit changed();
     } else {
         finish("done");
@@ -238,10 +261,11 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
 void Runner::finish(const QString &status) {
     m_timeout.stop();
     m_status = status;
-    m_diagnostics = m_usingCargo ? analyzeCargoOutput(m_output, status, m_cargoCheck)
+    m_diagnostics = m_usingCargo ? analyzeCargoOutput(m_output, status, m_cargoMode == CargoMode::Test)
                                  : analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
     m_projectLock.reset();
     m_dir.reset();
+    emit outputChanged();
     emit changed();
     m_locker.reset();
 }

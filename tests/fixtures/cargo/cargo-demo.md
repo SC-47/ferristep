@@ -79,3 +79,19 @@ pub fn length() -> u32 {
     "two"
 }
 ```
+
+---
+
+## 開窗範例只由教材檢查編譯
+
+```cargo window
+// file: Cargo.toml
+[package]
+name = "step_window"
+version = "0.1.0"
+edition = "2021"
+// file: src/main.rs
+fn main() {
+    panic!("The course test must build this program without running it.");
+}
+```

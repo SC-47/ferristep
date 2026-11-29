@@ -14,6 +14,7 @@ struct CargoProject {
     ProjectFiles files;
     ProjectFiles checks;
     ProjectFiles solution;
+    bool opensWindow = false;
 
     bool isExercise() const { return !solution.isEmpty(); }
 };

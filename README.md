@@ -51,7 +51,7 @@ cmake --install build --prefix ~/.local
 
 ### 多檔 Cargo 專案
 
-每頁可放一個 `cargo` 範例、`cargo should_fail` 範例，或一組 Cargo 練習。在圍欄內用獨立一行的 `// file: 相對路徑` 開始每個檔案，標記行本身不會寫入檔案。路徑從專案根目錄算起，每段以英文字母、數字或底線開頭，可再使用句點或連字號。主圍欄需包含根目錄的 `Cargo.toml`。
+每頁可放一個 `cargo`、`cargo should_fail` 或 `cargo window` 範例，或一組 Cargo 練習。在圍欄內用獨立一行的 `// file: 相對路徑` 開始每個檔案，標記行本身不會寫入檔案。路徑從專案根目錄算起，每段以英文字母、數字或底線開頭，可再使用句點或連字號。主圍欄需包含根目錄的 `Cargo.toml`。
 
 ````markdown
 ```cargo
@@ -72,6 +72,7 @@ pub const HELLO: &str = "Hello, Cargo!";
 ````
 
 - `cargo` 與 `cargo should_fail` 都執行 `cargo run`。使用 `cargo should_fail` 時，範例必須觸發 Rust 編譯診斷。
+- `cargo window` 適用於開視窗的範例。應用程式用 `cargo run` 啟動，執行期間持續顯示輸出。可關閉遊戲視窗，或按閱讀區上方的「停止」。教材檢查只用 `cargo build` 編譯這類範例。
 - Cargo 練習依序使用 `cargo exercise`、`cargo check`、`cargo solution`。起始圍欄放 `Cargo.toml` 和專案檔案。檢查圍欄加入新的檔案，例如 `tests/steps.rs`，不得覆蓋起始檔案。解答圍欄填入一個或多個起始檔案的完整解答。列在解答圍欄的檔案可以編輯，其餘起始檔案可切換閱讀。第一次檢查後可揭開目前檔案的解答。
 - 「執行測試」或 Ctrl+R 會把草稿與隱藏檢查寫入專案，再執行 `cargo test`。測試通過時記錄進度，輸出導讀會列出通過與失敗的數量，以及失敗的測試名稱。
 - 專案放在 Ferris Step 資料目錄的 `cargo/projects/`，共用 `cargo/target/`。Cargo 會依 `Cargo.toml` 和隨附的 `Cargo.lock` 解析套件，並重用本機快取。首次執行可能需要網路，下載失敗時應用程式會提示確認連線後重試。

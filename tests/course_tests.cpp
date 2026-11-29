@@ -223,9 +223,30 @@ private slots:
                                  {"src/main.rs", "fn main() {}\n"}};
         Runner runner;
         QVERIFY(runner.cargoAvailable());
-        runner.startCargo(0, 0, "offline", dir.path(), files, false, true, true);
+        runner.startCargo(0, 0, "offline", dir.path(), files, Runner::CargoMode::Run, true, true);
         QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 30000);
         QCOMPARE(runner.status(), QString("cargoDownload"));
+    }
+
+    void stopWindowExample() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const ProjectFiles files{
+            {"Cargo.toml", "[package]\nname = \"stop_demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"},
+            {"src/main.rs", R"(fn main() {
+                println!("Window example is still running");
+                std::thread::sleep(std::time::Duration::from_secs(90));
+            })"}
+        };
+        Runner runner;
+        QVERIFY(runner.cargoAvailable());
+        runner.startCargo(0, 0, "stop", dir.path(), files, Runner::CargoMode::Window, false, true);
+        QTRY_VERIFY_WITH_TIMEOUT(runner.output().contains("Window example is still running"), 30000);
+        QVERIFY(runner.busy());
+        runner.stop();
+        QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 5000);
+        QCOMPARE(runner.status(), QString("stopped"));
+        QVERIFY(runner.output().contains("Window example is still running"));
     }
 
     void validateCargo_data() {
@@ -246,6 +267,8 @@ private slots:
                     if (page.cargo.isExercise()) {
                         QTest::newRow(qPrintable(row + "/solution")) << root << li << pi << QString("solution");
                         QTest::newRow(qPrintable(row + "/starter")) << root << li << pi << QString("starter");
+                    } else if (page.cargo.opensWindow) {
+                        QTest::newRow(qPrintable(row)) << root << li << pi << QString("build");
                     } else {
                         QTest::newRow(qPrintable(row)) << root << li << pi << QString(page.shouldFail ? "reject" : "run");
                     }
@@ -302,7 +325,9 @@ private slots:
 
         Runner runner;
         QVERIFY(runner.cargoAvailable());
-        runner.startCargo(lesson, page, "validation", dir.path(), files, project.isExercise(), expected == "reject", !online);
+        const auto mode = project.isExercise() ? Runner::CargoMode::Test
+                                              : project.opensWindow ? Runner::CargoMode::Build : Runner::CargoMode::Run;
+        runner.startCargo(lesson, page, "validation", dir.path(), files, mode, expected == "reject", !online);
         QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), online ? 125000 : 30000);
         const QString output = runner.output();
         const auto guide = runner.guide();
@@ -327,6 +352,10 @@ private slots:
                 QVERIFY(kinds.contains("fileLocation"));
             if (expected == "run")
                 QVERIFY(output.endsWith("4\n"));
+            if (expected == "build") {
+                QVERIFY(output.contains("Finished"));
+                QVERIFY(!output.contains("Running "));
+            }
         }
     }
 

@@ -7,6 +7,7 @@
 #include <QLockFile>
 #include <QProcess>
 #include <QQuickTextDocument>
+#include <QStringDecoder>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QVariantList>
@@ -18,12 +19,14 @@ class Runner : public QObject {
     Q_PROPERTY(bool cargoAvailable READ cargoAvailable CONSTANT)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
-    Q_PROPERTY(QString output READ output NOTIFY changed)
+    Q_PROPERTY(QString output READ output NOTIFY outputChanged)
     Q_PROPERTY(QVariantList guide READ guide NOTIFY changed)
     Q_PROPERTY(int lesson READ lesson NOTIFY changed)
     Q_PROPERTY(int page READ page NOTIFY changed)
 
 public:
+    enum class CargoMode { Run, Test, Window, Build };
+
     explicit Runner(QObject *parent = nullptr);
     ~Runner() override;
     bool cargoAvailable() const { return !m_cargo.isEmpty(); }
@@ -37,12 +40,14 @@ public:
     int page() const { return m_page; }
     void start(int lesson, int page, const QString &code, bool expectedFailure = false, qsizetype readerLines = -1);
     void startCargo(int lesson, int page, const QString &key, const QString &cache,
-                    const ProjectFiles &files, bool check, bool expectedFailure = false, bool offline = false);
+                    const ProjectFiles &files, CargoMode mode, bool expectedFailure = false, bool offline = false);
+    Q_INVOKABLE void stop();
     Q_INVOKABLE void styleOutput(QQuickTextDocument *quickDocument, const QColor &warning, const QColor &error) const;
     Q_INVOKABLE void copyOutput(int selectionStart, int selectionEnd) const;
 
 signals:
     void changed();
+    void outputChanged();
 
 private:
     void prepare(int lesson, int page, bool expectedFailure, qsizetype readerLines);
@@ -56,6 +61,7 @@ private:
     std::unique_ptr<QTemporaryDir> m_dir;
     std::unique_ptr<QEventLoopLocker> m_locker;
     QProcess m_process;
+    QStringDecoder m_outputDecoder{QStringDecoder::Utf8};
     QTimer m_timeout;
     QString m_status;
     QString m_output;
@@ -65,7 +71,8 @@ private:
     int m_lesson = -1;
     int m_page = -1;
     bool m_usingCargo = false;
-    bool m_cargoCheck = false;
+    CargoMode m_cargoMode = CargoMode::Run;
+    bool m_stopped = false;
     bool m_expectedFailure = false;
     bool m_timedOut = false;
 };

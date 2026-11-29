@@ -117,12 +117,14 @@ bool parsePage(const QString &source, Page &page) {
         } else if (match.hasMatch()) {
             fence = marker;
             if (info == "rust" || info == "should_fail" || info == "exercise"
-                || info == "cargo" || info == "cargo should_fail" || info == "cargo exercise") {
+                || info == "cargo" || info == "cargo should_fail" || info == "cargo exercise"
+                || info == "cargo window") {
                 if (!page.code.isEmpty() || !page.starter.isEmpty() || !page.cargo.files.isEmpty())
                     return false;
                 if (info.startsWith("cargo")) {
                     files = &page.cargo.files;
                     cargoExercise = info == "cargo exercise";
+                    page.cargo.opensWindow = info == "cargo window";
                 } else {
                     code = info == "exercise" ? &page.starter : &page.code;
                 }
