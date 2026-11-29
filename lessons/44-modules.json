@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "src/player.rs 已存在，但 main.rs 沒有宣告 player 模組。要怎麼接上？",
+    "options": [
+      "在 main.rs 寫 mod player;",
+      "只在 main.rs 寫 use player::Player;",
+      "執行 cargo run 就會自動接上所有檔案"
+    ],
+    "correct": 0,
+    "explanation": "mod 宣告模組從哪裡接入。use 要等路徑存在後才能引入名字。"
+  },
+  {
+    "prompt": "Player 宣告為 pub，但 hp 沒有 pub。main 可以怎麼讀血量？",
+    "options": [
+      "直接寫 capybara.hp，因為 Player 公開",
+      "透過公開的 capybara.hp() 方法",
+      "在 main 寫 use player::Player 就可直接讀欄位"
+    ],
+    "correct": 1,
+    "explanation": "結構、欄位與方法各有自己的可見範圍。公開方法可以在角色模組內讀私有欄位。"
+  },
+  {
+    "prompt": "明明寫了 use player::Player，為什麼 take_hit 仍需要公開？",
+    "options": [
+      "use 已把方法一併改為公開，原因應在別處",
+      "只有改檔名才會開放方法",
+      "use 只帶入名稱，呼叫處仍須有權使用方法"
+    ],
+    "correct": 2,
+    "explanation": "同一個短名字可以少寫路徑，但不會改動項目的公開設定。"
+  }
+]

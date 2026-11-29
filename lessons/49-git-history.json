@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "自己試試的第 5 步完成時，下一次提交已經選入什麼？",
+    "options": [
+      "三個檔案的新內容，因為測試通過",
+      "player.rs 和 revival.rs，因為兩者有關",
+      "只有第 2 步選入的 player.rs 內容"
+    ],
+    "correct": 2,
+    "explanation": "測試會讀工作中的程式，但不會選入任何內容。暫存區只收 git add 指定的內容。"
+  },
+  {
+    "prompt": "要把復活修正與驗證一起提交，還要怎麼做？",
+    "options": [
+      "選入 tests/revival.rs，再用 git diff --staged 核對",
+      "只選入 src/main.rs，因為測試都已通過",
+      "直接提交，Git 會自動找到相關測試"
+    ],
+    "correct": 0,
+    "explanation": "復活規則和測試一起說明這次修正的目的。開場文字可以另做一次提交。"
+  },
+  {
+    "prompt": "git add src/player.rs 之後又改了一行。哪個指令會顯示還沒選入的新一行？",
+    "options": [
+      "git log --oneline",
+      "git diff",
+      "git diff --staged"
+    ],
+    "correct": 1,
+    "explanation": "git diff 比較磁碟上和暫存區的內容。重新選入後，就可用 git diff --staged 檢查預備提交的版本。"
+  },
+  {
+    "prompt": "復活的差異加入 if self.hp == 0。要跑哪些案例？",
+    "options": [
+      "只跑開場文字",
+      "只跑血量正好是 0 的情形",
+      "倒下的人應補滿，活著的人應保留血量"
+    ],
+    "correct": 2,
+    "explanation": "條件的兩邊都要核對，才知道新規則有擋住活著時回血，也保留了原本的復活功能。"
+  }
+]

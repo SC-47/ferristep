@@ -172,9 +172,36 @@
     "title": "用位元記錄開關"
   },
   {
-    "id": "11-modules",
-    "title": "模組與 crate：守住設計邊界",
-    "previousId": "08-modules"
+    "id": "43-cargo",
+    "title": "讓 Cargo 管理專案"
+  },
+  {
+    "id": "44-modules",
+    "title": "用模組分檔和管理公開項目"
+  },
+  {
+    "id": "45-crate-docs",
+    "title": "讀文件、選套件"
+  },
+  {
+    "id": "46-balance-tests",
+    "title": "用測試守住數值平衡"
+  },
+  {
+    "id": "47-reproduce-bugs",
+    "title": "把錯誤縮小到能重現"
+  },
+  {
+    "id": "48-save-load",
+    "title": "把進度存下來再讀回"
+  },
+  {
+    "id": "49-git-history",
+    "title": "用 Git 留下可回查的改動"
+  },
+  {
+    "id": "50-ai-review",
+    "title": "和 AI 一起寫 Rust"
   },
   {
     "id": "14-traits",

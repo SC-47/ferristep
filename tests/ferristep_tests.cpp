@@ -235,9 +235,9 @@ private slots:
     void resumeRenumberedLesson_data() {
         QTest::addColumn<int>("version");
         QTest::addColumn<QString>("id");
-        QTest::newRow("v1 renumbered lesson") << 1 << QString("08-modules");
-        QTest::newRow("v2 retained lesson") << 2 << QString("11-modules");
-        QTest::newRow("v3 retained lesson") << 3 << QString("11-modules");
+        QTest::newRow("v1 renumbered lesson") << 1 << QString("11-traits");
+        QTest::newRow("v2 retained lesson") << 2 << QString("14-traits");
+        QTest::newRow("v3 retained lesson") << 3 << QString("14-traits");
     }
 
     void resumeRenumberedLesson() {
@@ -245,9 +245,9 @@ private slots:
         QFETCH(QString, id);
         QTemporaryDir dir;
         Course course;
-        const int modules = lessonIndex(course, "11-modules");
-        QVERIFY(modules >= 0);
-        const auto &lesson = course.lessons()[modules];
+        const int traits = lessonIndex(course, "14-traits");
+        QVERIFY(traits >= 0);
+        const auto &lesson = course.lessons()[traits];
         const auto &q = lesson.quiz.first();
         const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
         const QJsonObject old{{"version", version}, {"lastLesson", id},
@@ -257,7 +257,7 @@ private slots:
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
         Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), modules);
+        QCOMPARE(reader.lesson(), traits);
         QVERIFY(reader.correct());
         reader.advance();
         Backend restored(dir.path());
@@ -289,6 +289,9 @@ private slots:
         QTest::newRow("collections") << 3 << QString("12-collections");
         QTest::newRow("errors") << 3 << QString("13-errors");
         QTest::newRow("closures") << 3 << QString("16-closures");
+        QTest::newRow("v1 modules") << 1 << QString("08-modules");
+        QTest::newRow("v2 modules") << 2 << QString("11-modules");
+        QTest::newRow("v3 modules") << 3 << QString("11-modules");
     }
 
     void retiredLessonProgressIsDropped() {

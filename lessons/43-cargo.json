@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "在終端機中，哪個指令會建立一份可執行的新專案？",
+    "options": [
+      "cargo check",
+      "cargo new --bin capybara_game",
+      "cargo run"
+    ],
+    "correct": 1,
+    "explanation": "cargo new 建立專案檔案。--bin 讓 Cargo 準備可執行程式的入口。"
+  },
+  {
+    "prompt": "要查看這個專案的 Rust 語言版次和程式入口，應去哪裡找？",
+    "options": [
+      "兩者都在 main 函式裡",
+      "版次在 src/main.rs，入口在 Cargo.toml",
+      "版次在 Cargo.toml，入口在 src/main.rs"
+    ],
+    "correct": 2,
+    "explanation": "Cargo 讀設定中的 edition。可執行程式從 src/main.rs 的 main 開始。"
+  },
+  {
+    "prompt": "cargo check 成功了。接著要親眼核對開場文字，應執行什麼？",
+    "options": [
+      "cargo run",
+      "再跑一次 cargo check",
+      "cargo new"
+    ],
+    "correct": 0,
+    "explanation": "cargo run 會建置並執行，才會看到 println! 的輸出。"
+  },
+  {
+    "prompt": "畫面要改成「橘子小徑」，哪裡要改？",
+    "options": [
+      "只改 Cargo.toml 的 name",
+      "改程式傳給開場的文字",
+      "設定檔和開場文字必須一起改成相同內容"
+    ],
+    "correct": 1,
+    "explanation": "畫面顯示的是程式給的文字。Cargo 設定裡的名稱供專案工具使用。"
+  }
+]

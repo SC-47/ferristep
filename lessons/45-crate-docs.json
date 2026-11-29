@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "照本課文件，直接把「 12 」交給 u32 的 parse 會如何？",
+    "options": [
+      "成功，所有前後空白都會自動去掉",
+      "失敗，要接受空白須先 trim",
+      "得到 Ok(0)，代表忽略空白"
+    ],
+    "correct": 1,
+    "explanation": "整數的文字轉換會拒絕空白。trim 是遊戲另外決定要做的處理。"
+  },
+  {
+    "prompt": "專案找不到文件中提到的函式。應先核對什麼？",
+    "options": [
+      "JSON 欄位的排列順序",
+      "專案顯示的遊戲名稱",
+      "Cargo.lock 的版本及文件要求開啟的功能"
+    ],
+    "correct": 2,
+    "explanation": "實際版本要能對上文件，部分功能也需要在 Cargo.toml 中啟用。"
+  },
+  {
+    "prompt": "Profile 要求 level 是 u32，但 JSON 給的是文字「2」。from_str 會如何？",
+    "options": [
+      "自動從字串猜出數字",
+      "回傳錯誤，因為欄位型別不符",
+      "成功，碰到錯欄時一律填 0"
+    ],
+    "correct": 1,
+    "explanation": "讀回時要符合指定結構的欄位和型別。這裡要求 JSON 數字。"
+  },
+  {
+    "prompt": "要讓 Cargo 取得 serde，該在哪裡宣告？",
+    "options": [
+      "Cargo.toml 的 [dependencies]",
+      "只在 main 函式裡寫 use serde",
+      "直接改 Cargo.lock 的套件清單"
+    ],
+    "correct": 0,
+    "explanation": "Cargo.toml 宣告專案需要的套件和版本範圍。Cargo.lock 記錄解析結果。"
+  }
+]

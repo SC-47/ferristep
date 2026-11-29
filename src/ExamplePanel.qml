@@ -149,6 +149,12 @@ ColumnLayout {
             currentIndex: backend.projectFile
             font.family: "monospace"
             font.pixelSize: panel.small
+            popup.y: height
+            popup.background: Rectangle {
+                color: theme.background
+                border.color: Qt.alpha(theme.foreground, 0.2)
+                radius: theme.radius
+            }
             onActivated: index => backend.selectProjectFile(index)
             Keys.onEscapePressed: event => {
                 if (popup.visible)
