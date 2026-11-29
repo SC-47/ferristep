@@ -252,6 +252,30 @@
     "title": "切換關卡時收好背景工作"
   },
   {
+    "id": "63-first-window",
+    "title": "開窗、更新、畫出第一個畫面"
+  },
+  {
+    "id": "64-fixed-timestep",
+    "title": "固定時間步長，讓快慢機器走一樣遠"
+  },
+  {
+    "id": "65-input-actions",
+    "title": "把按鍵和手把對應到動作"
+  },
+  {
+    "id": "66-integer-scaling",
+    "title": "畫角色小圖，整數倍放大"
+  },
+  {
+    "id": "67-platform-collision",
+    "title": "讓角色踩在平台上"
+  },
+  {
+    "id": "68-respawn-state",
+    "title": "用狀態機處理死亡與復活"
+  },
+  {
     "id": "19-advanced",
     "title": "進階一瞥：安全介面的背後",
     "previousId": "16-advanced"

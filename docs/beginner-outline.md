@@ -629,7 +629,7 @@
 
 ### 遊戲路線
 
-第 63–74 課都需要在 Ferris Step 外用 Cargo 做 macroquad 專案，單檔「自己試試」用來檢查規則。平台驗收涵蓋 Linux、macOS、Windows。Ferris Step 本身在 Linux 使用。
+第 63–68 課可以直接在 Ferris Step 開啟 macroquad 視窗，也可以在外部用 Cargo 執行範例。單檔「自己試試」用來檢查規則。平台驗收涵蓋 Linux、macOS、Windows。Ferris Step 本身在 Linux 使用。
 
 ### 63　開窗、更新、畫出第一個畫面
 
