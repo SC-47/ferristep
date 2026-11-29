@@ -84,6 +84,38 @@
     "title": "把角色、裝備與技能接起來"
   },
   {
+    "id": "21-problem-solving",
+    "title": "解題流程與 Big-O"
+  },
+  {
+    "id": "22-hash-table-pairs",
+    "title": "雜湊表找配對和計數"
+  },
+  {
+    "id": "23-two-pointers",
+    "title": "雙指標從兩側縮小範圍"
+  },
+  {
+    "id": "24-sliding-window",
+    "title": "滑動視窗看連續一段"
+  },
+  {
+    "id": "25-stacks",
+    "title": "堆疊記住還沒配對的事"
+  },
+  {
+    "id": "26-monotonic-stack",
+    "title": "單調堆疊處理下一個更大的值"
+  },
+  {
+    "id": "27-binary-search",
+    "title": "二分搜尋把範圍砍半"
+  },
+  {
+    "id": "28-recursion",
+    "title": "函式呼叫自己"
+  },
+  {
     "id": "11-modules",
     "title": "模組與 crate：守住設計邊界",
     "previousId": "08-modules"
