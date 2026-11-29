@@ -228,9 +228,28 @@
     "title": "用新部件驗證介面"
   },
   {
-    "id": "18-threads",
-    "title": "並行：跨越執行緒的證明",
-    "previousId": "15-threads"
+    "id": "57-threads",
+    "title": "用執行緒分工作"
+  },
+  {
+    "id": "58-channels",
+    "title": "用通道交接結果"
+  },
+  {
+    "id": "59-shared-data",
+    "title": "共用資料與資料競爭"
+  },
+  {
+    "id": "60-async",
+    "title": "用 async 表示等得起的工作"
+  },
+  {
+    "id": "61-game-loop",
+    "title": "安排不被等待卡住的遊戲更新"
+  },
+  {
+    "id": "62-background-work",
+    "title": "切換關卡時收好背景工作"
   },
   {
     "id": "19-advanced",

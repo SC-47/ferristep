@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "try_recv 回報 Empty。這一輪要怎麼辦？",
+    "options": [
+      "把外觀標記成載入失敗",
+      "先更新位置，下一輪再試收",
+      "關閉通道，因為不會再收到資料"
+    ],
+    "correct": 1,
+    "explanation": "Empty 表示當下沒有訊息，仍有送出端能在之後送出結果。"
+  },
+  {
+    "prompt": "背景用 send 把 String 送入通道。背景還能從原本的變數讀它嗎？",
+    "options": [
+      "能，send 會複製 String",
+      "能，只要接收端還沒取走",
+      "不能，所有權已經搬走"
+    ],
+    "correct": 2,
+    "explanation": "send 取得傳入值的所有權。接收端取出訊息時才接手該值。"
+  },
+  {
+    "prompt": "最後一個送出端已收回，通道裡還排著一個 Err「缺少背景」。接下來兩次試收會看到什麼？",
+    "options": [
+      "先收到載入失敗的訊息，再收到 Disconnected",
+      "兩次都是 Disconnected",
+      "先收到 Empty，再收到載入失敗的訊息"
+    ],
+    "correct": 0,
+    "explanation": "通道會把排隊的訊息交完。裡面的載入失敗是工作送來的資料，外層的 Disconnected 才是通道狀態。"
+  }
+]
