@@ -18,7 +18,7 @@ bin/test
 cmake --install build --prefix ~/.local
 ```
 
-安裝後在 Omarchy 的應用程式啟動器搜尋 **Ferris Step**。學習記錄以 JSON 原子寫入 `~/.local/share/ferristep/progress.json`，若設定 `XDG_DATA_HOME` 則跟隨該位置。範例在獨立暫存目錄中以 Rust 2021 edition 編譯，先尋找 `~/.cargo/bin/rustc`，再查詢 `PATH`。
+安裝後在 Omarchy 的應用程式啟動器搜尋 **Ferris Step**。學習記錄以 JSON 原子寫入 `~/.local/share/ferristep/progress.json`，若設定 `XDG_DATA_HOME` 則跟隨該位置。單檔範例在獨立暫存目錄中以 Rust 2021 edition 編譯，先尋找 `~/.cargo/bin/rustc`，再查詢 `PATH`。
 
 ## 鍵盤操作
 
@@ -48,3 +48,31 @@ cmake --install build --prefix ~/.local
 - 範例與練習執行後，程式會在原始英文輸出上方自動解說常見的編譯警告、錯誤及執行中止原因。原始輸出保留對齊與空白，可橫向捲動和複製。
 - 測驗 JSON 是三到五個題目組成的陣列。每題有 `prompt`、二到四個 `options`、從零算起的正解索引 `correct` 與作答後顯示的 `explanation`。存檔以題幹與選項文字辨識答案，調換選項順序仍能辨認既有進度。
 - C++ 後端、QML 元件與介面字串目錄在 [src/](src/)。[tests/](tests/) 會讀取嵌入的整套教材、檢查評分與存檔、驅動真實視窗，並編譯每個範例、執行每個預期成功的程式。每道練習的解答必須通過檢查，起始程式則必須編譯失敗或在執行時觸發 panic。
+
+### 多檔 Cargo 專案
+
+每頁可放一個 `cargo` 範例、`cargo should_fail` 範例，或一組 Cargo 練習。在圍欄內用獨立一行的 `// file: 相對路徑` 開始每個檔案，標記行本身不會寫入檔案。路徑從專案根目錄算起，每段以英文字母、數字或底線開頭，可再使用句點或連字號。主圍欄需包含根目錄的 `Cargo.toml`。
+
+````markdown
+```cargo
+// file: Cargo.toml
+[package]
+name = "hello_steps"
+version = "0.1.0"
+edition = "2021"
+// file: src/main.rs
+mod greeting;
+
+fn main() {
+    println!("{}", greeting::HELLO);
+}
+// file: src/greeting.rs
+pub const HELLO: &str = "Hello, Cargo!";
+```
+````
+
+- `cargo` 與 `cargo should_fail` 都執行 `cargo run`。使用 `cargo should_fail` 時，範例必須觸發 Rust 編譯診斷。
+- Cargo 練習依序使用 `cargo exercise`、`cargo check`、`cargo solution`。起始圍欄放 `Cargo.toml` 和專案檔案。檢查圍欄加入新的檔案，例如 `tests/steps.rs`，不得覆蓋起始檔案。解答圍欄填入一個或多個起始檔案的完整解答。列在解答圍欄的檔案可以編輯，其餘起始檔案可切換閱讀。第一次檢查後可揭開目前檔案的解答。
+- 「執行測試」或 Ctrl+R 會把草稿與隱藏檢查寫入專案，再執行 `cargo test`。測試通過時記錄進度，輸出導讀會列出通過與失敗的數量，以及失敗的測試名稱。
+- 專案放在 Ferris Step 資料目錄的 `cargo/projects/`，共用 `cargo/target/`。Cargo 會依 `Cargo.toml` 和隨附的 `Cargo.lock` 解析套件，並重用本機快取。首次執行可能需要網路，下載失敗時應用程式會提示確認連線後重試。
+- `bin/test` 預設以離線模式檢查教材中的 Cargo 專案，包含預期編譯失敗的範例，以及練習的起始程式和解答。有 crates.io 或 Git 相依套件的專案需要用 `FERRISTEP_ONLINE_TESTS=1 bin/test` 驗證。完整示例在 [測試 fixture](tests/fixtures/cargo/cargo-demo.md)。

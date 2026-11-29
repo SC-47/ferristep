@@ -92,5 +92,5 @@
 ## 7. 技術限制
 
 - Ferris Step 只需要在 Linux 上執行，不必支援 macOS 與 Windows。
-- Ferris Step 目前用 `rustc` 編譯單一檔案，不能使用外部套件。第 1–4 部可以完全在 Ferris Step 裡完成。
-- 第 5 部之後需要 cargo 專案與套件。可以讓 Ferris Step 支援 cargo，或改成在 Ferris Step 裡讀說明、在自己的編輯器裡做專案。這要另外決定。
+- 第 1–4 部的單檔範例與練習仍由 `rustc` 執行，可以完全在 Ferris Step 裡完成。
+- Ferris Step 已支援第 5 部以後需要的 Cargo 專案、模組、外部套件與測試。讀者可以在應用程式內切換檔案、執行範例、修改練習並跑測試。第一次下載相依套件時可能需要網路。
