@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "跳階時 ways[0] 放什麼？湊重量時 best[0] 又放什麼？",
+    "options": [
+      "兩格都是 None",
+      "ways[0] 是 0，best[0] 是 Some(1)",
+      "ways[0] 是 1，best[0] 是 Some(0)"
+    ],
+    "correct": 2,
+    "explanation": "留在第 0 階算一種跳法。重量 0 則要用 0 份材料，兩格回答的問題不同。"
+  },
+  {
+    "prompt": "有重 1、3、4 的材料。算 best[6] 時，如果最後一份重 3，要先讀哪格？",
+    "options": [
+      "best[3]",
+      "best[6]",
+      "best[9]"
+    ],
+    "correct": 0,
+    "explanation": "前面的材料要湊成 6 減 3，也就是 3。若那格有答案，再加最後這一份。"
+  },
+  {
+    "prompt": "若材料重量只有 2 和 4，best[3] 應該存什麼？",
+    "options": [
+      "Some(0)",
+      "None",
+      "Some(2)"
+    ],
+    "correct": 1,
+    "explanation": "每份材料都是偶數重，再怎麼合也湊不成 3。Some(0) 保留給能用零份材料湊出的重量 0。"
+  }
+]

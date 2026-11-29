@@ -126,7 +126,7 @@ private slots:
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QCOMPARE(course.lessons().size(), 43);
+        QCOMPARE(course.lessons().size(), 50);
         for (const Lesson &lesson : course.lessons()) {
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             const bool shouldFail = lesson.id == "07-errors";
@@ -149,17 +149,30 @@ private slots:
                                           "25-stacks", "26-monotonic-stack", "27-binary-search",
                                           "28-recursion", "29-linked-lists",
                                           "30-tree-traversals", "31-trie", "32-heaps", "33-backtracking",
-                                          "34-graph-search", "35-topological-sort"};
+                                          "34-graph-search", "35-topological-sort", "36-union-find",
+                                          "37-dijkstra", "38-one-dimensional-dp", "39-two-dimensional-dp",
+                                          "40-greedy", "41-intervals", "42-bit-flags"};
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
         QVERIFY(course.lessons().size() >= beginnerLessons.size());
         for (qsizetype i = 0; i < beginnerLessons.size(); ++i) {
             const auto &lesson = course.lessons()[i];
             QCOMPARE(lesson.id, beginnerLessons[i]);
-            const bool partThreeProject = lesson.id == "20-player-loadout";
-            if (partThreeProject)
+            qsizetype exerciseIndex = lesson.pages.size() - 1;
+            QString exerciseTitle = "自己試試";
+            if (lesson.id == "20-player-loadout") {
                 QCOMPARE(lesson.pages.last().title, QString("帶得走的觀念"));
-            const auto &exercise = lesson.pages[lesson.pages.size() - (partThreeProject ? 2 : 1)];
-            QCOMPARE(exercise.title, partThreeProject ? QString("專案｜角色與配置表") : QString("自己試試"));
+                --exerciseIndex;
+                exerciseTitle = "專案｜角色與配置表";
+            } else if (lesson.id == "42-bit-flags") {
+                QCOMPARE(lesson.pages.last().title, QString("帶得走的觀念"));
+                const auto &project = lesson.pages[exerciseIndex - 1];
+                QCOMPARE(project.title, QString("專案｜技能樹與關卡規劃器"));
+                QVERIFY(project.starter.contains("todo!()"));
+                QVERIFY(project.check.contains("assert_eq!"));
+                exerciseIndex -= 2;
+            }
+            const auto &exercise = lesson.pages[exerciseIndex];
+            QCOMPARE(exercise.title, exerciseTitle);
             QVERIFY(exercise.starter.contains("todo!()"));
             QVERIFY(exercise.check.contains("assert_eq!"));
         }

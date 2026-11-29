@@ -144,6 +144,34 @@
     "title": "拓撲排序排出技能前置順序"
   },
   {
+    "id": "36-union-find",
+    "title": "並查集記住哪些區域已連通"
+  },
+  {
+    "id": "37-dijkstra",
+    "title": "Dijkstra 找總花費最少的路"
+  },
+  {
+    "id": "38-one-dimensional-dp",
+    "title": "一維動態規劃記下小答案"
+  },
+  {
+    "id": "39-two-dimensional-dp",
+    "title": "二維動態規劃同時記兩件事"
+  },
+  {
+    "id": "40-greedy",
+    "title": "貪婪：先證明這一步值得選"
+  },
+  {
+    "id": "41-intervals",
+    "title": "區間合併與排程"
+  },
+  {
+    "id": "42-bit-flags",
+    "title": "用位元記錄開關"
+  },
+  {
     "id": "11-modules",
     "title": "模組與 crate：守住設計邊界",
     "previousId": "08-modules"
