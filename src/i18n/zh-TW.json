@@ -72,5 +72,13 @@
   "A check failed. Your code gave %1, and the exercise expected %2.": "有一項檢查不符。你的程式算出 %1，預期是 %2。",
   "The program stopped partway through (panic): %1": "程式執行到一半中止（panic）。訊息是：%1",
   "All exercise checks passed.": "這道練習的檢查都通過了。",
-  "The program ran to the end.": "程式順利跑完了。"
+  "The program ran to the end.": "程式順利跑完了。",
+  "Cargo is missing. Install Rust with Cargo to run this project.": "找不到 Cargo。請安裝包含 Cargo 的 Rust 工具鏈來執行這個專案。",
+  "Cargo could not download dependencies. Check your internet connection and try again.": "Cargo 無法下載相依套件。請確認網路連線後再試一次。",
+  "This Cargo project is already running in another window.": "這個 Cargo 專案正在另一個視窗執行。",
+  "Cargo test results: %1 passed, %2 failed.": "Cargo 測試結果：%1 項通過，%2 項失敗。",
+  "The test named %1 failed. Look for its details under failures in the output.": "測試 %1 失敗了。請到下方輸出的 failures 區塊查看詳細原因。",
+  "Cargo project": "Cargo 專案",
+  "Project file": "專案檔案",
+  "Run tests": "執行測試"
 }

@@ -48,6 +48,29 @@ QVariantList readingBlocks(const QString &markdown) {
     return blocks;
 }
 
+const QRegularExpression fenceLine("^ {0,3}(`{3,}|~{3,})(.*)$");
+
+QStringList splitPages(const QString &markdown) {
+    QStringList pages{QString()};
+    QString fence;
+    for (const QString &line : markdown.split('\n')) {
+        if (fence.isEmpty() && line == "---") {
+            pages.append(QString());
+            continue;
+        }
+        const auto match = fenceLine.match(line);
+        if (match.hasMatch()) {
+            const QString marker = match.captured(1);
+            if (fence.isEmpty())
+                fence = marker;
+            else if (marker.startsWith(fence) && match.captured(2).trimmed().isEmpty())
+                fence.clear();
+        }
+        pages.last() += line + '\n';
+    }
+    return pages;
+}
+
 // One example or exercise per page gives Ctrl+R an unambiguous target.
 // Keep other Markdown fences intact, even if they contain an exercise marker.
 bool parsePage(const QString &source, Page &page) {
@@ -57,11 +80,12 @@ bool parsePage(const QString &source, Page &page) {
         return false;
     page.title = text.mid(3, end - 3).trimmed();
     const QString body = text.mid(end + 1).trimmed();
-    static const QRegularExpression fenceLine("^ {0,3}(`{3,}|~{3,})(.*)$");
     QStringList before, after, codeLines;
     auto *reading = &before;
     QString fence;
     QString *code = nullptr;
+    ProjectFiles *files = nullptr;
+    bool cargoExercise = false;
     for (const QString &line : body.split('\n')) {
         const auto match = fenceLine.match(line);
         const QString marker = match.captured(1);
@@ -69,6 +93,13 @@ bool parsePage(const QString &source, Page &page) {
         if (!fence.isEmpty()) {
             if (marker.size() >= fence.size() && marker.startsWith(fence) && info.isEmpty()) {
                 fence.clear();
+                if (files) {
+                    if (!parseProjectFiles(codeLines, *files))
+                        return false;
+                    codeLines.clear();
+                    files = nullptr;
+                    continue;
+                }
                 if (code) {
                     *code = codeLines.join('\n');
                     codeLines.clear();
@@ -79,32 +110,53 @@ bool parsePage(const QString &source, Page &page) {
                     code = nullptr;
                     continue;
                 }
-            } else if (code) {
+            } else if (code || files) {
                 codeLines << line;
                 continue;
             }
         } else if (match.hasMatch()) {
             fence = marker;
-            if (info == "rust" || info == "should_fail" || info == "exercise") {
-                if (!page.code.isEmpty() || !page.starter.isEmpty())
+            if (info == "rust" || info == "should_fail" || info == "exercise"
+                || info == "cargo" || info == "cargo should_fail" || info == "cargo exercise") {
+                if (!page.code.isEmpty() || !page.starter.isEmpty() || !page.cargo.files.isEmpty())
                     return false;
-                code = info == "exercise" ? &page.starter : &page.code;
-                page.shouldFail = info == "should_fail";
+                if (info.startsWith("cargo")) {
+                    files = &page.cargo.files;
+                    cargoExercise = info == "cargo exercise";
+                } else {
+                    code = info == "exercise" ? &page.starter : &page.code;
+                }
+                page.shouldFail = info.endsWith("should_fail");
+            } else if (info == "cargo check" || info == "cargo solution") {
+                const bool solution = info == "cargo solution";
+                files = solution ? &page.cargo.solution : &page.cargo.checks;
+                if (!cargoExercise || !files->isEmpty() || (solution && page.cargo.checks.isEmpty()))
+                    return false;
             } else if (info == "check" || info == "solution") {
                 code = info == "check" ? &page.check : &page.solution;
                 if (page.starter.isEmpty() || !code->isEmpty()
                     || (info == "solution" && page.check.isEmpty()))
                     return false;
             }
-            if (code) {
+            if (code || files) {
                 reading = &after;
                 continue;
             }
         }
         *reading << line;
     }
-    if (code || (!page.starter.isEmpty() && (page.check.isEmpty() || page.solution.isEmpty())))
+    if (code || files || (!page.starter.isEmpty() && (page.check.isEmpty() || page.solution.isEmpty())))
         return false;
+    if (!page.cargo.files.isEmpty() && !findProjectFile(page.cargo.files, "Cargo.toml"))
+        return false;
+    if (cargoExercise) {
+        if (page.cargo.checks.isEmpty() || page.cargo.solution.isEmpty()
+            || !validProjectPaths(page.cargo.files + page.cargo.checks))
+            return false;
+        for (const auto &file : page.cargo.solution)
+            if (!findProjectFile(page.cargo.files, file.path))
+                return false;
+    }
     page.before = readingBlocks(before.join('\n'));
     page.after = readingBlocks(after.join('\n'));
     return !page.title.isEmpty() && !body.isEmpty();
@@ -132,7 +184,7 @@ Course::Course(const QString &root) {
         const QString base = root + "/" + lesson.id;
         m_error = base + ".md";
         const QString markdown = QString::fromUtf8(contents(m_error)).replace("\r\n", "\n");
-        for (const QString &source : markdown.split("\n---\n")) {
+        for (const QString &source : splitPages(markdown)) {
             Page page;
             if (!parsePage(source, page))
                 return;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "cargoproject.h"
+
 #include <QStringList>
 #include <QVariantList>
 #include <QVector>
@@ -13,6 +15,9 @@ struct Page {
     QString starter;
     QString check;
     QString solution;
+    CargoProject cargo;
+
+    bool isExercise() const { return !starter.isEmpty() || cargo.isExercise(); }
 };
 
 struct Question {

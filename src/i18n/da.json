@@ -72,5 +72,13 @@
   "A check failed. Your code gave %1, and the exercise expected %2.": "En kontrol mislykkedes. Din kode gav %1, og øvelsen forventede %2.",
   "The program stopped partway through (panic): %1": "Programmet stoppede undervejs (panic): %1",
   "All exercise checks passed.": "Alle øvelsens kontroller bestod.",
-  "The program ran to the end.": "Programmet kørte til ende."
+  "The program ran to the end.": "Programmet kørte til ende.",
+  "Cargo is missing. Install Rust with Cargo to run this project.": "Cargo mangler. Installer Rust med Cargo for at køre dette projekt.",
+  "Cargo could not download dependencies. Check your internet connection and try again.": "Cargo kunne ikke hente afhængighederne. Tjek internetforbindelsen, og prøv igen.",
+  "This Cargo project is already running in another window.": "Dette Cargo-projekt kører allerede i et andet vindue.",
+  "Cargo test results: %1 passed, %2 failed.": "Cargo-testresultater: %1 bestået, %2 fejlet.",
+  "The test named %1 failed. Look for its details under failures in the output.": "Testen %1 fejlede. Se detaljerne under failures i udskriften.",
+  "Cargo project": "Cargo-projekt",
+  "Project file": "Projektfil",
+  "Run tests": "Kør tests"
 }

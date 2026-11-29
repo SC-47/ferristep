@@ -8,8 +8,8 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
-Backend::Backend(const QString &directory, QObject *parent)
-    : QObject(parent), m_directory(directory.isEmpty()
+Backend::Backend(const QString &directory, QObject *parent, const QString &courseRoot)
+    : QObject(parent), m_course(courseRoot), m_directory(directory.isEmpty()
         ? QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) : directory) {
     if (readProgress(m_progress)) {
         const auto id = m_progress.value("lastLesson").toString();
@@ -23,12 +23,13 @@ Backend::Backend(const QString &directory, QObject *parent)
             }
     }
     restoreSelection();
+    restoreProjectFile();
     connect(&m_runner, &Runner::changed, this, [this] {
         if (m_runner.status() != "done")
             return;
         const int lesson = m_runner.lesson();
         const int page = m_runner.page();
-        if (!m_course.lessons()[lesson].pages[page].starter.isEmpty())
+        if (m_course.lessons()[lesson].pages[page].isExercise())
             saveExerciseChange(lesson, page, "passed", true);
     });
 }
@@ -48,19 +49,67 @@ int Backend::questionCount() const {
     return m_course.lessons().isEmpty() ? 0 : m_course.lessons()[m_lesson].quiz.size();
 }
 
+const Page *Backend::currentPage() const {
+    return m_page < readingPages() ? &m_course.lessons()[m_lesson].pages[m_page] : nullptr;
+}
+
 QVariantMap Backend::reading() const {
-    if (m_page >= readingPages())
+    const auto *page = currentPage();
+    if (!page)
         return {};
-    const auto &p = m_course.lessons()[m_lesson].pages[m_page];
-    return {{"title", p.title}, {"before", p.before}, {"after", p.after}, {"code", p.code},
-            {"shouldFail", p.shouldFail}, {"exercise", !p.starter.isEmpty()}};
+    return {{"title", page->title}, {"before", page->before}, {"after", page->after}, {"code", page->code},
+            {"shouldFail", page->shouldFail}, {"exercise", page->isExercise()}, {"cargo", !page->cargo.files.isEmpty()}};
 }
 
 const Page *Backend::currentExercise() const {
-    if (m_page >= readingPages())
+    const auto *page = currentPage();
+    return page && page->isExercise() ? page : nullptr;
+}
+
+QStringList Backend::projectFiles() const {
+    QStringList paths;
+    if (const auto *page = currentPage())
+        for (const auto &file : page->cargo.files)
+            paths << file.path;
+    return paths;
+}
+
+const ProjectFile *Backend::activeProjectFile() const {
+    const auto *page = currentPage();
+    if (!page || m_projectFile < 0 || m_projectFile >= page->cargo.files.size())
         return nullptr;
-    const auto &page = m_course.lessons()[m_lesson].pages[m_page];
-    return page.starter.isEmpty() ? nullptr : &page;
+    return &page->cargo.files[m_projectFile];
+}
+
+void Backend::restoreProjectFile() {
+    const auto *page = currentPage();
+    m_projectFile = -1;
+    if (page && !page->cargo.files.isEmpty()) {
+        m_projectFile = 0;
+        for (int i = 0; i < page->cargo.files.size(); ++i)
+            if (findProjectFile(page->cargo.solution, page->cargo.files[i].path)) {
+                m_projectFile = i;
+                break;
+            }
+    }
+}
+
+void Backend::selectProjectFile(int index) {
+    const auto *page = currentPage();
+    if (page && index >= 0 && index < page->cargo.files.size() && index != m_projectFile) {
+        m_projectFile = index;
+        emit changed();
+    }
+}
+
+bool Backend::projectFileEditable() const {
+    const auto *file = activeProjectFile();
+    return file && findProjectFile(currentPage()->cargo.solution, file->path);
+}
+
+QString Backend::projectFileText() const {
+    const auto *file = activeProjectFile();
+    return file ? file->text : QString();
 }
 
 QJsonValue Backend::exerciseValue(const QString &key) const {
@@ -73,13 +122,21 @@ QJsonValue Backend::exerciseValue(const QString &key) const {
 }
 
 QString Backend::exerciseCode() const {
+    if (const auto *file = activeProjectFile())
+        return projectFileEditable() ? exerciseValue("file:" + file->path).toString(file->text) : QString();
     const auto *exercise = currentExercise();
     return exercise ? exerciseValue("code").toString(exercise->starter) : QString();
 }
 
 QString Backend::exerciseSolution() const {
     const auto *exercise = currentExercise();
-    return exercise && exerciseValue("attempted").toBool() ? exercise->solution : QString();
+    if (!exercise || !exerciseValue("attempted").toBool())
+        return {};
+    if (const auto *file = activeProjectFile()) {
+        const auto *solution = findProjectFile(exercise->cargo.solution, file->path);
+        return solution ? solution->text : QString();
+    }
+    return exercise->solution;
 }
 
 bool Backend::exercisePassed() const {
@@ -93,13 +150,30 @@ void Backend::saveExerciseChange(int lesson, int page, const QString &key, const
 }
 
 void Backend::setExerciseCode(const QString &code) {
-    if (currentExercise() && code != exerciseCode())
+    const auto *exercise = currentExercise();
+    if (!exercise || code == exerciseCode())
+        return;
+    if (const auto *file = activeProjectFile()) {
+        if (projectFileEditable())
+            saveExerciseChange(m_lesson, m_page, "file:" + file->path, code);
+    } else {
         saveExerciseChange(m_lesson, m_page, "code", code);
+    }
 }
 
 void Backend::resetExercise() {
-    if (currentExercise())
+    const auto *exercise = currentExercise();
+    if (!exercise)
+        return;
+    if (exercise->cargo.isExercise()) {
+        auto &changes = m_exerciseChanges[{m_lesson, m_page}];
+        for (const auto &file : exercise->cargo.solution)
+            changes.insert("file:" + file.path, QJsonValue::Null);
+        persist(false);
+        emit changed();
+    } else {
         saveExerciseChange(m_lesson, m_page, "code", QJsonValue::Null);
+    }
 }
 
 const Question *Backend::currentQuestion() const {
@@ -153,6 +227,8 @@ void Backend::openLesson(int index) {
     m_page = 0;
     persist(false);
     restoreSelection();
+    restoreProjectFile();
+    emit pageChanged();
     emit changed();
 }
 
@@ -162,6 +238,8 @@ void Backend::openPage(int index) {
     m_page = index;
     persist(false);
     restoreSelection();
+    restoreProjectFile();
+    emit pageChanged();
     emit changed();
 }
 
@@ -312,15 +390,31 @@ bool Backend::persist(bool submit) {
 }
 
 void Backend::runExample() {
-    if (m_page >= readingPages() || m_runner.busy() || !m_runner.available())
+    const auto *page = currentPage();
+    if (!page || m_runner.busy())
         return;
-    const auto &page = m_course.lessons()[m_lesson].pages[m_page];
-    if (page.starter.isEmpty()) {
-        m_runner.start(m_lesson, m_page, page.code, page.shouldFail);
-    } else {
-        const QString reader = exerciseCode();
-        const QString source = reader + '\n' + page.check;
-        saveExerciseChange(m_lesson, m_page, "attempted", true);
-        m_runner.start(m_lesson, m_page, source, false, reader.count('\n') + 1);
+    if (!page->cargo.files.isEmpty()) {
+        if (!m_runner.cargoAvailable())
+            return;
+        const bool check = page->cargo.isExercise();
+        auto files = page->cargo.files;
+        if (check) {
+            for (auto &file : files)
+                if (findProjectFile(page->cargo.solution, file.path))
+                    file.text = exerciseValue("file:" + file.path).toString(file.text);
+            files += page->cargo.checks;
+            saveExerciseChange(m_lesson, m_page, "attempted", true);
+        }
+        const auto key = m_course.lessons()[m_lesson].id + "/" + QString::number(m_page + 1);
+        m_runner.startCargo(m_lesson, m_page, key, QDir(m_directory).filePath("cargo"), files, check, page->shouldFail);
+    } else if (m_runner.available()) {
+        if (page->starter.isEmpty()) {
+            m_runner.start(m_lesson, m_page, page->code, page->shouldFail);
+        } else {
+            const QString reader = exerciseCode();
+            const QString source = reader + '\n' + page->check;
+            saveExerciseChange(m_lesson, m_page, "attempted", true);
+            m_runner.start(m_lesson, m_page, source, false, reader.count('\n') + 1);
+        }
     }
 }

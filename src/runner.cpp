@@ -1,6 +1,7 @@
 #include "runner.h"
 
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QGuiApplication>
@@ -8,6 +9,7 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <signal.h>
 
 namespace {
 
@@ -19,16 +21,20 @@ qsizetype originalPosition(const QString &text, qsizetype position) {
     return position;
 }
 
+QString findTool(const QString &name) {
+    const auto rustupTool = QStandardPaths::findExecutable(name, {QDir::homePath() + "/.cargo/bin"});
+    return rustupTool.isEmpty() ? QStandardPaths::findExecutable(name) : rustupTool;
+}
+
 } // namespace
 
 Runner::Runner(QObject *parent) : QObject(parent) {
-    m_compiler = QStandardPaths::findExecutable("rustc", {QDir::homePath() + "/.cargo/bin"});
-    if (m_compiler.isEmpty())
-        m_compiler = QStandardPaths::findExecutable("rustc");
+    m_compiler = findTool("rustc");
+    m_cargo = findTool("cargo");
     m_timeout.setSingleShot(true);
     connect(&m_timeout, &QTimer::timeout, this, [this] {
         m_timedOut = true;
-        m_process.kill();
+        killProcess();
     });
     m_process.setProcessChannelMode(QProcess::MergedChannels);
     connect(&m_process, &QProcess::finished, this, &Runner::finished);
@@ -38,6 +44,20 @@ Runner::Runner(QObject *parent) : QObject(parent) {
             finish("error");
         }
     });
+}
+
+Runner::~Runner() {
+    if (m_usingCargo && m_process.state() != QProcess::NotRunning) {
+        m_process.disconnect(this);
+        killProcess();
+        m_process.waitForFinished();
+    }
+}
+
+void Runner::killProcess() {
+    if (m_usingCargo && m_process.processId() > 0)
+        ::kill(-m_process.processId(), SIGKILL);
+    m_process.kill();
 }
 
 QVariantList Runner::guide() const {
@@ -83,9 +103,7 @@ void Runner::copyOutput(int selectionStart, int selectionEnd) const {
         QGuiApplication::clipboard()->setText(m_output.mid(start, end - start));
 }
 
-void Runner::start(int lesson, int page, const QString &code, bool expectedFailure, qsizetype readerLines) {
-    if (busy() || !available() || code.isEmpty())
-        return;
+void Runner::prepare(int lesson, int page, bool expectedFailure, qsizetype readerLines) {
     m_lesson = lesson;
     m_page = page;
     m_expectedFailure = expectedFailure;
@@ -94,6 +112,15 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
     m_output.clear();
     m_diagnostics = {};
     m_compilerLength = 0;
+}
+
+void Runner::start(int lesson, int page, const QString &code, bool expectedFailure, qsizetype readerLines) {
+    if (busy() || !available() || code.isEmpty())
+        return;
+    prepare(lesson, page, expectedFailure, readerLines);
+    m_usingCargo = false;
+    m_process.setUnixProcessParameters(QProcess::UnixProcessFlags{});
+    m_process.setProcessEnvironment(QProcessEnvironment(QProcessEnvironment::InheritFromParent));
     m_dir = std::make_unique<QTemporaryDir>();
     if (!m_dir->isValid()) {
         m_output = m_dir->errorString();
@@ -116,6 +143,63 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
     emit changed();
 }
 
+void Runner::startCargo(int lesson, int page, const QString &key, const QString &cache,
+                        const ProjectFiles &files, bool check, bool expectedFailure, bool offline) {
+    if (busy() || !cargoAvailable())
+        return;
+    prepare(lesson, page, expectedFailure, -1);
+    m_usingCargo = true;
+    m_cargoCheck = check;
+
+    // Reuse a project and its lockfile for identical inputs, even across app
+    // windows. Changed inputs get a clean directory; build artifacts are shared.
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    for (const auto &file : files) {
+        const auto bytes = file.text.toUtf8();
+        hash.addData(file.path.toUtf8());
+        hash.addData(":");
+        hash.addData(QByteArray::number(bytes.size()));
+        hash.addData(":");
+        hash.addData(bytes);
+    }
+    const QDir root(cache);
+    const QString directory = root.filePath("projects/" + key + "/" + QString::fromLatin1(hash.result().toHex()));
+    if (!QDir().mkpath(directory)) {
+        m_output = directory;
+        finish("error");
+        return;
+    }
+    m_projectLock = std::make_unique<QLockFile>(directory + "/.ferristep.lock");
+    m_projectLock->setStaleLockTime(0);
+    if (!m_projectLock->tryLock()) {
+        if (m_projectLock->error() == QLockFile::LockFailedError) {
+            finish("projectBusy");
+        } else {
+            m_output = directory;
+            finish("error");
+        }
+        return;
+    }
+    if (!writeProject(directory, files, m_output)) {
+        finish("error");
+        return;
+    }
+
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert("CARGO_TARGET_DIR", root.absoluteFilePath("target"));
+    m_process.setProcessEnvironment(environment);
+    m_process.setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession);
+    m_process.setWorkingDirectory(directory);
+    QStringList arguments{check ? "test" : "run", "--color", "never"};
+    if (offline)
+        arguments << "--offline";
+    m_locker = std::make_unique<QEventLoopLocker>();
+    m_status = "run";
+    m_timeout.start(120000);
+    m_process.start(m_cargo, arguments);
+    emit changed();
+}
+
 void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
     m_output += QString::fromUtf8(m_process.readAll());
     if (m_status == "compile")
@@ -124,6 +208,16 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
         finish("timeout");
     } else if (exitStatus != QProcess::NormalExit) {
         finish("error");
+    } else if (m_usingCargo) {
+        const auto compiler = QStringView(m_output).first(cargoCompilerLength(m_output));
+        if (exitCode != 0 && cargoDownloadFailed(compiler))
+            finish("cargoDownload");
+        else if (m_expectedFailure) {
+            const bool compiled = exitCode == 0 || compiler.size() < m_output.size();
+            finish(compiled ? "unexpected" : cargoRejected(compiler) ? "rejected" : "error");
+        } else {
+            finish(exitCode == 0 ? "done" : "error");
+        }
     } else if (m_status == "compile" && m_expectedFailure) {
         // A missing linker or toolchain should not look like a successful lesson.
         const bool diagnostic = m_output.contains("error[E");
@@ -144,7 +238,9 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
 void Runner::finish(const QString &status) {
     m_timeout.stop();
     m_status = status;
-    m_diagnostics = analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
+    m_diagnostics = m_usingCargo ? analyzeCargoOutput(m_output, status, m_cargoCheck)
+                                 : analyzeOutput(m_output, m_compilerLength, m_status, m_readerLines);
+    m_projectLock.reset();
     m_dir.reset();
     emit changed();
     m_locker.reset();

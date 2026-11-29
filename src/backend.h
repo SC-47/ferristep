@@ -19,6 +19,10 @@ class Backend : public QObject {
     Q_PROPERTY(int readingPages READ readingPages NOTIFY changed)
     Q_PROPERTY(int questionCount READ questionCount NOTIFY changed)
     Q_PROPERTY(QVariantMap reading READ reading NOTIFY changed)
+    Q_PROPERTY(QStringList projectFiles READ projectFiles NOTIFY pageChanged)
+    Q_PROPERTY(int projectFile READ projectFile NOTIFY changed)
+    Q_PROPERTY(bool projectFileEditable READ projectFileEditable NOTIFY changed)
+    Q_PROPERTY(QString projectFileText READ projectFileText NOTIFY changed)
     Q_PROPERTY(QString exerciseCode READ exerciseCode NOTIFY changed)
     Q_PROPERTY(QString exerciseSolution READ exerciseSolution NOTIFY changed)
     Q_PROPERTY(bool exercisePassed READ exercisePassed NOTIFY changed)
@@ -28,7 +32,8 @@ class Backend : public QObject {
     Q_PROPERTY(bool correct READ correct NOTIFY changed)
 
 public:
-    explicit Backend(const QString &directory = {}, QObject *parent = nullptr);
+    explicit Backend(const QString &directory = {}, QObject *parent = nullptr,
+                     const QString &courseRoot = QStringLiteral(":/lessons"));
     Runner *runner() { return &m_runner; }
     Q_INVOKABLE void runExample();
     QStringList titles() const;
@@ -40,6 +45,10 @@ public:
     int readingPages() const;
     int questionCount() const;
     QVariantMap reading() const;
+    QStringList projectFiles() const;
+    int projectFile() const { return m_projectFile; }
+    bool projectFileEditable() const;
+    QString projectFileText() const;
     QString exerciseCode() const;
     QString exerciseSolution() const;
     bool exercisePassed() const;
@@ -52,18 +61,23 @@ public:
     Q_INVOKABLE void openPage(int index);
     Q_INVOKABLE void choose(int index);
     Q_INVOKABLE void advance();
+    Q_INVOKABLE void selectProjectFile(int index);
     Q_INVOKABLE void setExerciseCode(const QString &code);
     Q_INVOKABLE void resetExercise();
 
 signals:
     void changed();
+    void pageChanged();
 
 private:
+    const Page *currentPage() const;
+    const ProjectFile *activeProjectFile() const;
     const Page *currentExercise() const;
     QJsonValue exerciseValue(const QString &key) const;
     void saveExerciseChange(int lesson, int page, const QString &key, const QJsonValue &value);
     const Question *currentQuestion() const;
     void restoreSelection();
+    void restoreProjectFile();
     bool readProgress(QJsonObject &state);
     bool persist(bool submit);
     bool passed(const Lesson &lesson, const QJsonObject &answers) const;
@@ -76,6 +90,7 @@ private:
     QMap<QPair<int, int>, QJsonObject> m_exerciseChanges;
     int m_lesson = 0;
     int m_page = 0;
+    int m_projectFile = -1;
     int m_selected = -1;
     bool m_checked = false;
 };

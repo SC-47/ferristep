@@ -21,3 +21,8 @@ struct OutputDiagnostics {
 // count of -1 means this is an example without a hidden check.
 OutputDiagnostics analyzeOutput(const QString &output, qsizetype compilerLength, const QString &status,
                                 qsizetype readerLines = -1);
+
+qsizetype cargoCompilerLength(const QString &output);
+bool cargoDownloadFailed(QStringView compiler);
+bool cargoRejected(QStringView compiler);
+OutputDiagnostics analyzeCargoOutput(const QString &output, const QString &status, bool check);

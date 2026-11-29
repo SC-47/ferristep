@@ -19,7 +19,7 @@ ApplicationWindow {
 
     readonly property bool rightToLeft: Qt.locale(translator.language).textDirection === Qt.RightToLeft
     readonly property bool hasCourse: backend.titles.length > 0
-    readonly property bool readerShortcuts: !help.visible && !example.editing
+    readonly property bool readerShortcuts: !help.visible && !example.editing && !example.selectingFile
     readonly property bool isQuiz: hasCourse && backend.page >= backend.readingPages
     readonly property int small: Math.max(13, theme.textSize - 3)
     readonly property int sideMargin: width < 800 ? 18 : 36
@@ -128,7 +128,9 @@ ApplicationWindow {
                     visible: text.length > 0
                     text: backend.courseError ? qsTr("Could not load lesson data: %1").arg(backend.courseError)
                         : backend.progressError ? qsTr("Could not read or save progress: %1").arg(backend.progressError)
-                        : !backend.runner.available ? qsTr("rustc is missing. Install Rust to run the examples.") : ""
+                        : backend.reading.cargo
+                          ? (!backend.runner.cargoAvailable ? qsTr("Cargo is missing. Install Rust with Cargo to run this project.") : "")
+                          : (!backend.runner.available ? qsTr("rustc is missing. Install Rust to run the examples.") : "")
                     wrapMode: Text.Wrap
                     padding: 10
                     font.bold: true
@@ -176,7 +178,7 @@ ApplicationWindow {
                             font.bold: true
                         }
                         ReadingBlocks { model: backend.reading.before || [] }
-                        ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code || exercise }
+                        ExamplePanel { id: example; Layout.fillWidth: true; visible: !!backend.reading.code || cargo || exercise }
                         ReadingBlocks { model: backend.reading.after || [] }
                         QuizPane { Layout.fillWidth: true; visible: win.isQuiz }
                     }
