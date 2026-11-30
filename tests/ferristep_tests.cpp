@@ -882,8 +882,9 @@ private slots:
         backend.openLesson(ownership);
         backend.openPage(backend.readingPages() - 1);
         QVERIFY(!solution->isVisible());
-        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
-                          reveal->mapToScene(reveal->boundingRect().center()).toPoint());
+        // The button can sit below the fold when the page's fonts differ (as
+        // in CI), so press it through its signal rather than a screen point.
+        QVERIFY(QMetaObject::invokeMethod(reveal, "clicked"));
         QVERIFY(solution->isVisible());
         QVERIFY(solution->property("readOnly").toBool());
         solution->forceActiveFocus();
