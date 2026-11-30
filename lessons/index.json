@@ -330,15 +330,5 @@
   {
     "id": "82-simple-backtest",
     "title": "做一個能核算的簡單回測"
-  },
-  {
-    "id": "19-advanced",
-    "title": "進階一瞥：安全介面的背後",
-    "previousId": "16-advanced"
-  },
-  {
-    "id": "20-field-guide",
-    "title": "結語：所有權速查表",
-    "previousId": "17-field-guide"
   }
 ]

@@ -232,42 +232,6 @@ private slots:
                  course.lessons()[3].id);
     }
 
-    void resumeRenumberedLesson_data() {
-        QTest::addColumn<int>("version");
-        QTest::addColumn<QString>("id");
-        QTest::newRow("v1 renumbered lesson") << 1 << QString("16-advanced");
-        QTest::newRow("v2 retained lesson") << 2 << QString("19-advanced");
-        QTest::newRow("v3 retained lesson") << 3 << QString("19-advanced");
-    }
-
-    void resumeRenumberedLesson() {
-        QFETCH(int, version);
-        QFETCH(QString, id);
-        QTemporaryDir dir;
-        Course course;
-        const int advanced = lessonIndex(course, "19-advanced");
-        QVERIFY(advanced >= 0);
-        const auto &lesson = course.lessons()[advanced];
-        const auto &q = lesson.quiz.first();
-        const QJsonObject savedAnswers{{q.prompt, q.options[q.correct]}};
-        const QJsonObject old{{"version", version}, {"lastLesson", id},
-                              {"page", static_cast<int>(lesson.pages.size())},
-                              {"answers", QJsonObject{{id, savedAnswers}}}};
-        const QString path = dir.filePath("progress.json");
-        QVERIFY(write(path, QJsonDocument(old).toJson()));
-
-        Backend reader(dir.path());
-        QCOMPARE(reader.lesson(), advanced);
-        QVERIFY(reader.correct());
-        reader.advance();
-        Backend restored(dir.path());
-        QCOMPARE(restored.page(), reader.readingPages() + 1);
-        restored.openPage(reader.readingPages());
-        QVERIFY(restored.correct());
-        QCOMPARE(readCatalog(path).value("version").toInt(), 3);
-        QCOMPARE(readCatalog(path).value("answers").toObject().value(lesson.id).toObject(), savedAnswers);
-    }
-
     void retiredLessonProgressIsDropped_data() {
         QTest::addColumn<int>("version");
         QTest::addColumn<QString>("retiredId");
@@ -304,6 +268,12 @@ private slots:
         QTest::newRow("v1 threads") << 1 << QString("15-threads");
         QTest::newRow("v2 threads") << 2 << QString("18-threads");
         QTest::newRow("v3 threads") << 3 << QString("18-threads");
+        QTest::newRow("v1 advanced") << 1 << QString("16-advanced");
+        QTest::newRow("v2 advanced") << 2 << QString("19-advanced");
+        QTest::newRow("v3 advanced") << 3 << QString("19-advanced");
+        QTest::newRow("v1 field guide") << 1 << QString("17-field-guide");
+        QTest::newRow("v2 field guide") << 2 << QString("20-field-guide");
+        QTest::newRow("v3 field guide") << 3 << QString("20-field-guide");
     }
 
     void retiredLessonProgressIsDropped() {

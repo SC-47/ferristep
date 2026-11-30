@@ -406,8 +406,10 @@ fi
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        QVERIFY(course.lessons().size() >= 50);
-        for (const Lesson &lesson : course.lessons()) {
+        QCOMPARE(course.lessons().size(), 83);
+        for (qsizetype i = 0; i < course.lessons().size(); ++i) {
+            const auto &lesson = course.lessons()[i];
+            QVERIFY2(lesson.id.startsWith(QString::number(i).rightJustified(2, '0') + '-'), qPrintable(lesson.id));
             QVERIFY2(lesson.pages.size() >= 2, qPrintable(lesson.id));
             const bool shouldFail = lesson.id == "07-errors";
             QVERIFY2(std::any_of(lesson.pages.begin(), lesson.pages.end(),
