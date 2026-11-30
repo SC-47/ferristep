@@ -25,7 +25,7 @@ fn display_name<'a>(
 
 fn main() {
     let original = String::from("橘之鏢");
-    let look = String::from("木劍");
+    let look = String::from("甘蔗劍");
     println!("{}", display_name(&original, Some(&look)));
     println!("{}", display_name(&original, None));
 }
@@ -51,7 +51,7 @@ fn main() {
     let original = String::from("橘之鏢");
     let shown;
     {
-        let look = String::from("木劍");
+        let look = String::from("甘蔗劍");
         let name: &str = &look;
         shown = display_name(&original, Some(name));
     }
@@ -78,7 +78,7 @@ fn preview_name<'a>(weapon: &str, look: Option<&str>) -> &str {
 ```check
 fn main() {
     let weapon = String::from("橘之鏢");
-    let look = String::from("木劍");
+    let look = String::from("甘蔗劍");
     let chosen: &str = preview_name(&weapon, Some(&look));
     assert_eq!(chosen, look.as_str());
     assert!(std::ptr::eq(chosen, look.as_str()));

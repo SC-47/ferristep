@@ -36,7 +36,7 @@ use std::thread;
 fn main() {
     let (tx, rx) = mpsc::channel::<Result<String, &str>>();
     let job = thread::spawn(move || {
-        tx.send(Ok(String::from("橘燈木劍"))).unwrap();
+        tx.send(Ok(String::from("橘燈甘蔗劍"))).unwrap();
         tx.send(Err("找不到溫泉背景")).unwrap();
     });
 
@@ -78,9 +78,9 @@ fn read_report(rx: &Receiver<Result<String, String>>) -> Report {
 fn main() {
     let (tx, rx) = std::sync::mpsc::channel();
     assert_eq!(read_report(&rx), Report::Waiting);
-    tx.send(Ok(String::from("橘燈木劍"))).unwrap();
+    tx.send(Ok(String::from("橘燈甘蔗劍"))).unwrap();
     tx.send(Err(String::from("缺少背景"))).unwrap();
-    assert_eq!(read_report(&rx), Report::Loaded(String::from("橘燈木劍")));
+    assert_eq!(read_report(&rx), Report::Loaded(String::from("橘燈甘蔗劍")));
     drop(tx);
     assert_eq!(read_report(&rx), Report::Failed(String::from("缺少背景")));
     assert_eq!(read_report(&rx), Report::Closed);

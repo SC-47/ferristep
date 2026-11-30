@@ -27,7 +27,7 @@ use std::rc::Rc;
 
 fn main() {
     let weapon = Box::new(String::from("橘之鏢"));
-    let player_look = Rc::new(RefCell::new(String::from("木劍")));
+    let player_look = Rc::new(RefCell::new(String::from("甘蔗劍")));
     let preview_look = Rc::clone(&player_look);
 
     println!("裝備：{}", *weapon);
@@ -37,7 +37,7 @@ fn main() {
     }
     {
         let mut look = player_look.borrow_mut();
-        *look = String::from("橘皮木劍");
+        *look = String::from("橘皮甘蔗劍");
     }
     println!("更新後的預覽：{}", *preview_look.borrow());
 }
@@ -70,17 +70,17 @@ fn change_look(player: &Rc<RefCell<String>>, name: String) {
 
 ```check
 fn main() {
-    let player = Rc::new(RefCell::new(String::from("木劍")));
+    let player = Rc::new(RefCell::new(String::from("甘蔗劍")));
     let preview = share_look(&player);
     assert!(Rc::ptr_eq(&player, &preview));
-    assert_eq!(preview.borrow().as_str(), "木劍");
+    assert_eq!(preview.borrow().as_str(), "甘蔗劍");
 
-    change_look(&player, String::from("橘皮木劍"));
-    assert_eq!(player.borrow().as_str(), "橘皮木劍");
-    assert_eq!(preview.borrow().as_str(), "橘皮木劍");
+    change_look(&player, String::from("橘皮甘蔗劍"));
+    assert_eq!(player.borrow().as_str(), "橘皮甘蔗劍");
+    assert_eq!(preview.borrow().as_str(), "橘皮甘蔗劍");
 
-    change_look(&preview, String::from("木劍"));
-    assert_eq!(player.borrow().as_str(), "木劍");
+    change_look(&preview, String::from("甘蔗劍"));
+    assert_eq!(player.borrow().as_str(), "甘蔗劍");
 }
 ```
 

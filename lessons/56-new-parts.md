@@ -1,10 +1,10 @@
 ## 新活動外觀需要回答哪些問題
 
-卡比巴拉參加溫泉祭後解鎖「橘燈木劍」。這個部件只要讓畫面問到名稱，因此實作第 55 課的 `Appearance`。武器照樣透過 `AttackBonus` 回報加成，護符清單也可以繼續交給第 52 課的 `total_bonus`。
+卡比巴拉參加溫泉祭後解鎖「橘燈甘蔗劍」。這個部件只要讓畫面問到名稱，因此實作第 55 課的 `Appearance`。武器照樣透過 `AttackBonus` 回報加成，護符清單也可以繼續交給第 52 課的 `total_bonus`。
 
 > ⚠️ 直覺陷阱
 >
-> 共同約定要符合呼叫者真的會做的事。若規定每種外觀都回傳攻擊加成，橘燈木劍就得填一個畫面用不到的數字。之後讀到這個數字的人，還可能以為換外觀就能改加成。
+> 共同約定要符合呼叫者真的會做的事。若規定每種外觀都回傳攻擊加成，橘燈甘蔗劍就得填一個畫面用不到的數字。之後讀到這個數字的人，還可能以為換外觀就能改加成。
 
 下方的外觀清單每格都用第 55 課的 `Box<dyn Appearance>`，兩個盒子可分別裝不同部件。選單沿用同一個迴圈呼叫 `label()`。按 **Ctrl+R** 確認舊款和新款都能顯示。
 
@@ -13,19 +13,19 @@ trait Appearance {
     fn label(&self) -> &str;
 }
 
-struct WoodenSwordLook;
-impl Appearance for WoodenSwordLook {
-    fn label(&self) -> &str { "木劍" }
+struct SugarcaneSwordLook;
+impl Appearance for SugarcaneSwordLook {
+    fn label(&self) -> &str { "甘蔗劍" }
 }
 
 struct FestivalLook;
 impl Appearance for FestivalLook {
-    fn label(&self) -> &str { "橘燈木劍" }
+    fn label(&self) -> &str { "橘燈甘蔗劍" }
 }
 
 fn main() {
     let looks: Vec<Box<dyn Appearance>> = vec![
-        Box::new(WoodenSwordLook),
+        Box::new(SugarcaneSwordLook),
         Box::new(FestivalLook),
     ];
     for look in &looks {
@@ -43,8 +43,8 @@ fn main() {
 | 讀到的文字 | 應顯示的名稱 | 武器加成 |
 | --- | --- | --- |
 | `1,2,3,4` | 橘之鏢 | 8 |
-| `1,2,3,4,1` | 木劍 | 8 |
-| `1,2,3,4,2` | 橘燈木劍 | 8 |
+| `1,2,3,4,1` | 甘蔗劍 | 8 |
+| `1,2,3,4,2` | 橘燈甘蔗劍 | 8 |
 
 範例把武器編號和外觀編號分開查。`Option<Box<dyn Appearance>>` 讓外觀欄位可存盒子，也可用 `None` 表示沒有幻化。從外觀或武器借看名稱時，沿用第 53 課的想法：畫面顯示的文字由目前裝備持有的部件提供。
 
@@ -64,7 +64,7 @@ fn main() {
 
 ## 自己試試
 
-起始程式已把存檔文字解成四個必填編號和一個可省略的外觀編號。請實作 `FestivalLook` 的 `label()`，回傳「橘燈木劍」，再到 `restore_look` 讓編號 2 建立它。武器與其他欄位的處理已經接好。按 **Ctrl+R** 檢查舊檔、兩款外觀和退回原樣。
+起始程式已把存檔文字解成四個必填編號和一個可省略的外觀編號。請實作 `FestivalLook` 的 `label()`，回傳「橘燈甘蔗劍」，再到 `restore_look` 讓編號 2 建立它。武器與其他欄位的處理已經接好。按 **Ctrl+R** 檢查舊檔、兩款外觀和退回原樣。
 
 存檔的讀取程式沿用第 48 課切欄位的做法。`next_id` 是第 19 課用過的閉包寫法，呼叫一次就取出下一個必填欄位。`ok_or` 在缺少欄位時交回錯誤，`map_err` 統一數字讀不出來時的回報。`&'static str` 在這裡用來回傳寫在程式裡的固定錯誤文字，這些文字在程式執行期間一直可用。
 
@@ -77,9 +77,9 @@ trait AttackBonus {
     fn attack_bonus(&self) -> i32;
 }
 
-struct WoodenSwordLook;
-impl Appearance for WoodenSwordLook {
-    fn label(&self) -> &str { "木劍" }
+struct SugarcaneSwordLook;
+impl Appearance for SugarcaneSwordLook {
+    fn label(&self) -> &str { "甘蔗劍" }
 }
 
 struct FestivalLook;
@@ -117,7 +117,7 @@ impl Loadout {
 
 fn restore_look(id: u32) -> Result<Box<dyn Appearance>, &'static str> {
     match id {
-        1 => Ok(Box::new(WoodenSwordLook)),
+        1 => Ok(Box::new(SugarcaneSwordLook)),
         2 => todo!(),
         _ => Err("未知外觀"),
     }
@@ -161,16 +161,16 @@ fn main() {
     assert_eq!(old.weapon.attack_bonus(), 8);
     assert_eq!((old.cape, old.skill, old.checkpoint), (2, 3, 4));
 
-    let wooden = read_loadout("1,2,3,4,1").unwrap();
-    assert_eq!(wooden.display_name(), "木劍");
-    assert_eq!(wooden.weapon.attack_bonus(), 8);
+    let sugarcane = read_loadout("1,2,3,4,1").unwrap();
+    assert_eq!(sugarcane.display_name(), "甘蔗劍");
+    assert_eq!(sugarcane.weapon.attack_bonus(), 8);
 
     old.look = Some(restore_look(2).unwrap());
-    assert_eq!(old.display_name(), "橘燈木劍");
+    assert_eq!(old.display_name(), "橘燈甘蔗劍");
     assert_eq!(old.weapon.attack_bonus(), 8);
 
     let mut festival = read_loadout("2,6,7,9,2").unwrap();
-    assert_eq!(festival.display_name(), "橘燈木劍");
+    assert_eq!(festival.display_name(), "橘燈甘蔗劍");
     assert_eq!(festival.weapon.attack_bonus(), 3);
     assert_eq!((festival.cape, festival.skill, festival.checkpoint), (6, 7, 9));
 
@@ -190,15 +190,15 @@ trait AttackBonus {
     fn attack_bonus(&self) -> i32;
 }
 
-struct WoodenSwordLook;
-impl Appearance for WoodenSwordLook {
-    fn label(&self) -> &str { "木劍" }
+struct SugarcaneSwordLook;
+impl Appearance for SugarcaneSwordLook {
+    fn label(&self) -> &str { "甘蔗劍" }
 }
 
 struct FestivalLook;
 impl Appearance for FestivalLook {
     fn label(&self) -> &str {
-        "橘燈木劍"
+        "橘燈甘蔗劍"
     }
 }
 
@@ -230,7 +230,7 @@ impl Loadout {
 
 fn restore_look(id: u32) -> Result<Box<dyn Appearance>, &'static str> {
     match id {
-        1 => Ok(Box::new(WoodenSwordLook)),
+        1 => Ok(Box::new(SugarcaneSwordLook)),
         2 => Ok(Box::new(FestivalLook)),
         _ => Err("未知外觀"),
     }
@@ -271,6 +271,6 @@ fn read_loadout(text: &str) -> Result<Loadout, &'static str> {
 
 ## 帶得走的觀念
 
-先寫下呼叫者需要的行為，再讓各部件決定如何完成。把各有用途的部件放進不同欄位，就能只換掉其中一件。卡比巴拉換上橘燈木劍時，畫面換了名稱，結算仍向手上的武器詢問攻擊加成。擴充網站的通知方式或資料分析的呈現方式時，也能讓新部件接上既有流程，再測試原有行為。
+先寫下呼叫者需要的行為，再讓各部件決定如何完成。把各有用途的部件放進不同欄位，就能只換掉其中一件。卡比巴拉換上橘燈甘蔗劍時，畫面換了名稱，結算仍向手上的武器詢問攻擊加成。擴充網站的通知方式或資料分析的呈現方式時，也能讓新部件接上既有流程，再測試原有行為。
 
 Rust 用 trait 寫下行為約定，用泛型讓不同型別使用同一套步驟，用 `Box<dyn Trait>` 讓欄位接上不同實作。生命週期描述借用關係，`Box` 和 `Rc` 則把獨有與共用的保管方式寫進型別。資料需要共用又可修改時，可以透過 `RefCell` 短暫借改，由程式在執行時檢查借用。

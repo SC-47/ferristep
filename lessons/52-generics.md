@@ -76,7 +76,7 @@ struct Look {
 
 fn main() {
     let weapon = Slot { item: Weapon { sharpness: 8 } };
-    let look = Slot { item: Look { name: String::from("木劍") } };
+    let look = Slot { item: Look { name: String::from("甘蔗劍") } };
     println!("加成 +{}，外觀 {}", weapon.item.sharpness, look.item.name);
 }
 ```
