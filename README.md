@@ -1,16 +1,20 @@
-![Ferris Step 第 55 課：橘之鏢保留 +8 攻擊、外觀換成甘蔗劍的幻化範例與 83 課目錄](docs/screenshot.png)
+![Ferris Step lesson 55: an example that keeps the Tangerine Dart's +8 attack while changing its appearance to a Sugarcane Sword, and the 83-lesson index](docs/screenshot.png)
+
+English | [繁體中文](README.zh-TW.md)
 
 # Ferris Step
 
-Ferris Step 是給從未寫過程式的讀者使用的繁體中文 Rust 課程，共 83 課（00–82）。第一部從安排自己橫向捲軸冒險遊戲的開場開始，到計算血量、傷害和升級所需經驗，並練習讀懂錯誤訊息。第二部追蹤卡比巴拉的裝備如何在商店、背包與角色之間交接，並用圖解認識記憶體、所有權和借用。第三部用結構、列舉和集合把角色、裝備與技能接起來，讓卡比巴拉復活後保留原先的配置。第四部從裝備配對、股價和關卡門檻練習拆解題目、估算步數和暫存空間，並把做法用到 LeetCode 題目。第八部可以選擇做出可玩的橫向捲軸關卡，或練習分析遊玩紀錄與虛構股價。教材、圖解、範例及測驗均隨單一執行檔提供，可離線閱讀。
+Ferris Step is a Traditional Chinese Rust course for readers who have never programmed before. It has 83 lessons (00–82). Part one begins by planning the opening of a side-scrolling adventure game, then covers health, damage, experience needed to level up, and reading error messages. Part two follows how a capybara's equipment moves between shops, inventory, and character, and uses diagrams to explain memory, ownership, and borrowing. Part three connects characters, equipment, and skills with structs, enums, and collections, so the capybara keeps its setup after respawning. Part four uses equipment matching, stock prices, and level thresholds to practice breaking down problems, estimating steps and temporary space, and applying the approach to LeetCode problems. Part eight lets readers choose between making a playable side-scrolling level and analyzing play records and fictional stock prices. The lessons, diagrams, examples, and quizzes are included with a single executable and can be read offline.
 
-讀到範例時，可以先預測結果，再按 **Ctrl+R** 用本機的 Rust 編譯器核對。標有「預期編譯失敗」的範例會顯示原始診斷，方便從行號找到相關程式。每課三到五題，可重試，全數答對即在目錄打勾。重開會回到上次閱讀或作答的位置。若上次讀到已退役的課，更新後會從第 00 課開啟，仍在目錄裡的答題和練習進度會保留。
+For each example, predict the result first, then press **Ctrl+R** to check it with the local Rust compiler. Examples marked “expected compile failure” show the original diagnostic, so you can find the relevant code by its line number. Each lesson has three to five questions; you can retry, and the index marks a lesson complete when all answers are correct. On restart, the app returns to the last reading or answering position. If your last position was in a retired lesson, an update opens lesson 00; quiz and exercise progress for lessons that remain in the index is kept.
 
-原創教材採用 Brown 實驗版 Rust Book 的教學方法，包括讀／寫／擁有權限、記憶體圖與預測編譯結果。[Brown 的教學設計說明](https://rust-book.cs.brown.edu/)
+The original course follows the teaching approach of the Brown experimental edition of the Rust Book, including read/write/own permissions, memory diagrams, and predicting compiler results. [Brown's teaching design](https://rust-book.cs.brown.edu/)
 
-## 建置與安裝
+The course itself is written in Traditional Chinese. The app UI follows the Omarchy language, theme, and text size settings, and includes English strings.
 
-需要支援 C++20 的編譯器、CMake、Qt 6（含 Qt Quick Controls、Network 及 D-Bus）、中文字型，以及用於執行範例與測試的 Rust 工具鏈。介面跟隨 Omarchy 的語言、佈景與文字大小，課程內文使用繁體中文。
+## Build and install
+
+Requirements: a C++20-capable compiler, CMake, Qt 6 (including Qt Quick Controls, Network, and D-Bus), Chinese fonts, and the Rust toolchain for running examples and tests.
 
 ```sh
 bin/build
@@ -18,40 +22,40 @@ bin/test
 cmake --install build --prefix ~/.local
 ```
 
-安裝後在 Omarchy 的應用程式啟動器搜尋 **Ferris Step**。學習記錄以 JSON 原子寫入 `~/.local/share/ferristep/progress.json`，若設定 `XDG_DATA_HOME` 則跟隨該位置。單檔範例在獨立暫存目錄中以 Rust 2021 edition 編譯，先尋找 `~/.cargo/bin/rustc`，再查詢 `PATH`。
+After installation, search for **Ferris Step** in the Omarchy app launcher. Learning progress is written atomically as JSON to `~/.local/share/ferristep/progress.json`, or follows `XDG_DATA_HOME` when set. Single-file examples are compiled with the Rust 2021 edition in a temporary directory. The app first looks for `~/.cargo/bin/rustc`, then searches `PATH`.
 
-## 鍵盤操作
+## Keyboard controls
 
-| 按鍵 | 操作 |
+| Key | Action |
 | --- | --- |
-| J／↓、K／↑ | 下一課、上一課 |
-| N、P | 本課的下一頁、上一頁，含測驗題目 |
-| PgDn、PgUp | 向下、向上捲動內文 |
-| 1–4 | 選擇答案 |
-| Space | 翻頁、確認答案、重試或繼續 |
-| Ctrl+R | 編譯並執行本頁範例、查看預期的編譯錯誤，或執行並檢查練習 |
-| Ctrl+C | 複製選取的文字 |
-| ?、Esc | 切換、關閉快捷鍵說明 |
-| Q | 離開 |
+| J / ↓, K / ↑ | Next lesson, previous lesson |
+| N, P | Next page, previous page in this lesson, including quiz questions |
+| PgDn, PgUp | Scroll the lesson down, up |
+| 1–4 | Choose an answer |
+| Space | Turn page, confirm an answer, retry, or continue |
+| Ctrl+R | Compile and run this page's example, view an expected compile error, or run and check an exercise |
+| Ctrl+C | Copy selected text |
+| ?, Esc | Toggle or close the keyboard-shortcut help |
+| Q | Quit |
 
-可拖曳或雙擊選取教材內文、程式碼、範例輸出及測驗文字，再按 **Ctrl+C** 或從右鍵選單選擇「複製」。程式碼會以純文字複製，單擊測驗選項仍可選擇答案。
+Drag or double-click to select lesson text, code, example output, or quiz text, then press **Ctrl+C** or choose Copy from the context menu. Code is copied as plain text; clicking a quiz option still selects it as an answer.
 
-## 編輯教材
+## Editing lessons
 
-課程順序與標題列在 [lessons/index.json](lessons/index.json)。每個 `id` 對應同名的 Markdown 與 JSON 檔，新增或編修後執行 `bin/test`，再重新安裝即可。
+Lesson order and titles are listed in [lessons/index.json](lessons/index.json). Each `id` maps to a Markdown file and a JSON file with the same name. After adding or editing lessons, run `bin/test`, then reinstall.
 
-- Markdown 的每一頁以二級標題開頭，分頁線為獨立一行的 `---`。每頁可有一段完整的 Rust 程式，程式碼圍欄標記為 `rust` 或 `should_fail`。C# 與 JavaScript 對照用 `csharp`、`javascript` 圍欄，只供閱讀。記憶體圖可使用 `text` 圍欄，也可以直接寫 Markdown 表格。
-- 「自己試試」頁可用一組練習取代 `rust` 或 `should_fail` 範例。先用 Markdown 寫題目，再依序放三個程式碼圍欄。
-  - `exercise` 是編輯器顯示的起始程式，未完成處通常用 `todo!()`。
-  - `check` 是隱藏的檢查程式。寫一個 `fn main()`，用 `assert_eq!` 或 `assert!` 驗證結果。按 Ctrl+R 時，檢查程式會接在讀者的程式後面一同編譯執行。
-  - `solution` 是與起始程式同樣形式的參考解答。讀者執行過一次後，才能按「看解答」顯示。
-- 範例與練習執行後，程式會在原始英文輸出上方自動解說常見的編譯警告、錯誤及執行中止原因。原始輸出保留對齊與空白，可橫向捲動和複製。
-- 測驗 JSON 是三到五個題目組成的陣列。每題有 `prompt`、二到四個 `options`、從零算起的正解索引 `correct` 與作答後顯示的 `explanation`。存檔以題幹與選項文字辨識答案，調換選項順序仍能辨認既有進度。
-- C++ 後端、QML 元件與介面字串目錄在 [src/](src/)。[tests/](tests/) 會讀取嵌入的整套教材、檢查評分與存檔、驅動真實視窗，並編譯每個範例、執行每個預期成功的程式。每道練習的解答必須通過檢查，起始程式則必須編譯失敗或在執行時觸發 panic。
+- Each Markdown page starts with a level-two heading. A page break is a standalone `---` line. A page can contain one complete Rust program in a `rust` or `should_fail` code fence. C# and JavaScript comparisons use `csharp` and `javascript` fences and are for reading only. Memory diagrams can use a `text` fence or a Markdown table.
+- A “Try it yourself” page can replace a `rust` or `should_fail` example with an exercise made of three code fences, in order. Write the prompt in Markdown first.
+  - `exercise` is the starter program shown in the editor. Incomplete parts usually use `todo!()`.
+  - `check` is the hidden check program. Write a `fn main()` that uses `assert_eq!` or `assert!` to verify the result. On Ctrl+R, the check program is appended to the reader's program and both are compiled and run together.
+  - `solution` is a reference answer in the same form as the starter program. It becomes available through “Show solution” after the reader has run the exercise once.
+- After examples and exercises run, the app adds explanations of common compiler warnings, errors, and reasons for runtime termination above the original English output. Original output spacing and alignment are preserved; it can be scrolled horizontally and copied.
+- Quiz JSON is an array of three to five questions. Each question has a `prompt`, two to four `options`, a zero-based correct-answer index in `correct`, and an `explanation` shown after answering. Saved answers are matched by prompt and option text, so existing progress can still be recognized if options are reordered.
+- The C++ backend, QML components, and UI string catalog are in [src/](src/). [tests/](tests/) reads the full embedded course, checks scoring and saved progress, drives a real window, compiles every example, and runs every program expected to succeed. Each exercise solution must pass its checks; the starter must either fail to compile or panic at runtime.
 
-### 多檔 Cargo 專案
+### Multi-file Cargo projects
 
-每頁可放一個 `cargo`、`cargo should_fail` 或 `cargo window` 範例，或一組 Cargo 練習。在圍欄內用獨立一行的 `// file: 相對路徑` 開始每個檔案，標記行本身不會寫入檔案。路徑從專案根目錄算起，每段以英文字母、數字或底線開頭，可再使用句點或連字號。主圍欄需包含根目錄的 `Cargo.toml`。
+A page can contain one `cargo`, `cargo should_fail`, or `cargo window` example, or a Cargo exercise. Start each file inside the fence with a standalone `// file: relative/path` line; the marker itself is not written to the file. Paths are relative to the project root. Each path component must start with an ASCII letter, digit, or underscore; periods and hyphens may also be used. The main fence must include a root `Cargo.toml`.
 
 ````markdown
 ```cargo
@@ -71,9 +75,9 @@ pub const HELLO: &str = "Hello, Cargo!";
 ```
 ````
 
-- `cargo` 與 `cargo should_fail` 都執行 `cargo run`。使用 `cargo should_fail` 時，範例必須觸發 Rust 編譯診斷。
-- `cargo window` 適用於開視窗的範例。應用程式用 `cargo run` 啟動，執行期間持續顯示輸出。可關閉遊戲視窗，或按閱讀區上方的「停止」。教材檢查只用 `cargo build` 編譯這類範例。
-- Cargo 練習依序使用 `cargo exercise`、`cargo check`、`cargo solution`。起始圍欄放 `Cargo.toml` 和專案檔案。檢查圍欄加入新的檔案，例如 `tests/steps.rs`，不得覆蓋起始檔案。解答圍欄填入一個或多個起始檔案的完整解答。列在解答圍欄的檔案可以編輯，其餘起始檔案可切換閱讀。第一次檢查後可揭開目前檔案的解答。
-- 「執行測試」或 Ctrl+R 會把草稿與隱藏檢查寫入專案，再執行 `cargo test`。測試通過時記錄進度，輸出導讀會列出通過與失敗的數量，以及失敗的測試名稱。
-- 專案放在 Ferris Step 資料目錄的 `cargo/projects/`，共用 `cargo/target/`。Cargo 會依 `Cargo.toml` 和隨附的 `Cargo.lock` 解析套件，並重用本機快取。首次執行可能需要網路，下載失敗時應用程式會提示確認連線後重試。
-- `bin/test` 預設以離線模式檢查教材中的 Cargo 專案，包含預期編譯失敗的範例，以及練習的起始程式和解答。有 crates.io 或 Git 相依套件的專案需要用 `FERRISTEP_ONLINE_TESTS=1 bin/test` 驗證。完整示例在 [測試 fixture](tests/fixtures/cargo/cargo-demo.md)。
+- `cargo` and `cargo should_fail` both run `cargo run`. With `cargo should_fail`, the example must produce a Rust compiler diagnostic.
+- `cargo window` is for examples that open a window. The app starts it with `cargo run` and displays output while it runs. Close the game window or press “Stop” above the reading area. Lesson validation compiles these examples with `cargo build` only.
+- Cargo exercises use `cargo exercise`, `cargo check`, and `cargo solution` in that order. The starter fence contains `Cargo.toml` and project files. The check fence adds files such as `tests/steps.rs` and must not overwrite starter files. The solution fence contains complete solutions for one or more starter files. Files listed in the solution fence can be edited; other starter files can be viewed. After the first check, the solution for the current file can be revealed.
+- “Run tests” or Ctrl+R writes the draft and hidden checks into the project, then runs `cargo test`. Passing tests record progress. The output guide lists pass and failure counts and the names of failed tests.
+- Projects are stored under `cargo/projects/` in Ferris Step's data directory and share `cargo/target/`. Cargo resolves packages from `Cargo.toml` and the included `Cargo.lock`, reusing the local cache. The first run may need network access; if a download fails, the app prompts you to check the connection and retry.
+- By default, `bin/test` validates Cargo projects in lessons offline, including expected compile failures and exercise starters and solutions. Projects with crates.io or Git dependencies need `FERRISTEP_ONLINE_TESTS=1 bin/test`. See the complete [test fixture](tests/fixtures/cargo/cargo-demo.md).
