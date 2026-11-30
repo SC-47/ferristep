@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You call inspect(&worn) so the shopkeeper can read the name. Who owns the name after the call?",
+    "options": [
+      "The function's name parameter",
+      "The original worn",
+      "The two names take turns owning it"
+    ],
+    "correct": 1,
+    "explanation": "A shared borrow lets inspect read the name. worn keeps ownership during and after the borrow."
+  },
+  {
+    "prompt": "You write let view = &durability, repair with &mut durability, then print view. Where do the borrows overlap?",
+    "options": [
+      "The first borrow lasts until view is printed, and the mutable borrow starts before that",
+      "Each borrow ends on the line that creates it, so they never overlap",
+      "Only two mutable borrows can overlap"
+    ],
+    "correct": 0,
+    "explanation": "Printing view still needs the shared borrow, so the borrow is active when the repair starts."
+  },
+  {
+    "prompt": "The code finishes using first to update durability, then uses second to borrow the same value, with no more uses of first. What does the compiler say?",
+    "options": [
+      "Both are in the same block, so they're always rejected",
+      "The second borrow must make a copy to update the value",
+      "The mutable borrows happen in sequence, so both can update the original"
+    ],
+    "correct": 2,
+    "explanation": "The first borrow is finished when the second starts. Using first again after using second would make their lifetimes overlap."
+  }
+]

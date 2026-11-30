@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The gear name is “★A”. What do you get by counting with chars() and with as_bytes().len(), respectively?",
+    "options": [
+      "2 characters and 2 bytes",
+      "2 characters and 4 bytes",
+      "4 characters and 4 bytes"
+    ],
+    "correct": 1,
+    "explanation": "“★” and A each count as one Unicode scalar value. The star takes 3 bytes and A takes 1."
+  },
+  {
+    "prompt": "You want to split “★A” into “★” and “A”. How many bytes from the beginning is the boundary?",
+    "options": [
+      "1, because the star is one character",
+      "2, because there are two characters",
+      "3, because that's all the star's bytes"
+    ],
+    "correct": 2,
+    "explanation": "“★” takes 3 bytes in UTF-8. Positions 1 and 2 are inside its encoding."
+  },
+  {
+    "prompt": "show only reads dialogue and gear names. Which parameter type accepts quoted text and also borrows from a String?",
+    "options": [
+      "&str",
+      "String",
+      "char"
+    ],
+    "correct": 0,
+    "explanation": "&str borrows a piece of text. Pass quoted text directly, or lend a String with &name."
+  }
+]

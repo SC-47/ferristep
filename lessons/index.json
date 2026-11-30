@@ -41,27 +41,33 @@
   },
   {
     "id": "08-memory-places",
-    "title": "記憶體與資料的住處"
+    "title": "記憶體與資料的住處",
+    "title_en": "Where values live"
   },
   {
     "id": "09-ownership",
-    "title": "所有權與搬移"
+    "title": "所有權與搬移",
+    "title_en": "Ownership and moves"
   },
   {
     "id": "10-borrowing",
-    "title": "借來看，借來改"
+    "title": "借來看，借來改",
+    "title_en": "Borrowing"
   },
   {
     "id": "11-text",
-    "title": "字串、字元與位元組"
+    "title": "字串、字元與位元組",
+    "title_en": "Text and UTF-8"
   },
   {
     "id": "12-slices",
-    "title": "借看一段資料"
+    "title": "借看一段資料",
+    "title_en": "Arrays and slices"
   },
   {
     "id": "13-handoff",
-    "title": "把資料交給下一站"
+    "title": "把資料交給下一站",
+    "title_en": "Handing off gear"
   },
   {
     "id": "14-characters",

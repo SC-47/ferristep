@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The shop is running checkout(8). In the diagram on the first page, where are price and discount for this call?",
+    "options": [
+      "In main's stack layer",
+      "In checkout's temporary stack layer",
+      "On the heap next to the gear name"
+    ],
+    "correct": 1,
+    "explanation": "The checkout call gets its own stack layer. That layer is freed after the result is returned."
+  },
+  {
+    "prompt": "Using name can print “Meadow Shop's Orange Dart”. Where is the full text stored?",
+    "options": [
+      "In the stack slot for name",
+      "Next to checkout's discount",
+      "In heap space allocated by String"
+    ],
+    "correct": 2,
+    "explanation": "The small stack value records information such as the location of the text. The text itself is on the heap."
+  },
+  {
+    "prompt": "The inner block has ended, but the shop is still on screen. What happens to the inner name and the outer price?",
+    "options": [
+      "name goes out of scope and its text memory is freed. price is still available.",
+      "Both stay around until Capybara leaves the shop screen",
+      "Both names go out of scope together"
+    ],
+    "correct": 0,
+    "explanation": "Once execution reaches the inner block's closing brace, names introduced there are unavailable. The outer price is still in scope."
+  }
+]

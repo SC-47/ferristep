@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "shop gives the name to bag, bag passes it to equip's gear parameter, and gear is returned to worn. Who owns it after each handoff?",
+    "options": [
+      "bag → gear → worn",
+      "shop → bag → gear",
+      "shop, bag, and worn all own it the whole time"
+    ],
+    "correct": 0,
+    "explanation": "Each move makes the receiving name the owner. There's still just one copy of the text on the heap."
+  },
+  {
+    "prompt": "equip has returned the name to worn. When is the gear name freed?",
+    "options": [
+      "As soon as equip returns",
+      "At the end of main, when worn goes out of scope",
+      "Once by shop and once by bag"
+    ],
+    "correct": 1,
+    "explanation": "Returning the name transfers ownership to worn. shop and bag already gave up the value and can no longer read or free it."
+  },
+  {
+    "prompt": "You use let receipt = price to save an i32 and let sign = shop.clone() for a String. Can you still use price and shop?",
+    "options": [
+      "Neither, because assignment always moves the value",
+      "Only price, because clone takes the original text",
+      "Both, because Rust copies the integer and clone makes a separate string"
+    ],
+    "correct": 2,
+    "explanation": "An i32 is copied directly. clone explicitly makes a separate copy, so shop is still usable."
+  }
+]

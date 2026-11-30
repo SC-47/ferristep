@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The shop gives the name to buy, the backpack gets it back and inspects it twice, then Capybara equips it. What's the owner after inspection and after equipping?",
+    "options": [
+      "The shopkeeper after inspection, then Capybara",
+      "bag after inspection, then worn after equip returns",
+      "bag after inspection, and still bag after equipping"
+    ],
+    "correct": 1,
+    "explanation": "Inspection borrows the name. Equipping takes the String and transfers ownership to worn when it returns."
+  },
+  {
+    "prompt": "view_price(bag) moves the name, so Rust rejects wear(bag) later. How can you inspect the same gear repeatedly and still equip it?",
+    "options": [
+      "Make inspection take &str, call view_price(&bag), then pass bag to wear",
+      "Clone the name for each inspection and count it as new gear",
+      "Move wear(bag) to the top and keep using bag for inspection"
+    ],
+    "correct": 0,
+    "explanation": "Inspection only needs a shared borrow. bag holds on to ownership until it hands it over to equip the gear."
+  },
+  {
+    "prompt": "The project diagram shows shop → bag → Capybara → returned_to_shop. The gear has been returned. Which label is right?",
+    "options": [
+      "The equipping function frees the name when it ends, so returned_to_shop needs another item",
+      "The shopkeeper owns the name while inspecting and frees it afterward",
+      "returned_to_shop owns the name, can lend it for inspection, and frees it at the end of its block"
+    ],
+    "correct": 2,
+    "explanation": "Inspection only borrows it. Equipping returns the same String to the shop. When memory is freed depends on its current owner."
+  }
+]

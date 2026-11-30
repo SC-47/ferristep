@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The damage log is [0, 3, 3, 1]. Which range borrows the last three hits?",
+    "options": [
+      "0..3",
+      "1..3",
+      "1..4"
+    ],
+    "correct": 2,
+    "explanation": "Indices start at 0, so the last three are 1, 2, and 3. An end of 4 means stop before 4."
+  },
+  {
+    "prompt": "The log has four hits. A player enters start = -1 and end = 3. What should you do first?",
+    "options": [
+      "Use as usize to turn -1 into 0",
+      "Reject the negative start while it is still an i32",
+      "Borrow the whole array and then remove the first hit"
+    ],
+    "correct": 1,
+    "explanation": "Casting a negative number to usize gives a very large number. Check for negatives before converting the positions."
+  },
+  {
+    "prompt": "Which range can borrow from the four-hit log and give you an empty slice?",
+    "options": [
+      "4..4",
+      "4..5",
+      "3..4"
+    ],
+    "correct": 0,
+    "explanation": "The start and end can both equal the length for an empty slice. 3..4 still includes index 3, and an end of 5 is out of bounds."
+  }
+]
