@@ -1,4 +1,4 @@
-![Ferris Step 第 79 課的死亡熱點格子圖與 83 課目錄](docs/screenshot.png)
+![Ferris Step 第 55 課：橘之鏢保留 +8 攻擊、外觀換成甘蔗劍的幻化範例與 83 課目錄](docs/screenshot.png)
 
 # Ferris Step
 
