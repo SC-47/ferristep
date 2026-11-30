@@ -500,11 +500,11 @@ private slots:
     void translatorSeesAFirstPick() {
         // Before the first pick there is no ~/.config/omarchy to watch.
         QTemporaryDir dir;
-        QVERIFY(write(dir.path() + "/da.json", R"({"Save": "Gem"})"));
+        QVERIFY(write(dir.path() + "/zh-TW.json", R"({"Save": "儲存"})"));
         Translator translator(dir.path() + "/omarchy/language", dir.path());
         QVERIFY(QDir(dir.path()).mkpath("omarchy"));
-        QVERIFY(write(dir.path() + "/omarchy/language", "da\n"));
-        QTRY_COMPARE(translator.translate("Main", "Save"), QString("Gem"));
+        QVERIFY(write(dir.path() + "/omarchy/language", "zh-TW\n"));
+        QTRY_COMPARE(translator.translate("Main", "Save"), QString("儲存"));
     }
 
     void translatorPicksPluralForms() {
