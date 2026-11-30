@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "If you swap the first two instructions, which line appears first?",
+    "options": [
+      "You meet your first monster",
+      "The adventure begins",
+      "Only “The adventure begins” appears"
+    ],
+    "correct": 0,
+    "explanation": "The monster line is now first. The computer displays both lines in the order you wrote them."
+  },
+  {
+    "prompt": "The script goes “The adventure begins”, “Capybara enters the meadow”, then “You meet your first monster”. If you leave out the middle line, what appears second?",
+    "options": [
+      "Capybara enters the meadow",
+      "You meet your first monster",
+      "The computer makes up a transition"
+    ],
+    "correct": 1,
+    "explanation": "The missing line never appears. The monster line is now the second instruction in the program."
+  },
+  {
+    "prompt": "You change the text in quotes on the first instruction to “Here we go!” How do you see the new result?",
+    "options": [
+      "Wait for the computer to rewrite the story",
+      "Press N to run the program",
+      "Press Ctrl+R to run the program"
+    ],
+    "correct": 2,
+    "explanation": "Ctrl+R runs the example and displays the new first line. N takes you to the next page."
+  }
+]

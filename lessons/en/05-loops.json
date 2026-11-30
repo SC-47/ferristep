@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "A for loop uses the range 0..3. Starting at 0 XP and gaining 4 each time, how much XP do you end up with?",
+    "options": [
+      "16, from 0, 1, 2, and 3",
+      "12, from 0, 1, and 2",
+      "8, because both 0 and 3 are excluded"
+    ],
+    "correct": 1,
+    "explanation": "The range includes 0 and stops before 3, which gives you three iterations."
+  },
+  {
+    "prompt": "You visit spots 0, 1, and 2. When you hit continue at spot 1, what happens next?",
+    "options": [
+      "Run the code after the loop",
+      "Finish the rest of the iteration for spot 1",
+      "Go back to for and get spot 2"
+    ],
+    "correct": 2,
+    "explanation": "continue skips the rest of the current iteration. break leaves the whole loop."
+  },
+  {
+    "prompt": "The condition while xp < 12 is checked at the start. If xp starts at 12, how many battles happen?",
+    "options": [
+      "Zero battles",
+      "One battle, because the loop runs once first",
+      "Three battles, because each one gives 4 XP"
+    ],
+    "correct": 0,
+    "explanation": "The very first check asks whether 12 is less than 12. It's false, so execution skips straight to the code after the loop."
+  },
+  {
+    "prompt": "What does the program do after it reaches break inside a loop?",
+    "options": [
+      "Skip the rest of this iteration and start the next one",
+      "Continue with the code after the loop's braces",
+      "Start the whole program again"
+    ],
+    "correct": 1,
+    "explanation": "break exits the current loop. The program picks up with the steps after it."
+  }
+]

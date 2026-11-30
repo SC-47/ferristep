@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Once the program compiles, what marks where it starts?",
+    "options": [
+      "The first pair of double quotes",
+      "fn main()",
+      "The final semicolon"
+    ],
+    "correct": 1,
+    "explanation": "fn main() marks the entry point. The computer starts with the first instruction inside it."
+  },
+  {
+    "prompt": "The compiler reports a missing closing quote at main.rs:3:14. Which line should you check first?",
+    "options": [
+      "Line 14",
+      "Line 2",
+      "Line 3"
+    ],
+    "correct": 2,
+    "explanation": "The first number after the filename gives the line. The second gives the position on that line."
+  },
+  {
+    "prompt": "The second println! is missing its closing double quote. The first one is correct. What happens when you press run?",
+    "options": [
+      "A compile error appears before either line can print",
+      "The title prints, then an error appears",
+      "Both lines print as usual"
+    ],
+    "correct": 0,
+    "explanation": "The compiler checks the whole program first. If compilation fails, neither instruction runs."
+  },
+  {
+    "prompt": "What does println!(\"The adventure begins\"); display?",
+    "options": [
+      "println!",
+      "The adventure begins, followed by a newline",
+      "The text with the double quotes around it"
+    ],
+    "correct": 1,
+    "explanation": "The quotes mark the text to display. println! shows what is inside them and then moves to the next line."
+  }
+]

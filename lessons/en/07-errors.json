@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The diagnostic says main.rs:3:24 and “expected i32, found floating-point number”. Line 3 is let defense: i32 = 2.0;. Defense must be an integer. What's the right fix?",
+    "options": [
+      "Change 2.0 to 2 on line 3",
+      "Look at println! on line 24",
+      "Change i32 to f64 on line 3"
+    ],
+    "correct": 0,
+    "explanation": "3 is the line number, and 24 is the position on that line. The code should subtract integers, so use 2 instead of 2.0."
+  },
+  {
+    "prompt": "The level-up threshold is 12. The program starts with xp = 12 and zero battles, but it uses while xp <= 12. What's the first value that breaks the rule?",
+    "options": [
+      "xp = 16 after the first iteration",
+      "true from the first condition check",
+      "The final count of 1 battle"
+    ],
+    "correct": 1,
+    "explanation": "At exactly 12 XP, the goal is already met. The first check should be false. The extra XP and battle both follow from that wrong true."
+  },
+  {
+    "prompt": "The program runs and displays how many battles are left. How can you check whether it counts an extra battle right at the threshold?",
+    "options": [
+      "If it displays a result, it's already been checked",
+      "Start at 0 XP and just see if the number changes",
+      "Use assert_eq! to check that 12 starting XP gives zero battles"
+    ],
+    "correct": 2,
+    "explanation": "The assertion compares the actual result with the expected one. Starting at 12 tests the exact point where the rule changes."
+  }
+]

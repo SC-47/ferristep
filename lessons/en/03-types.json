@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The game needs to store a damage adjustment of −2 and a move of 0.5 tiles to the right. Which two types fit, in that order?",
+    "options": [
+      "usize and i32",
+      "i32 and f64",
+      "i32 and i32"
+    ],
+    "correct": 1,
+    "explanation": "i32 can hold negative whole numbers, and f64 can hold the fractional distance."
+  },
+  {
+    "prompt": "Which value is too large for its type?",
+    "options": [
+      "3_000_000_000 in an i32",
+      "3_000_000_000 in an i64",
+      "12 in an i32"
+    ],
+    "correct": 0,
+    "explanation": "The highest i32 value is 2,147,483,647. Underscores help you read the digits. Three billion needs a wider integer type."
+  },
+  {
+    "prompt": "start is already an i32 with value 1, and step is an f64 with value 0.5. What happens if you write start + step?",
+    "options": [
+      "You automatically get 1.5",
+      "Rust drops the 0.5 and gives you 1",
+      "The compiler rejects addition between these types"
+    ],
+    "correct": 2,
+    "explanation": "Both values already have a type. To keep the fraction, you can start with 1.0 and 0.5 as f64 values."
+  },
+  {
+    "prompt": "In let has_key: bool = …; what value means “Capybara has no key”?",
+    "options": [
+      "0",
+      "false",
+      "\"false\""
+    ],
+    "correct": 1,
+    "explanation": "A bool is either true or false. Putting false in quotes makes it text, while 0 is a number."
+  }
+]

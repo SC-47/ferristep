@@ -1,35 +1,43 @@
 [
   {
     "id": "00-steps",
-    "title": "先把步驟排好"
+    "title": "先把步驟排好",
+    "title_en": "Put the steps in order"
   },
   {
     "id": "01-first-program",
-    "title": "第一個 Rust 程式"
+    "title": "第一個 Rust 程式",
+    "title_en": "Your first Rust program"
   },
   {
     "id": "02-variables",
-    "title": "值與變數"
+    "title": "值與變數",
+    "title_en": "Values and variables"
   },
   {
     "id": "03-types",
-    "title": "型別與數字能裝多少"
+    "title": "型別與數字能裝多少",
+    "title_en": "Types and number limits"
   },
   {
     "id": "04-decisions",
-    "title": "算式與判斷"
+    "title": "算式與判斷",
+    "title_en": "Arithmetic and decisions"
   },
   {
     "id": "05-loops",
-    "title": "用迴圈重複做"
+    "title": "用迴圈重複做",
+    "title_en": "Repeat with loops"
   },
   {
     "id": "06-functions",
-    "title": "把步驟寫成函式"
+    "title": "把步驟寫成函式",
+    "title_en": "Turn steps into functions"
   },
   {
     "id": "07-errors",
-    "title": "從錯誤訊息找回出錯的一步"
+    "title": "從錯誤訊息找回出錯的一步",
+    "title_en": "Read and fix errors"
   },
   {
     "id": "08-memory-places",

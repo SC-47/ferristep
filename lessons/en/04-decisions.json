@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Both 5 and 2 are i32 values. What are the results of 5 / 2 and 5 % 2, in that order?",
+    "options": [
+      "2.5 and 0",
+      "2 and 0",
+      "2 and 1"
+    ],
+    "correct": 2,
+    "explanation": "Integer division drops the fraction. Two whole berries per bag uses four and leaves one."
+  },
+  {
+    "prompt": "Capybara has exactly 12 XP. Which condition is true now and will still be true with more than 12 XP?",
+    "options": [
+      "xp > 12",
+      "xp >= 12",
+      "xp == 12"
+    ],
+    "correct": 1,
+    "explanation": ">= includes both equality and greater values. > covers greater values only, and == covers equality only."
+  },
+  {
+    "prompt": "Health starts at 2 and damage is 3. After remaining = hp - damage, what value does if remaining < 0 { 0 } else { remaining } produce?",
+    "options": [
+      "0",
+      "-1",
+      "2"
+    ],
+    "correct": 0,
+    "explanation": "The subtraction gives -1, so the condition is true and the first branch supplies 0."
+  }
+]

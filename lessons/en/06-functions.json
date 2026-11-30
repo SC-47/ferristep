@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Which last line returns the number in battles to the caller?",
+    "options": [
+      "println!(\"{battles}\");",
+      "battles;",
+      "battles"
+    ],
+    "correct": 2,
+    "explanation": "A final battles expression without a semicolon becomes the function's return value. println! displays text on screen."
+  },
+  {
+    "prompt": "In damage(1, 2), the function checks attack < defense and runs return 0; if true. What happens next?",
+    "options": [
+      "It returns 0 and then runs the subtraction on the last line",
+      "The call immediately ends and returns 0",
+      "It displays 0 but returns -1"
+    ],
+    "correct": 1,
+    "explanation": "return sends back the result immediately. This call never reaches the subtraction."
+  },
+  {
+    "prompt": "The wrong formula subtracts defense from attack without a minimum. Which assertion catches the negative result?",
+    "options": [
+      "assert_eq!(damage(1, 2), 0);",
+      "assert_eq!(damage(2, 2), 0);",
+      "assert_eq!(damage(5, 2), 3);"
+    ],
+    "correct": 0,
+    "explanation": "With attack 1 and defense 2, raw subtraction gives -1 instead of 0. The wrong formula happens to pass the other two checks."
+  }
+]
