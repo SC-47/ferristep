@@ -1,16 +1,16 @@
-![Ferris Step lesson 55: an example that keeps the Tangerine Dart's +8 attack while changing its appearance to a Sugarcane Sword, and the 83-lesson index](docs/screenshot.png)
+![Ferris Step lesson 55: an example that keeps the Orange Dart's +8 attack while changing its appearance to a Sugarcane Sword, and the 83-lesson index](docs/screenshot.png)
 
 English | [繁體中文](README.zh-TW.md)
 
 # Ferris Step
 
-Ferris Step is a Traditional Chinese Rust course for readers who have never programmed before. It has 83 lessons (00–82). Part one begins by planning the opening of a side-scrolling adventure game, then covers health, damage, experience needed to level up, and reading error messages. Part two follows how a capybara's equipment moves between shops, inventory, and character, and uses diagrams to explain memory, ownership, and borrowing. Part three connects characters, equipment, and skills with structs, enums, and collections, so the capybara keeps its setup after respawning. Part four uses equipment matching, stock prices, and level thresholds to practice breaking down problems, estimating steps and temporary space, and applying the approach to LeetCode problems. Part eight lets readers choose between making a playable side-scrolling level and analyzing play records and fictional stock prices. The lessons, diagrams, examples, and quizzes are included with a single executable and can be read offline.
+Ferris Step is a Rust course for readers who have never programmed before. All 83 lessons (00–82) are available in Traditional Chinese, and lessons 00–20 are also available in English. Part one begins by planning the opening of a side-scrolling adventure game, then covers health, damage, experience needed to level up, and reading error messages. Part two follows how a capybara's equipment moves between shops, inventory, and character, and uses diagrams to explain memory, ownership, and borrowing. Part three connects characters, equipment, and skills with structs, enums, and collections, so the capybara keeps its setup after respawning. Part four uses equipment matching, stock prices, and level thresholds to practice breaking down problems, estimating steps and temporary space, and applying the approach to LeetCode problems. Part eight lets readers choose between making a playable side-scrolling level and analyzing play records and fictional stock prices. The lessons, diagrams, examples, and quizzes are included with a single executable and can be read offline.
 
 For each example, predict the result first, then press **Ctrl+R** to check it with the local Rust compiler. Examples marked “expected compile failure” show the original diagnostic, so you can find the relevant code by its line number. Each lesson has three to five questions; you can retry, and the index marks a lesson complete when all answers are correct. On restart, the app returns to the last reading or answering position. If your last position was in a retired lesson, an update opens lesson 00; quiz and exercise progress for lessons that remain in the index is kept.
 
 The original course follows the teaching approach of the Brown experimental edition of the Rust Book, including read/write/own permissions, memory diagrams, and predicting compiler results. [Brown's teaching design](https://rust-book.cs.brown.edu/)
 
-The course itself is written in Traditional Chinese. The app UI follows the Omarchy language, theme, and text size settings, and includes English strings.
+The app follows Omarchy’s language, theme, and text size settings. Choose Traditional Chinese to read the original lessons. All other language settings use English where available and fall back to Traditional Chinese for missing lesson files. Your reading position, quiz answers, and exercise drafts carry over when you switch languages.
 
 ## Build and install
 

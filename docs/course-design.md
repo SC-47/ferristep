@@ -94,3 +94,37 @@
 - Ferris Step 只需要在 Linux 上執行，不必支援 macOS 與 Windows。
 - 第 1–4 部的單檔範例與練習仍由 `rustc` 執行，可以完全在 Ferris Step 裡完成。
 - Ferris Step 已支援第 5 部以後需要的 Cargo 專案、模組、外部套件與測試。讀者可以在應用程式內切換檔案、執行範例、修改練習並跑測試。第一次下載相依套件時可能需要網路。
+
+## 8. 雙語教材與翻譯
+
+`lessons/index.json` 是共用目錄。每課使用同一個 `id` 和同一筆進度，
+`title` 是繁體中文課名，`title_en` 是英文課名。
+
+| 內容 | 繁體中文原稿 | 英文翻譯 |
+| --- | --- | --- |
+| 閱讀、範例與練習 | `lessons/NN-slug.md` | `lessons/en/NN-slug.md` |
+| 測驗 | `lessons/NN-slug.json` | `lessons/en/NN-slug.json` |
+
+Omarchy 語言為 `zh-TW` 時使用繁體中文原稿，其餘設定優先讀英文。
+若缺英文 Markdown，顯示中文內文與課名。若缺英文測驗，顯示中文題目。
+兩種檔案各自回退，切換語言會即時更新。
+
+1. 將原稿的 Markdown 和測驗複製到 `lessons/en/`，沿用檔名，並在原本的
+   目錄項目加上 `title_en`。主角叫 **Capybara**，裝備、道具與技能名稱依
+   [英文詞彙表](glossary-en.md) 翻譯。遇到新名稱時一併補入詞彙表。
+2. 每頁以 `## 頁名` 開頭，頁與頁之間用單獨一行 `---` 分隔。兩種語言
+   的頁數、頁序與練習位置要一致，存檔才會回到對應的頁面。中文陷阱框以
+   `> ⚠️ 直覺陷阱` 起頭，英文改用 `> ⚠️ Intuition trap`，框內各行
+   （含空白行）都用 `>` 標記。
+3. 保留原稿的程式邏輯、區塊標記與檔案路徑。單檔使用 `rust`、
+   `should_fail` 或 `exercise`／`check`／`solution`。Cargo 使用
+   `cargo`、`cargo should_fail`、`cargo window` 或
+   `cargo exercise`／`cargo check`／`cargo solution`，用
+   `// file: 路徑` 分隔專案檔案。翻譯讀者會看到的字串和註解，
+   並同步更新題目、檢查和解答。若範例依賴中文的特性，選用能示範同一觀念
+   的字元，例如第 11 課用 `★A` 示範 UTF-8 位元組數與字元數的差別。
+4. 翻譯測驗的 `prompt`、`options` 與 `explanation`。題數、題序、
+   選項數量和順序，以及從零起算的 `correct` 都要對應原稿，讓切換語言
+   後仍能用同一筆答案。繁體中文原稿的題目與選項文字是既有存檔的對照依據。
+5. 執行 `bin/test`。測試會驗證兩種語言的範例與練習，並檢查已翻譯
+   的測驗是否和原稿對應。
