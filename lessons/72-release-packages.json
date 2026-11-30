@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "把執行檔壓進 tar.gz，這一步完成了什麼？",
+    "options": [
+      "把檔案收在同一個壓縮包裡",
+      "替包裡的每個檔案簽章",
+      "讓三個系統都能跑這個執行檔"
+    ],
+    "correct": 0,
+    "explanation": "壓縮包讓檔案容易交付。平台相容性和簽章各有自己的步驟。"
+  },
+  {
+    "prompt": "準備透過網站正式發佈 macOS 的 .app，要怎麼安排？",
+    "options": [
+      "用 signtool 交給 Windows 驗證",
+      "用 Developer ID Application 憑證和 codesign 簽章，再用 notarytool 提交公證",
+      "先公證未簽章的 .app，再把它壓縮"
+    ],
+    "correct": 1,
+    "explanation": "Apple 的流程會檢查已簽章的成品，應先用 Apple 憑證簽章，再提交公證。"
+  },
+  {
+    "prompt": "已準備好含啟動入口的 Linux AppDir。用什麼工具把它變成 AppImage？",
+    "options": [
+      "notarytool",
+      "tar",
+      "appimagetool"
+    ],
+    "correct": 2,
+    "explanation": "appimagetool 讀取 AppDir，產出 AppImage。Flatpak 則使用自己的打包和執行環境。"
+  },
+  {
+    "prompt": "Windows 的程式只在開發資料夾啟動成功，怎麼驗收交付檔？",
+    "options": [
+      "用 signtool 和程式碼簽章憑證處理正式簽署，另外從乾淨系統啟動成品檢查資源和存讀",
+      "簽章通過就算地圖和存檔驗收完成",
+      "只要同一台電腦的 cargo run 通過即可"
+    ],
+    "correct": 0,
+    "explanation": "Windows 簽章能驗證發佈者與已簽內容。測試者能不能開啟、看字和存檔要用成品確認。"
+  }
+]

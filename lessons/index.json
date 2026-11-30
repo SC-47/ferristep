@@ -276,6 +276,30 @@
     "title": "用狀態機處理死亡與復活"
   },
   {
+    "id": "69-attraction-skills",
+    "title": "磁力、光線吸引與技能組合"
+  },
+  {
+    "id": "70-save-paths",
+    "title": "在三個系統找到存檔位置"
+  },
+  {
+    "id": "71-bundled-fonts",
+    "title": "隨遊戲打包中文字型"
+  },
+  {
+    "id": "72-release-packages",
+    "title": "為 Linux、macOS、Windows 準備發佈檔"
+  },
+  {
+    "id": "73-ci-matrix",
+    "title": "用 GitHub Actions 同時檢查三個平台"
+  },
+  {
+    "id": "74-playtest-handoff",
+    "title": "把可玩的關卡交給測試者"
+  },
+  {
     "id": "19-advanced",
     "title": "進階一瞥：安全介面的背後",
     "previousId": "16-advanced"

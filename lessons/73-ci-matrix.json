@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "矩陣的三列各提供一個 runner 和 program，GitHub Actions 會怎麼做？",
+    "options": [
+      "只挑構建最快的一列",
+      "在同一台 Linux 機器用三個檔名跑一次",
+      "為每列開一份工作，使用該列的執行機與檔名"
+    ],
+    "correct": 2,
+    "explanation": "每列提供一組值，同一套步驟會套用到對應的執行機。"
+  },
+  {
+    "prompt": "macOS 的編譯通過、測試失敗，後面兩步略過。先查哪個紀錄？",
+    "options": [
+      "macOS 上傳步驟的成品名稱",
+      "macOS 第一個失敗的規則測試",
+      "Linux 編譯成功的紀錄"
+    ],
+    "correct": 1,
+    "explanation": "編譯已完成，第一個失敗的是測試。打包和上傳略過只是後續結果。"
+  },
+  {
+    "prompt": "Windows 的編譯、測試和打包都通過，但上傳失敗。測試者能從這次工作下載 Windows 包嗎？",
+    "options": [
+      "不能，先查上傳步驟的訊息和成品路徑",
+      "能，打包成功就等於已交給 GitHub",
+      "能，下載 Linux 同一次提交的包就行"
+    ],
+    "correct": 0,
+    "explanation": "測試包先留在執行機。上傳成功後才會出現在這次執行的成品清單。"
+  },
+  {
+    "prompt": "Linux 一列失敗且 fail-fast 設為 false。其他兩列會怎麼辦？",
+    "options": [
+      "變成通過，因為已經跑過 Linux",
+      "都必須取消，等 Linux 修好才能跑",
+      "繼續自己的工作並回報各自的結果"
+    ],
+    "correct": 2,
+    "explanation": "關掉 fail-fast，單一列的失敗不會讓矩陣取消其他列。"
+  }
+]
