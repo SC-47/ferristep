@@ -71,31 +71,38 @@
   },
   {
     "id": "14-characters",
-    "title": "結構與方法"
+    "title": "結構與方法",
+    "title_en": "Build a character with structs"
   },
   {
     "id": "15-player-states",
-    "title": "列舉與比對"
+    "title": "列舉與比對",
+    "title_en": "Player states"
   },
   {
     "id": "16-optional-results",
-    "title": "可能沒有，可能失敗"
+    "title": "可能沒有，可能失敗",
+    "title_en": "Optional values and results"
   },
   {
     "id": "17-backpack",
-    "title": "可增減的清單"
+    "title": "可增減的清單",
+    "title_en": "A growing backpack"
   },
   {
     "id": "18-tables-and-sets",
-    "title": "查表與集合"
+    "title": "查表與集合",
+    "title_en": "Maps and sets"
   },
   {
     "id": "19-gear-iterators",
-    "title": "用迭代器整理清單"
+    "title": "用迭代器整理清單",
+    "title_en": "Sort and filter gear with iterators"
   },
   {
     "id": "20-player-loadout",
-    "title": "把角色、裝備與技能接起來"
+    "title": "把角色、裝備與技能接起來",
+    "title_en": "Build a player loadout"
   },
   {
     "id": "21-problem-solving",

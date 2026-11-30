@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The material table first inserts “Springside Grass → 2”, then “Springside Grass → 1”. How many handfuls are recorded under that key now?",
+    "options": [
+      "3, because the two amounts are added",
+      "1, because the second insert replaces the value",
+      "Two separate entries, so you have to pick one"
+    ],
+    "correct": 1,
+    "explanation": "A HashMap has one value for each key. Inserting the same key again replaces the old value."
+  },
+  {
+    "prompt": "Springside Grass already has a count of 2. You call entry(...).or_insert(0), then add 1 through the borrow. What's the new count?",
+    "options": [
+      "1, because it was reset to 0 first",
+      "2, because a borrow can't change it",
+      "3, because the count starts from the existing 2"
+    ],
+    "correct": 2,
+    "explanation": "When the key exists, or_insert(0) borrows the current value so you can update it. Only a new key starts at 0."
+  },
+  {
+    "prompt": "You learn Slow Step, then Slow Step again, then Hot-Spring Hop. How many items are in the HashSet?",
+    "options": [
+      "2, one each for Slow Step and Hot-Spring Hop",
+      "3, one for every insert",
+      "1, because Hot-Spring Hop replaces Slow Step"
+    ],
+    "correct": 0,
+    "explanation": "HashSet keeps each distinct value once. Repeating Slow Step keeps the existing entry. Hot-Spring Hop is a separate value."
+  }
+]

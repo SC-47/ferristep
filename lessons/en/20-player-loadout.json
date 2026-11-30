@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The cape is already equipped, then you remove “Hot-Spring Towel Cape” from the menu. What happens to the cloak slot while Capybara is standing?",
+    "options": [
+      "The equipped cape stays in the slot and still adds defense",
+      "The slot automatically becomes None",
+      "Capybara equips the first item still on the menu"
+    ],
+    "correct": 0,
+    "explanation": "The choices list and the equipped cloak slot are separate values. Removing a name from the menu doesn't update the player's slot."
+  },
+  {
+    "prompt": "Capybara holds an Orange Dart with 1 defense, and the cloak slot is None. What are the defense bonuses while standing, then reviving, then standing again?",
+    "options": [
+      "1, 1, 1",
+      "1, 0, 0",
+      "1, 0, 1"
+    ],
+    "correct": 2,
+    "explanation": "Standing adds the defense of equipped items. Reviving pauses the bonus. The Orange Dart is still equipped when Capybara stands again."
+  },
+  {
+    "prompt": "There is already a cape in the cloak slot. When equip swaps it for a new one, where does the old one go?",
+    "options": [
+      "It stays in the slot with the new one",
+      "It comes back inside Ok(Some(old_gear))",
+      "It goes back into the menu automatically"
+    ],
+    "correct": 1,
+    "explanation": "replace puts the new gear in the cloak slot and returns the previous gear. The caller can put that gear back in the backpack."
+  },
+  {
+    "prompt": "The player chose two skills before dying and never calls learn after the countdown. How many learned skills are left?",
+    "options": [
+      "0, because the player has to relearn them",
+      "1, because reviving only keeps the last skill",
+      "2, because only the state field changed"
+    ],
+    "correct": 2,
+    "explanation": "Dying and reviving update state. The skills are still in their original set."
+  }
+]

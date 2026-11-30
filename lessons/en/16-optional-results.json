@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The shop receives three optional level inputs: no value, 0, and “orange”. What should it return, in order?",
+    "options": [
+      "Ok(Some(0)), Ok(Some(0)), Ok(None)",
+      "Ok(None), Ok(Some(0)), Err with an error",
+      "Err with an error, Ok(None), Ok(Some(0))"
+    ],
+    "correct": 1,
+    "explanation": "Leaving the level out is allowed, and 0 parses as a number. You get an error when supplied text can't be read as a number."
+  },
+  {
+    "prompt": "In quote, text.parse()? fails. What happens next?",
+    "options": [
+      "Return Err to quote's caller and skip the price calculation",
+      "Use level 0 to finish the price calculation",
+      "Automatically ask the player for another input"
+    ],
+    "correct": 0,
+    "explanation": "? makes the call return the error early. The caller decides how to handle it."
+  },
+  {
+    "prompt": "A new player's cloak slot might be None. How can you display a message for an empty slot?",
+    "options": [
+      "Use unwrap() to get the name first, then check for an empty slot",
+      "Treat None as the number 0 and display it",
+      "Use match with branches for Some(name) and None"
+    ],
+    "correct": 2,
+    "explanation": "The None branch can display the empty-slot message. unwrap() stops the program on None before a message can appear."
+  }
+]

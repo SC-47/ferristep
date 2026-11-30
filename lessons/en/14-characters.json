@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "hero and friend were created with separate Player { ... } expressions. When hero.heal(2) runs, whose health can change?",
+    "options": [
+      "Both, because the fields have the same name",
+      "Only hero's",
+      "Only friend's, because friend was created last"
+    ],
+    "correct": 1,
+    "explanation": "hero is on the left of the dot. &mut self borrows that player's data for this call."
+  },
+  {
+    "prompt": "dart is declared with let mut, but repair takes &self. Can it directly change dart's durability?",
+    "options": [
+      "Yes, let mut already gives the method permission",
+      "Yes, as long as durability is an i32",
+      "No, the method needs a mutable borrow with &mut self"
+    ],
+    "correct": 2,
+    "explanation": "let mut makes dart available to change. &self grants shared access for this call. Changing a field here needs a mutable borrow."
+  },
+  {
+    "prompt": "heal_amount lives in impl Solution and takes only hp and limit. Which call matches its definition?",
+    "options": [
+      "Solution::heal_amount(6, 10)",
+      "hero.heal_amount(6, 10)",
+      "Solution::heal_amount(&hero, 6, 10)"
+    ],
+    "correct": 0,
+    "explanation": "Call a function without self on its type with :: and pass the two numbers it declares."
+  }
+]

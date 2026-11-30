@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "state was Jumping, and now it's assigned State::Reviving(3). What does it hold?",
+    "options": [
+      "Both jumping and reviving at the same time",
+      "Just the number 3",
+      "Reviving, with 3 seconds left"
+    ],
+    "correct": 2,
+    "explanation": "An enum value picks one variant. Reviving carries the number of seconds left."
+  },
+  {
+    "prompt": "A match leaves out Dead, but the value it actually receives is Standing. What happens before the program runs?",
+    "options": [
+      "The compiler adds a Dead branch",
+      "The compiler reports the missing Dead branch",
+      "It compiles and only fails when given Dead"
+    ],
+    "correct": 1,
+    "explanation": "Rust checks at compile time that the match covers every possible State."
+  },
+  {
+    "prompt": "The player is at Reviving(2), and the exercise calls tick once per second. What are the next two states?",
+    "options": [
+      "Reviving(1), then Standing",
+      "Standing, then Dead",
+      "Reviving(1), then Reviving(0)"
+    ],
+    "correct": 0,
+    "explanation": "The first tick subtracts 1 from 2. The next sees 1, takes the branch for a finished countdown, and returns Standing."
+  }
+]

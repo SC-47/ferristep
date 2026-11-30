@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Three items weigh 3, 2, and 1 and have defense values 4, 1, and 2. Use iter and filter to keep weights at most 2, then map to defense and use sum. What's the result?",
+    "options": [
+      "The total is 2, and one item is left in the original list",
+      "The total is 7, and there are still three items in the original list",
+      "The total is 3, and there are still three items in the original list"
+    ],
+    "correct": 2,
+    "explanation": "The items that weigh 2 and 1 have defense values of 1 and 2, which add to 3. iter only borrows from the original list."
+  },
+  {
+    "prompt": "There are three names on the left and two weights on the right. Which indices do zip and then enumerate give you?",
+    "options": [
+      "0 and 1",
+      "0, 1, and 2, with a blank in the last row",
+      "1 and 2"
+    ],
+    "correct": 0,
+    "explanation": "zip stops at the end of the shorter column. enumerate starts at 0 and numbers the two pairs you actually have."
+  },
+  {
+    "prompt": "After passing names.into_iter() to zip, can you still use names.len()?",
+    "options": [
+      "Yes, because zip only looks at the first few items",
+      "No, because into_iter takes ownership of the list",
+      "Yes, as long as the items in the list are &str"
+    ],
+    "correct": 1,
+    "explanation": "into_iter takes the Vec, so you can't read it through the old name. Use iter to borrow from it instead."
+  }
+]
