@@ -42,7 +42,7 @@ int main(int argc, char *argv[]) {
         if (!preview->isValid())
             return 1;
     }
-    Backend backend(preview ? preview->path() : QString());
+    Backend backend(preview ? preview->path() : QString(), nullptr, ":/lessons", &translator);
 
     QQmlApplicationEngine engine;
     QObject::connect(&translator, &Translator::changed, &engine, &QQmlEngine::retranslate);

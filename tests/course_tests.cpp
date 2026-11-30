@@ -295,26 +295,33 @@ fi
 
     void validateCargo_data() {
         QTest::addColumn<QString>("root");
+        QTest::addColumn<QString>("language");
         QTest::addColumn<int>("lesson");
         QTest::addColumn<int>("page");
         QTest::addColumn<QString>("expected");
-        for (const QString &root : {QString(":/lessons"), QStringLiteral(CARGO_FIXTURE_DIR)}) {
-            const Course course(root);
+        const QString curriculum = ":/lessons";
+        const QList<QPair<QString, QString>> courses{
+            {curriculum, "zh-TW"}, {curriculum, "en"}, {QStringLiteral(CARGO_FIXTURE_DIR), "zh-TW"}
+        };
+        for (const auto &[root, language] : courses) {
+            const Course course(root, language);
             QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
             for (int li = 0; li < course.lessons().size(); ++li) {
                 const auto &lesson = course.lessons()[li];
+                if (language == "en" && !QFile::exists(root + "/en/" + lesson.id + ".md"))
+                    continue;
                 for (int pi = 0; pi < lesson.pages.size(); ++pi) {
                     const auto &page = lesson.pages[pi];
                     if (page.cargo.files.isEmpty())
                         continue;
-                    const QString row = lesson.id + "/" + QString::number(pi + 1);
+                    const QString row = language + "/" + lesson.id + "/" + QString::number(pi + 1);
                     if (page.cargo.isExercise()) {
-                        QTest::newRow(qPrintable(row + "/solution")) << root << li << pi << QString("solution");
-                        QTest::newRow(qPrintable(row + "/starter")) << root << li << pi << QString("starter");
+                        QTest::newRow(qPrintable(row + "/solution")) << root << language << li << pi << QString("solution");
+                        QTest::newRow(qPrintable(row + "/starter")) << root << language << li << pi << QString("starter");
                     } else if (page.cargo.opensWindow) {
-                        QTest::newRow(qPrintable(row)) << root << li << pi << QString("build");
+                        QTest::newRow(qPrintable(row)) << root << language << li << pi << QString("build");
                     } else {
-                        QTest::newRow(qPrintable(row)) << root << li << pi << QString(page.shouldFail ? "reject" : "run");
+                        QTest::newRow(qPrintable(row)) << root << language << li << pi << QString(page.shouldFail ? "reject" : "run");
                     }
                 }
             }
@@ -323,10 +330,11 @@ fi
 
     void validateCargo() {
         QFETCH(QString, root);
+        QFETCH(QString, language);
         QFETCH(int, lesson);
         QFETCH(int, page);
         QFETCH(QString, expected);
-        const Course course(root);
+        const Course course(root, language);
         const auto &project = course.lessons()[lesson].pages[page].cargo;
         auto files = project.files + project.checks;
         if (expected == "solution")
@@ -403,6 +411,88 @@ fi
         }
     }
 
+    void localizedFilesCanFallBackIndependently() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkdir("en"));
+        QVERIFY(write(dir.filePath("index.json"), R"([
+            {"id":"reading","title":"中文課名","title_en":"English lesson"},
+            {"id":"quiz","title":"中文測驗"}
+        ])"));
+        const QByteArray quiz = R"([
+            {"prompt":"一","options":["甲","乙"],"correct":0,"explanation":"甲"},
+            {"prompt":"二","options":["甲","乙"],"correct":1,"explanation":"乙"},
+            {"prompt":"三","options":["甲","乙"],"correct":0,"explanation":"甲"}
+        ])";
+        for (const QString &id : {QString("reading"), QString("quiz")}) {
+            QVERIFY(write(dir.filePath(id + ".md"), "## 中文頁名\n\n內容\n"));
+            QVERIFY(write(dir.filePath(id + ".json"), quiz));
+        }
+        QVERIFY(write(dir.filePath("en/reading.md"),
+                      "## English page\n\nText\n\n> ⚠️ Intuition trap\n>\n> Watch out.\n"));
+        QVERIFY(write(dir.filePath("en/quiz.json"), R"([
+            {"prompt":"One","options":["A","B"],"correct":0,"explanation":"A"},
+            {"prompt":"Two","options":["A","B"],"correct":1,"explanation":"B"},
+            {"prompt":"Three","options":["A","B"],"correct":0,"explanation":"A"}
+        ])"));
+
+        for (const QString &language : {QString("en"), QString("zh-TW"), QString("fr")}) {
+            const Course course(dir.path(), language);
+            QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
+            QCOMPARE(course.lessons().size(), 2);
+            const auto &reading = course.lessons()[0];
+            const auto &quizOnly = course.lessons()[1];
+            const bool chinese = language == "zh-TW";
+            QCOMPARE(reading.title, chinese ? QString("中文課名") : QString("English lesson"));
+            QCOMPARE(reading.pages.first().title, chinese ? QString("中文頁名") : QString("English page"));
+            QCOMPARE(reading.quiz.first().prompt, QString("一"));
+            QCOMPARE(quizOnly.title, QString("中文測驗"));
+            QCOMPARE(quizOnly.pages.first().title, QString("中文頁名"));
+            QCOMPARE(quizOnly.quiz.first().prompt, chinese ? QString("一") : QString("One"));
+            if (!chinese) {
+                const auto trap = reading.pages.first().before.last().toMap();
+                QVERIFY(trap.value("trap").toBool());
+                QCOMPARE(trap.value("text").toString(), QString("**⚠️ Intuition trap**\n\nWatch out."));
+            }
+        }
+    }
+
+    void bundledTranslationsMatchSource() {
+        const Course chinese(":/lessons", "zh-TW");
+        const Course english;
+        QVERIFY2(chinese.error().isEmpty(), qPrintable(chinese.error()));
+        QVERIFY2(english.error().isEmpty(), qPrintable(english.error()));
+        QCOMPARE(english.lessons().size(), chinese.lessons().size());
+
+        QStringList bundled = QDir(":/lessons/en").entryList({"*.md", "*.json"}, QDir::Files);
+        for (qsizetype i = 0; i < chinese.lessons().size(); ++i) {
+            const auto &source = chinese.lessons()[i];
+            const auto &translated = english.lessons()[i];
+            QCOMPARE(translated.id, source.id);
+            if (bundled.removeOne(source.id + ".md")) {
+                // Saved pages and exercises use the same position in both languages.
+                QCOMPARE(translated.pages.size(), source.pages.size());
+                QVERIFY(translated.title != source.title);
+                for (qsizetype page = 0; page < source.pages.size(); ++page)
+                    QCOMPARE(translated.pages[page].isExercise(), source.pages[page].isExercise());
+            } else {
+                QCOMPARE(translated.title, source.title);
+                QCOMPARE(translated.pages.first().title, source.pages.first().title);
+            }
+            if (bundled.removeOne(source.id + ".json")) {
+                QCOMPARE(translated.quiz.size(), source.quiz.size());
+                for (qsizetype question = 0; question < source.quiz.size(); ++question) {
+                    QCOMPARE(translated.quiz[question].correct, source.quiz[question].correct);
+                    QCOMPARE(translated.quiz[question].options.size(), source.quiz[question].options.size());
+                }
+                QVERIFY(translated.quiz.first().prompt != source.quiz.first().prompt);
+            } else {
+                QCOMPARE(translated.quiz.first().prompt, source.quiz.first().prompt);
+            }
+        }
+        QVERIFY2(bundled.isEmpty(), qPrintable(bundled.join(", ")));
+    }
+
     void loadEntireCourse() {
         Course course;
         QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
@@ -420,7 +510,7 @@ fi
     }
 
     void beginnerLessonsIncludeExercises() {
-        const Course course;
+        const Course course(":/lessons", "zh-TW");
         const QStringList beginnerLessons{"00-steps", "01-first-program", "02-variables", "03-types",
                                           "04-decisions", "05-loops", "06-functions", "07-errors",
                                           "08-memory-places", "09-ownership", "10-borrowing", "11-text",
@@ -463,19 +553,24 @@ fi
     void compileExamples_data() {
         QTest::addColumn<QString>("code");
         QTest::addColumn<QString>("expected");
-        Course course;
-        QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
-        for (const auto &lesson : course.lessons())
-            for (qsizetype i = 0; i < lesson.pages.size(); ++i) {
-                const auto &page = lesson.pages[i];
-                const QString name = lesson.id + "/" + QString::number(i + 1);
-                if (!page.code.isEmpty())
-                    QTest::newRow(qPrintable(name)) << page.code << QString(page.shouldFail ? "reject" : "pass");
-                if (!page.starter.isEmpty()) {
-                    QTest::newRow(qPrintable(name + "/solution")) << (page.solution + "\n" + page.check) << QString("pass");
-                    QTest::newRow(qPrintable(name + "/starter")) << (page.starter + "\n" + page.check) << QString("fail");
+        for (const QString &language : {QString("zh-TW"), QString("en")}) {
+            const Course course(":/lessons", language);
+            QVERIFY2(course.error().isEmpty(), qPrintable(course.error()));
+            for (const auto &lesson : course.lessons()) {
+                if (language == "en" && !QFile::exists(":/lessons/en/" + lesson.id + ".md"))
+                    continue;
+                for (qsizetype i = 0; i < lesson.pages.size(); ++i) {
+                    const auto &page = lesson.pages[i];
+                    const QString name = language + "/" + lesson.id + "/" + QString::number(i + 1);
+                    if (!page.code.isEmpty())
+                        QTest::newRow(qPrintable(name)) << page.code << QString(page.shouldFail ? "reject" : "pass");
+                    if (!page.starter.isEmpty()) {
+                        QTest::newRow(qPrintable(name + "/solution")) << (page.solution + "\n" + page.check) << QString("pass");
+                        QTest::newRow(qPrintable(name + "/starter")) << (page.starter + "\n" + page.check) << QString("fail");
+                    }
                 }
             }
+        }
     }
 
     void compileExamples() {

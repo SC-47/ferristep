@@ -16,7 +16,8 @@ QByteArray contents(const QString &path) {
 // A marked blockquote is a reader panel. Keep the Markdown within it intact,
 // including quoted blank lines and any read-only fenced example.
 QVariantList readingBlocks(const QString &markdown) {
-    static const QString marker = QStringLiteral("> ⚠️ 直覺陷阱");
+    static const QString chineseMarker = QStringLiteral("> ⚠️ 直覺陷阱");
+    static const QString englishMarker = QStringLiteral("> ⚠️ Intuition trap");
     QVariantList blocks;
     QStringList lines;
     bool trap = false;
@@ -32,10 +33,10 @@ QVariantList readingBlocks(const QString &markdown) {
             flush();
             trap = false;
         }
-        if (!trap && !fenced && line == marker) {
+        if (!trap && !fenced && (line == chineseMarker || line == englishMarker)) {
             flush();
             trap = true;
-            lines << "**" + marker.mid(2) + "**";
+            lines << "**" + line.mid(2) + "**";
         } else if (trap) {
             lines << line.mid(line.startsWith("> ") ? 2 : 1);
         } else {
@@ -163,9 +164,34 @@ bool parsePage(const QString &source, Page &page) {
     page.after = readingBlocks(after.join('\n'));
     return !page.title.isEmpty() && !body.isEmpty();
 }
+
+bool parseQuiz(const QString &path, QVector<Question> &quiz) {
+    const auto questions = QJsonDocument::fromJson(contents(path)).array();
+    if (questions.size() < 3 || questions.size() > 5)
+        return false;
+    QSet<QString> prompts;
+    for (const auto &entry : questions) {
+        const auto q = entry.toObject();
+        Question question{q.value("prompt").toString(), {}, q.value("correct").toInt(-1),
+                          q.value("explanation").toString()};
+        for (const auto &option : q.value("options").toArray()) {
+            if (option.toString().isEmpty() || question.options.contains(option.toString()))
+                return false;
+            question.options.append(option.toString());
+        }
+        if (question.prompt.isEmpty() || prompts.contains(question.prompt) || question.explanation.isEmpty()
+            || question.correct < 0 || question.correct >= question.options.size()
+            || question.options.size() < 2 || question.options.size() > 4)
+            return false;
+        prompts.insert(question.prompt);
+        quiz.append(question);
+    }
+    return true;
+}
 }
 
-Course::Course(const QString &root) {
+Course::Course(const QString &root, const QString &language) {
+    const bool english = language != "zh-TW";
     QVector<Lesson> parsed;
     QSet<QString> ids;
     const QString index = root + "/index.json";
@@ -184,7 +210,14 @@ Course::Course(const QString &root) {
             return;
         ids.insert(lesson.id);
         const QString base = root + "/" + lesson.id;
+        const QString englishBase = root + "/en/" + lesson.id;
         m_error = base + ".md";
+        if (english && QFile::exists(englishBase + ".md")) {
+            m_error = englishBase + ".md";
+            const QString title = object.value("title_en").toString();
+            if (!title.isEmpty())
+                lesson.title = title;
+        }
         const QString markdown = QString::fromUtf8(contents(m_error)).replace("\r\n", "\n");
         for (const QString &source : splitPages(markdown)) {
             Page page;
@@ -193,25 +226,18 @@ Course::Course(const QString &root) {
             lesson.pages.append(page);
         }
         m_error = base + ".json";
-        const auto questions = QJsonDocument::fromJson(contents(m_error)).array();
-        if (questions.size() < 3 || questions.size() > 5)
+        if (!parseQuiz(m_error, lesson.quiz))
             return;
-        QSet<QString> prompts;
-        for (const auto &entry : questions) {
-            const auto q = entry.toObject();
-            Question question{q.value("prompt").toString(), {}, q.value("correct").toInt(-1),
-                              q.value("explanation").toString()};
-            for (const auto &option : q.value("options").toArray()) {
-                if (option.toString().isEmpty() || question.options.contains(option.toString()))
-                    return;
-                question.options.append(option.toString());
-            }
-            if (question.prompt.isEmpty() || prompts.contains(question.prompt) || question.explanation.isEmpty()
-                || question.correct < 0 || question.correct >= question.options.size()
-                || question.options.size() < 2 || question.options.size() > 4)
+        const QString translatedQuiz = englishBase + ".json";
+        if (english && QFile::exists(translatedQuiz)) {
+            m_error = translatedQuiz;
+            lesson.sourceQuiz = std::move(lesson.quiz);
+            if (!parseQuiz(m_error, lesson.quiz) || lesson.quiz.size() != lesson.sourceQuiz.size())
                 return;
-            prompts.insert(question.prompt);
-            lesson.quiz.append(question);
+            for (qsizetype i = 0; i < lesson.quiz.size(); ++i)
+                if (lesson.quiz[i].correct != lesson.sourceQuiz[i].correct
+                    || lesson.quiz[i].options.size() != lesson.sourceQuiz[i].options.size())
+                    return;
         }
         parsed.append(lesson);
     }

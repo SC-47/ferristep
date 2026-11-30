@@ -281,7 +281,7 @@ private slots:
         QFETCH(QString, retiredId);
         QTemporaryDir dir;
         const QString path = dir.filePath("progress.json");
-        const Course course;
+        const Course course(":/lessons", "zh-TW");
         const int ownership = lessonIndex(course, "09-ownership");
         QVERIFY(ownership >= 0);
         const auto &lesson = course.lessons()[ownership];
@@ -295,7 +295,9 @@ private slots:
                               {"completed", QJsonArray{retiredId, lesson.id}}};
         QVERIFY(write(path, QJsonDocument(old).toJson()));
 
-        Backend reader(dir.path());
+        QVERIFY(write(dir.filePath("language"), "zh-TW\n"));
+        Translator translator(dir.filePath("language"));
+        Backend reader(dir.path(), nullptr, ":/lessons", &translator);
         QVERIFY(reader.progressError().isEmpty());
         QCOMPARE(reader.lesson(), 0);
         QCOMPARE(reader.page(), 0);
@@ -358,7 +360,9 @@ private slots:
 
     void runAndRejectExamplesAsynchronously() {
         QTemporaryDir dir;
-        Backend reader(dir.path());
+        QVERIFY(write(dir.filePath("language"), "zh-TW\n"));
+        Translator translator(dir.filePath("language"));
+        Backend reader(dir.path(), nullptr, ":/lessons", &translator);
         const Course course;
         const int ownership = lessonIndex(course, "09-ownership");
         const int borrowing = lessonIndex(course, "10-borrowing");
@@ -505,6 +509,71 @@ private slots:
         QVERIFY(QDir(dir.path()).mkpath("omarchy"));
         QVERIFY(write(dir.path() + "/omarchy/language", "zh-TW\n"));
         QTRY_COMPARE(translator.translate("Main", "Save"), QString("儲存"));
+    }
+
+    void switchingLanguageKeepsQuizAndExerciseProgress() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkpath("course/en"));
+        const QString root = dir.filePath("course");
+        QVERIFY(write(root + "/index.json", R"([{"id":"demo","title":"中文版","title_en":"English"}])"));
+        const QByteArray exercise = "\n\nTry this.\n\n"
+            "```exercise\nfn demo() { todo!() }\n```\n"
+            "```check\nfn main() { demo(); }\n```\n"
+            "```solution\nfn demo() {}\n```\n";
+        QVERIFY(write(root + "/demo.md", "## 中文頁" + exercise));
+        QVERIFY(write(root + "/en/demo.md", "## English page" + exercise));
+        QVERIFY(write(root + "/demo.json", R"([
+            {"prompt":"一","options":["甲","乙"],"correct":0,"explanation":"甲"},
+            {"prompt":"二","options":["甲","乙"],"correct":1,"explanation":"乙"},
+            {"prompt":"三","options":["甲","乙"],"correct":0,"explanation":"甲"}
+        ])"));
+        QVERIFY(write(root + "/en/demo.json", R"([
+            {"prompt":"One","options":["A","B"],"correct":0,"explanation":"A"},
+            {"prompt":"Two","options":["A","B"],"correct":1,"explanation":"B"},
+            {"prompt":"Three","options":["A","B"],"correct":0,"explanation":"A"}
+        ])"));
+        const QString language = dir.filePath("language");
+        QVERIFY(write(language, "zh-TW\n"));
+        Translator translator(language);
+        Backend reader(dir.filePath("progress"), nullptr, root, &translator);
+        QCOMPARE(reader.titles(), QStringList{"中文版"});
+        const QString draft = "fn demo() { /* draft */ }";
+        reader.setExerciseCode(draft);
+        reader.openPage(reader.readingPages());
+        reader.choose(0);
+        reader.advance();
+        QVERIFY(reader.correct());
+        reader.advance();
+        reader.choose(0);
+        reader.advance();
+        QVERIFY(reader.checked());
+        QVERIFY(!reader.correct());
+
+        QVERIFY(write(language, "en\n"));
+        QTRY_COMPARE(reader.titles(), QStringList{"English"});
+        QCOMPARE(reader.page(), 2);
+        QCOMPARE(reader.question().value("prompt").toString(), QString("Two"));
+        QCOMPARE(reader.selected(), 0);
+        QVERIFY(reader.checked());
+        QVERIFY(!reader.correct());
+        reader.choose(1);
+        reader.advance();
+        reader.advance();
+        reader.choose(0);
+        reader.advance();
+        QCOMPARE(reader.completed(), QStringList{"English"});
+        reader.openPage(0);
+        QCOMPARE(reader.reading().value("title").toString(), QString("English page"));
+        QCOMPARE(reader.exerciseCode(), draft);
+
+        QVERIFY(write(language, "zh-TW\n"));
+        QTRY_COMPARE(reader.titles(), QStringList{"中文版"});
+        QCOMPARE(reader.completed(), QStringList{"中文版"});
+        QCOMPARE(reader.exerciseCode(), draft);
+        Backend reopened(dir.filePath("progress"), nullptr, root, &translator);
+        QCOMPARE(reopened.completed(), QStringList{"中文版"});
+        QCOMPARE(reopened.exerciseCode(), draft);
     }
 
     void translatorPicksPluralForms() {
@@ -697,7 +766,7 @@ private slots:
         QCoreApplication::installTranslator(&translator);
         Theme theme(dir.path());
         QTemporaryDir progress;
-        Backend backend(progress.path());
+        Backend backend(progress.path(), nullptr, ":/lessons", &translator);
 
         QQmlApplicationEngine engine;
         QStringList warnings;

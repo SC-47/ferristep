@@ -1,4 +1,5 @@
 #include "backend.h"
+#include "translator.h"
 
 #include <QDir>
 #include <QFile>
@@ -8,8 +9,16 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
-Backend::Backend(const QString &directory, QObject *parent, const QString &courseRoot)
-    : QObject(parent), m_course(courseRoot), m_directory(directory.isEmpty()
+namespace {
+QString courseLanguage(const Translator *translator) {
+    return translator && translator->language() == "zh-TW" ? QStringLiteral("zh-TW") : QStringLiteral("en");
+}
+}
+
+Backend::Backend(const QString &directory, QObject *parent, const QString &courseRoot,
+                 const Translator *translator)
+    : QObject(parent), m_courseRoot(courseRoot), m_courseLanguage(courseLanguage(translator)),
+      m_course(courseRoot, m_courseLanguage), m_directory(directory.isEmpty()
         ? QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) : directory) {
     if (readProgress(m_progress)) {
         const auto id = m_progress.value("lastLesson").toString();
@@ -29,9 +38,32 @@ Backend::Backend(const QString &directory, QObject *parent, const QString &cours
             return;
         const int lesson = m_runner.lesson();
         const int page = m_runner.page();
-        if (m_course.lessons()[lesson].pages[page].isExercise())
+        if (lesson >= 0 && lesson < m_course.lessons().size() && page >= 0
+            && page < m_course.lessons()[lesson].pages.size()
+            && m_course.lessons()[lesson].pages[page].isExercise())
             saveExerciseChange(lesson, page, "passed", true);
     });
+    if (translator)
+        connect(translator, &Translator::changed, this, [this, translator] {
+            reloadCourse(courseLanguage(translator));
+        });
+}
+
+void Backend::reloadCourse(const QString &language) {
+    if (m_courseLanguage == language)
+        return;
+    m_course = Course(m_courseRoot, language);
+    m_courseLanguage = language;
+    if (m_lesson >= m_course.lessons().size())
+        m_lesson = 0;
+    if (m_page >= readingPages() + questionCount()) {
+        m_page = 0;
+        restoreSelection();
+    }
+    restoreProjectFile();
+    emit courseChanged();
+    emit pageChanged();
+    emit changed();
 }
 
 QStringList Backend::titles() const {
@@ -191,7 +223,7 @@ QVariantMap Backend::question() const {
 }
 
 bool Backend::passed(const Lesson &lesson, const QJsonObject &answers) const {
-    for (const auto &q : lesson.quiz)
+    for (const auto &q : lesson.gradingQuiz())
         if (answers.value(q.prompt).toString() != q.options[q.correct])
             return false;
     return true;
@@ -208,9 +240,11 @@ QStringList Backend::completed() const {
 
 void Backend::restoreSelection() {
     m_selected = -1;
-    if (const auto *q = currentQuestion()) {
-        const auto answers = m_progress.value("answers").toObject().value(m_course.lessons()[m_lesson].id).toObject();
-        m_selected = q->options.indexOf(answers.value(q->prompt).toString());
+    if (currentQuestion()) {
+        const auto &lesson = m_course.lessons()[m_lesson];
+        const auto &q = lesson.gradingQuiz()[m_page - readingPages()];
+        const auto answers = m_progress.value("answers").toObject().value(lesson.id).toObject();
+        m_selected = q.options.indexOf(answers.value(q.prompt).toString());
     }
     m_checked = m_selected >= 0;
 }
@@ -275,8 +309,9 @@ void Backend::advance() {
     }
     const auto &lesson = m_course.lessons()[m_lesson];
     const auto answers = m_progress.value("answers").toObject().value(lesson.id).toObject();
-    for (int i = 0; i < lesson.quiz.size(); ++i) {
-        const auto &q = lesson.quiz[i];
+    const auto &quiz = lesson.gradingQuiz();
+    for (int i = 0; i < quiz.size(); ++i) {
+        const auto &q = quiz[i];
         if (answers.value(q.prompt).toString() != q.options[q.correct]) {
             openPage(readingPages() + i);
             return;
@@ -349,7 +384,7 @@ bool Backend::persist(bool submit) {
     const auto &lesson = m_course.lessons()[m_lesson];
     auto answers = state.value("answers").toObject();
     if (submit) {
-        const auto &q = *currentQuestion();
+        const auto &q = lesson.gradingQuiz()[m_page - readingPages()];
         auto local = answers.value(lesson.id).toObject();
         // Another open window may already have passed this question.
         if (local.value(q.prompt).toString() != q.options[q.correct])

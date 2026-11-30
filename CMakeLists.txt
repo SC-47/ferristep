@@ -38,7 +38,7 @@ foreach(target ferristep_tests course_tests)
   target_compile_definitions(${target} PRIVATE CARGO_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/cargo")
 endforeach()
 
-file(GLOB lesson_files CONFIGURE_DEPENDS lessons/*.md lessons/*.json)
+file(GLOB lesson_files CONFIGURE_DEPENDS lessons/*.md lessons/*.json lessons/en/*.md lessons/en/*.json)
 foreach(target ferristep ferristep_tests course_tests)
   qt_add_resources(${target} ${target}_curriculum PREFIX "/" BASE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${lesson_files})
 endforeach()

@@ -7,11 +7,13 @@
 #include <QObject>
 #include <QVariantMap>
 
+class Translator;
+
 class Backend : public QObject {
     Q_OBJECT
     Q_PROPERTY(Runner *runner READ runner CONSTANT)
-    Q_PROPERTY(QStringList titles READ titles CONSTANT)
-    Q_PROPERTY(QString courseError READ courseError CONSTANT)
+    Q_PROPERTY(QStringList titles READ titles NOTIFY courseChanged)
+    Q_PROPERTY(QString courseError READ courseError NOTIFY courseChanged)
     Q_PROPERTY(QString progressError READ progressError NOTIFY changed)
     Q_PROPERTY(QStringList completed READ completed NOTIFY changed)
     Q_PROPERTY(int lesson READ lesson NOTIFY changed)
@@ -33,7 +35,7 @@ class Backend : public QObject {
 
 public:
     explicit Backend(const QString &directory = {}, QObject *parent = nullptr,
-                     const QString &courseRoot = QStringLiteral(":/lessons"));
+                     const QString &courseRoot = QStringLiteral(":/lessons"), const Translator *translator = nullptr);
     Runner *runner() { return &m_runner; }
     Q_INVOKABLE void runExample();
     QStringList titles() const;
@@ -66,10 +68,12 @@ public:
     Q_INVOKABLE void resetExercise();
 
 signals:
+    void courseChanged();
     void changed();
     void pageChanged();
 
 private:
+    void reloadCourse(const QString &language);
     const Page *currentPage() const;
     const ProjectFile *activeProjectFile() const;
     const Page *currentExercise() const;
@@ -82,6 +86,8 @@ private:
     bool persist(bool submit);
     bool passed(const Lesson &lesson, const QJsonObject &answers) const;
 
+    QString m_courseRoot;
+    QString m_courseLanguage;
     Course m_course;
     Runner m_runner;
     QString m_directory;
