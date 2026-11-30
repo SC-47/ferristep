@@ -300,6 +300,38 @@
     "title": "把可玩的關卡交給測試者"
   },
   {
+    "id": "75-csv-serde",
+    "title": "用 csv 和 serde 讀資料"
+  },
+  {
+    "id": "76-clean-data",
+    "title": "把缺值、重複與亂序整理好"
+  },
+  {
+    "id": "77-polars-groups",
+    "title": "用 Polars 挑欄、篩列和分組"
+  },
+  {
+    "id": "78-balance-statistics",
+    "title": "用統計比較遊戲平衡"
+  },
+  {
+    "id": "79-death-heatmap",
+    "title": "用 plotters 畫圖和死亡熱點"
+  },
+  {
+    "id": "80-jupyter-workflow",
+    "title": "在 evcxr 和 Jupyter 反覆驗證分析"
+  },
+  {
+    "id": "81-moving-averages",
+    "title": "用股價算移動平均和訊號"
+  },
+  {
+    "id": "82-simple-backtest",
+    "title": "做一個能核算的簡單回測"
+  },
+  {
     "id": "19-advanced",
     "title": "進階一瞥：安全介面的背後",
     "previousId": "16-advanced"
