@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You transmog the Orange Dart into a Sugarcane Sword. Which two things should happen in the game?",
+    "options": [
+      "Equip a Sugarcane Sword weapon, then change its attack to 8",
+      "The look field changes, and combat still asks the Orange Dart for the bonus",
+      "The weapon stays put, and combat now asks the Sugarcane Sword look for the bonus"
+    ],
+    "correct": 1,
+    "explanation": "The screen takes the name from the look field. The weapon is still the Orange Dart, and the attack bonus comes from the weapon field."
+  },
+  {
+    "prompt": "The look field is a Box<dyn Appearance>. After you swap in OrangePeelLook, who answers look.label()?",
+    "options": [
+      "The SugarcaneSwordLook that was first put in the field",
+      "Nobody: the look types differ, so label() can't be called",
+      "The OrangePeelLook now in the box"
+    ],
+    "correct": 2,
+    "explanation": "The field's type says the Appearance methods can be used. When the program runs, the part sitting in the field provides the implementation."
+  },
+  {
+    "prompt": "If the field is a Slot<SugarcaneSwordLook>, can you put the Orange Peel Sugarcane Sword straight into item?",
+    "options": [
+      "No, this field's concrete type is fixed as SugarcaneSwordLook",
+      "Yes, as long as both types implement Appearance",
+      "Yes, Slot<T> picks T again every time you put something in"
+    ],
+    "correct": 0,
+    "explanation": "A generic struct's T is decided when the slot is created. To keep different look implementations in the same field, use Box<dyn Appearance>."
+  }
+]
