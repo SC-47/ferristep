@@ -417,7 +417,7 @@ fi
         QVERIFY(QDir(dir.path()).mkdir("en"));
         QVERIFY(write(dir.filePath("index.json"), R"([
             {"id":"reading","title":"中文課名","title_en":"English lesson"},
-            {"id":"quiz","title":"中文測驗"}
+            {"id":"quiz","title":"中文測驗","title_en":"English quiz"}
         ])"));
         const QByteArray quiz = R"([
             {"prompt":"一","options":["甲","乙"],"correct":0,"explanation":"甲"},
@@ -446,7 +446,7 @@ fi
             QCOMPARE(reading.title, chinese ? QString("中文課名") : QString("English lesson"));
             QCOMPARE(reading.pages.first().title, chinese ? QString("中文頁名") : QString("English page"));
             QCOMPARE(reading.quiz.first().prompt, QString("一"));
-            QCOMPARE(quizOnly.title, QString("中文測驗"));
+            QCOMPARE(quizOnly.title, chinese ? QString("中文測驗") : QString("English quiz"));
             QCOMPARE(quizOnly.pages.first().title, QString("中文頁名"));
             QCOMPARE(quizOnly.quiz.first().prompt, chinese ? QString("一") : QString("One"));
             if (!chinese) {
@@ -469,14 +469,14 @@ fi
             const auto &source = chinese.lessons()[i];
             const auto &translated = english.lessons()[i];
             QCOMPARE(translated.id, source.id);
+            // Every lesson has an English title, translated or not yet.
+            QVERIFY(translated.title != source.title);
             if (bundled.removeOne(source.id + ".md")) {
                 // Saved pages and exercises use the same position in both languages.
                 QCOMPARE(translated.pages.size(), source.pages.size());
-                QVERIFY(translated.title != source.title);
                 for (qsizetype page = 0; page < source.pages.size(); ++page)
                     QCOMPARE(translated.pages[page].isExercise(), source.pages[page].isExercise());
             } else {
-                QCOMPARE(translated.title, source.title);
                 QCOMPARE(translated.pages.first().title, source.pages.first().title);
             }
             if (bundled.removeOne(source.id + ".json")) {

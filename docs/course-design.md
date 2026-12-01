@@ -106,7 +106,7 @@
 | 測驗 | `lessons/NN-slug.json` | `lessons/en/NN-slug.json` |
 
 Omarchy 語言為 `zh-TW` 時使用繁體中文原稿，其餘設定優先讀英文。
-若缺英文 Markdown，顯示中文內文與課名。若缺英文測驗，顯示中文題目。
+每課都要有 `title_en`，英文目錄因此先於內文完整。若缺英文 Markdown，顯示中文內文。若缺英文測驗，顯示中文題目。
 兩種檔案各自回退，切換語言會即時更新。
 
 1. 將原稿的 Markdown 和測驗複製到 `lessons/en/`，沿用檔名，並在原本的

@@ -106,250 +106,312 @@
   },
   {
     "id": "21-problem-solving",
-    "title": "解題流程與 Big-O"
+    "title": "解題流程與 Big-O",
+    "title_en": "Solving problems and Big-O"
   },
   {
     "id": "22-hash-table-pairs",
-    "title": "雜湊表找配對和計數"
+    "title": "雜湊表找配對和計數",
+    "title_en": "Find pairs and counts with hash tables"
   },
   {
     "id": "23-two-pointers",
-    "title": "雙指標從兩側縮小範圍"
+    "title": "雙指標從兩側縮小範圍",
+    "title_en": "Two pointers closing in from both ends"
   },
   {
     "id": "24-sliding-window",
-    "title": "滑動視窗看連續一段"
+    "title": "滑動視窗看連續一段",
+    "title_en": "Sliding windows over a run of items"
   },
   {
     "id": "25-stacks",
-    "title": "堆疊記住還沒配對的事"
+    "title": "堆疊記住還沒配對的事",
+    "title_en": "Stacks remember what's still unmatched"
   },
   {
     "id": "26-monotonic-stack",
-    "title": "單調堆疊處理下一個更大的值"
+    "title": "單調堆疊處理下一個更大的值",
+    "title_en": "Monotonic stacks find the next bigger value"
   },
   {
     "id": "27-binary-search",
-    "title": "二分搜尋把範圍砍半"
+    "title": "二分搜尋把範圍砍半",
+    "title_en": "Binary search cuts the range in half"
   },
   {
     "id": "28-recursion",
-    "title": "函式呼叫自己"
+    "title": "函式呼叫自己",
+    "title_en": "Functions that call themselves"
   },
   {
     "id": "29-linked-lists",
-    "title": "鏈結串列逐個交接"
+    "title": "鏈結串列逐個交接",
+    "title_en": "Linked lists pass things along one by one"
   },
   {
     "id": "30-tree-traversals",
-    "title": "樹、深度優先和廣度優先"
+    "title": "樹、深度優先和廣度優先",
+    "title_en": "Trees, depth-first and breadth-first"
   },
   {
     "id": "31-trie",
-    "title": "Trie 用共同開頭找詞"
+    "title": "Trie 用共同開頭找詞",
+    "title_en": "Tries find words by shared beginnings"
   },
   {
     "id": "32-heaps",
-    "title": "堆積每次先取優先項目"
+    "title": "堆積每次先取優先項目",
+    "title_en": "Heaps always give the top priority first"
   },
   {
     "id": "33-backtracking",
-    "title": "回溯：試一條路，再把選擇撤回"
+    "title": "回溯：試一條路，再把選擇撤回",
+    "title_en": "Backtracking: try a path, then undo the choice"
   },
   {
     "id": "34-graph-search",
-    "title": "圖、格子擴散與最短步數"
+    "title": "圖、格子擴散與最短步數",
+    "title_en": "Graphs, grid flood fill and fewest steps"
   },
   {
     "id": "35-topological-sort",
-    "title": "拓撲排序排出技能前置順序"
+    "title": "拓撲排序排出技能前置順序",
+    "title_en": "Topological sort orders skill prerequisites"
   },
   {
     "id": "36-union-find",
-    "title": "並查集記住哪些區域已連通"
+    "title": "並查集記住哪些區域已連通",
+    "title_en": "Union-find remembers which areas connect"
   },
   {
     "id": "37-dijkstra",
-    "title": "Dijkstra 找總花費最少的路"
+    "title": "Dijkstra 找總花費最少的路",
+    "title_en": "Dijkstra finds the cheapest path"
   },
   {
     "id": "38-one-dimensional-dp",
-    "title": "一維動態規劃記下小答案"
+    "title": "一維動態規劃記下小答案",
+    "title_en": "1D dynamic programming saves small answers"
   },
   {
     "id": "39-two-dimensional-dp",
-    "title": "二維動態規劃同時記兩件事"
+    "title": "二維動態規劃同時記兩件事",
+    "title_en": "2D dynamic programming tracks two things"
   },
   {
     "id": "40-greedy",
-    "title": "貪婪：先證明這一步值得選"
+    "title": "貪婪：先證明這一步值得選",
+    "title_en": "Greedy: prove this step is worth taking"
   },
   {
     "id": "41-intervals",
-    "title": "區間合併與排程"
+    "title": "區間合併與排程",
+    "title_en": "Merging intervals and scheduling"
   },
   {
     "id": "42-bit-flags",
-    "title": "用位元記錄開關"
+    "title": "用位元記錄開關",
+    "title_en": "Bit flags for on/off switches"
   },
   {
     "id": "43-cargo",
-    "title": "讓 Cargo 管理專案"
+    "title": "讓 Cargo 管理專案",
+    "title_en": "Let Cargo manage the project"
   },
   {
     "id": "44-modules",
-    "title": "用模組分檔和管理公開項目"
+    "title": "用模組分檔和管理公開項目",
+    "title_en": "Split files and public items with modules"
   },
   {
     "id": "45-crate-docs",
-    "title": "讀文件、選套件"
+    "title": "讀文件、選套件",
+    "title_en": "Read the docs, pick a crate"
   },
   {
     "id": "46-balance-tests",
-    "title": "用測試守住數值平衡"
+    "title": "用測試守住數值平衡",
+    "title_en": "Guard game balance with tests"
   },
   {
     "id": "47-reproduce-bugs",
-    "title": "把錯誤縮小到能重現"
+    "title": "把錯誤縮小到能重現",
+    "title_en": "Shrink a bug until it reproduces"
   },
   {
     "id": "48-save-load",
-    "title": "把進度存下來再讀回"
+    "title": "把進度存下來再讀回",
+    "title_en": "Save progress and load it back"
   },
   {
     "id": "49-git-history",
-    "title": "用 Git 留下可回查的改動"
+    "title": "用 Git 留下可回查的改動",
+    "title_en": "Keep a traceable history with Git"
   },
   {
     "id": "50-ai-review",
-    "title": "和 AI 一起寫 Rust"
+    "title": "和 AI 一起寫 Rust",
+    "title_en": "Writing Rust together with AI"
   },
   {
     "id": "51-traits",
-    "title": "用 trait 約定能做什麼"
+    "title": "用 trait 約定能做什麼",
+    "title_en": "Traits promise what a type can do"
   },
   {
     "id": "52-generics",
-    "title": "用泛型重用同一套步驟"
+    "title": "用泛型重用同一套步驟",
+    "title_en": "Reuse the same steps with generics"
   },
   {
     "id": "53-lifetimes",
-    "title": "生命週期：借回來的東西能用多久"
+    "title": "生命週期：借回來的東西能用多久",
+    "title_en": "Lifetimes: how long a borrow can be used"
   },
   {
     "id": "54-smart-pointers",
-    "title": "何時獨有、共用或需要時再改"
+    "title": "何時獨有、共用或需要時再改",
+    "title_en": "Owned, shared, or changed when needed"
   },
   {
     "id": "55-transmog",
-    "title": "把外觀和加成組起來"
+    "title": "把外觀和加成組起來",
+    "title_en": "Transmog"
   },
   {
     "id": "56-new-parts",
-    "title": "用新部件驗證介面"
+    "title": "用新部件驗證介面",
+    "title_en": "Test the interface with new parts"
   },
   {
     "id": "57-threads",
-    "title": "用執行緒分工作"
+    "title": "用執行緒分工作",
+    "title_en": "Split work across threads"
   },
   {
     "id": "58-channels",
-    "title": "用通道交接結果"
+    "title": "用通道交接結果",
+    "title_en": "Hand off results through channels"
   },
   {
     "id": "59-shared-data",
-    "title": "共用資料與資料競爭"
+    "title": "共用資料與資料競爭",
+    "title_en": "Shared data and data races"
   },
   {
     "id": "60-async",
-    "title": "用 async 表示等得起的工作"
+    "title": "用 async 表示等得起的工作",
+    "title_en": "Async for work worth waiting on"
   },
   {
     "id": "61-game-loop",
-    "title": "安排不被等待卡住的遊戲更新"
+    "title": "安排不被等待卡住的遊戲更新",
+    "title_en": "A game loop that never stalls on waiting"
   },
   {
     "id": "62-background-work",
-    "title": "切換關卡時收好背景工作"
+    "title": "切換關卡時收好背景工作",
+    "title_en": "Tidy up background work between levels"
   },
   {
     "id": "63-first-window",
-    "title": "開窗、更新、畫出第一個畫面"
+    "title": "開窗、更新、畫出第一個畫面",
+    "title_en": "Open a window, update, draw the first frame"
   },
   {
     "id": "64-fixed-timestep",
-    "title": "固定時間步長，讓快慢機器走一樣遠"
+    "title": "固定時間步長，讓快慢機器走一樣遠",
+    "title_en": "A fixed timestep so fast and slow machines match"
   },
   {
     "id": "65-input-actions",
-    "title": "把按鍵和手把對應到動作"
+    "title": "把按鍵和手把對應到動作",
+    "title_en": "Map keys and gamepads to actions"
   },
   {
     "id": "66-integer-scaling",
-    "title": "畫角色小圖，整數倍放大"
+    "title": "畫角色小圖，整數倍放大",
+    "title_en": "Draw a small sprite, scale by whole numbers"
   },
   {
     "id": "67-platform-collision",
-    "title": "讓角色踩在平台上"
+    "title": "讓角色踩在平台上",
+    "title_en": "Let the character stand on platforms"
   },
   {
     "id": "68-respawn-state",
-    "title": "用狀態機處理死亡與復活"
+    "title": "用狀態機處理死亡與復活",
+    "title_en": "A state machine for death and respawn"
   },
   {
     "id": "69-attraction-skills",
-    "title": "磁力、光線吸引與技能組合"
+    "title": "磁力、光線吸引與技能組合",
+    "title_en": "Magnets, light lures and skill combos"
   },
   {
     "id": "70-save-paths",
-    "title": "在三個系統找到存檔位置"
+    "title": "在三個系統找到存檔位置",
+    "title_en": "Find save locations on three systems"
   },
   {
     "id": "71-bundled-fonts",
-    "title": "隨遊戲打包中文字型"
+    "title": "隨遊戲打包中文字型",
+    "title_en": "Bundle a CJK font with the game"
   },
   {
     "id": "72-release-packages",
-    "title": "為 Linux、macOS、Windows 準備發佈檔"
+    "title": "為 Linux、macOS、Windows 準備發佈檔",
+    "title_en": "Release builds for Linux, macOS and Windows"
   },
   {
     "id": "73-ci-matrix",
-    "title": "用 GitHub Actions 同時檢查三個平台"
+    "title": "用 GitHub Actions 同時檢查三個平台",
+    "title_en": "Check three platforms with GitHub Actions"
   },
   {
     "id": "74-playtest-handoff",
-    "title": "把可玩的關卡交給測試者"
+    "title": "把可玩的關卡交給測試者",
+    "title_en": "Hand a playable level to testers"
   },
   {
     "id": "75-csv-serde",
-    "title": "用 csv 和 serde 讀資料"
+    "title": "用 csv 和 serde 讀資料",
+    "title_en": "Read data with csv and serde"
   },
   {
     "id": "76-clean-data",
-    "title": "把缺值、重複與亂序整理好"
+    "title": "把缺值、重複與亂序整理好",
+    "title_en": "Clean up gaps, duplicates and disorder"
   },
   {
     "id": "77-polars-groups",
-    "title": "用 Polars 挑欄、篩列和分組"
+    "title": "用 Polars 挑欄、篩列和分組",
+    "title_en": "Pick columns, filter rows and group with Polars"
   },
   {
     "id": "78-balance-statistics",
-    "title": "用統計比較遊戲平衡"
+    "title": "用統計比較遊戲平衡",
+    "title_en": "Compare game balance with statistics"
   },
   {
     "id": "79-death-heatmap",
-    "title": "用 plotters 畫圖和死亡熱點"
+    "title": "用 plotters 畫圖和死亡熱點",
+    "title_en": "Charts and death heatmaps with plotters"
   },
   {
     "id": "80-jupyter-workflow",
-    "title": "在 evcxr 和 Jupyter 反覆驗證分析"
+    "title": "在 evcxr 和 Jupyter 反覆驗證分析",
+    "title_en": "Iterate on analysis with evcxr and Jupyter"
   },
   {
     "id": "81-moving-averages",
-    "title": "用股價算移動平均和訊號"
+    "title": "用股價算移動平均和訊號",
+    "title_en": "Moving averages and signals from stock prices"
   },
   {
     "id": "82-simple-backtest",
-    "title": "做一個能核算的簡單回測"
+    "title": "做一個能核算的簡單回測",
+    "title_en": "A simple backtest you can audit"
   }
 ]

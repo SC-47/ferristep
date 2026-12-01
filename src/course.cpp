@@ -212,11 +212,13 @@ Course::Course(const QString &root, const QString &language) {
         const QString base = root + "/" + lesson.id;
         const QString englishBase = root + "/en/" + lesson.id;
         m_error = base + ".md";
-        if (english && QFile::exists(englishBase + ".md")) {
-            m_error = englishBase + ".md";
-            const QString title = object.value("title_en").toString();
-            if (!title.isEmpty())
+        // The outline is translated ahead of the lessons, so an English
+        // title shows even while the lesson text still falls back.
+        if (english) {
+            if (const QString title = object.value("title_en").toString(); !title.isEmpty())
                 lesson.title = title;
+            if (QFile::exists(englishBase + ".md"))
+                m_error = englishBase + ".md";
         }
         const QString markdown = QString::fromUtf8(contents(m_error)).replace("\r\n", "\n");
         for (const QString &source : splitPages(markdown)) {
