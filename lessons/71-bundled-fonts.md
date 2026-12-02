@@ -1,6 +1,6 @@
 ## 先選可隨遊戲交付的字型
 
-**字型**是一套文字外觀，**字形**是其中某個字的圖樣。存進對話的「龜」是字元，字型提供它在畫面上長什麼樣。卡比巴拉的對話、武器名「橘之鏢」以及「復活倒數：3 秒！」都要看得清楚。
+**字型**是一套文字外觀，**字形**是其中某個字的圖樣。存進對話的「龜」是字元，字型提供它在畫面上長什麼樣。卡比巴拉的對話、武器名「橘之鏢」以及「重生倒數：3 秒！」都要看得清楚。
 
 先列出遊戲實際會顯示的字，連數字和全形標點一起列。開發時可用 Noto Sans CJK TC 的 Regular 字重。這個版本採用 SIL Open Font License 1.1，允許和遊戲一起發佈，也要求保留版權聲明與授權文字。把下載附帶的原文留在 `OFL.txt`，一起交付。
 
@@ -39,7 +39,7 @@ async fn main() {
                     color: BLACK,
                     ..Default::default()
                 });
-                draw_text_ex("溫泉旗已啟用。復活倒數：3 秒！", 20.0, 76.0, TextParams {
+                draw_text_ex("溫泉旗已啟用。重生倒數：3 秒！", 20.0, 76.0, TextParams {
                     font: Some(font),
                     font_size: 24,
                     color: BLACK,
@@ -71,7 +71,7 @@ async fn main() {
 use std::collections::BTreeSet;
 
 fn main() {
-    let lines = ["橘之鏢 1 把", "復活倒數：3 秒！"];
+    let lines = ["橘之鏢 1 把", "重生倒數：3 秒！"];
     let mut needed = BTreeSet::new();
     for line in lines {
         for ch in line.chars() {

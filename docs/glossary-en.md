@@ -45,7 +45,7 @@ and capitalization when a name appears as a string in an exercise.
 | 湯石 | Hot Stone | Upgrade material (weight 4) |
 | 磁力 | Magnet | Level effect |
 | 光線吸引 | Light Pull | Level effect |
-| 復活點 | Respawn Point | Place |
+| 重生點 | Respawn Point | Place |
 | 卡比巴拉的溫泉遠征 | Capybara's Hot-Spring Expedition | Game title string (lessons 43-44 opening) |
 | 橘子小徑 | Orange Trail | Place name string (lesson 43) |
 | 慢慢芒草結 | Slow Reed Knot | Gear (charm) |

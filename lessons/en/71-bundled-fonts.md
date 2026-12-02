@@ -1,6 +1,6 @@
 ## Pick a font you can ship with the game
 
-A **font** is a set of text styles, and a **glyph** is the picture of one character in that font. The character “龜” (turtle) saved in dialogue is just data. The font decides what it looks like on screen. Your game might show Chinese text, such as Capybara's dialogue, the weapon name “橘之鏢” (Orange Dart), and “復活倒數：3 秒！” (“Revive countdown: 3 seconds!”). Any game that shows non-Latin text like this needs a font that includes those characters, and it should travel with the game.
+A **font** is a set of text styles, and a **glyph** is the picture of one character in that font. The character “龜” (turtle) saved in dialogue is just data. The font decides what it looks like on screen. Your game might show Chinese text, such as Capybara's dialogue, the weapon name “橘之鏢” (Orange Dart), and “重生倒數：3 秒！” (“Revive countdown: 3 seconds!”). Any game that shows non-Latin text like this needs a font that includes those characters, and it should travel with the game.
 
 First list the characters your game really shows, including digits and full-width punctuation. For development, you can use the Regular weight of Noto Sans CJK TC. This font uses the SIL Open Font License 1.1, which allows shipping it with a game. It also requires you to keep the copyright notice and the license text. Keep the original text that comes with the download in `OFL.txt` and ship it along.
 
@@ -41,7 +41,7 @@ async fn main() {
                     ..Default::default()
                 });
                 // "Hot-spring flag activated. Revive countdown: 3 seconds!"
-                draw_text_ex("溫泉旗已啟用。復活倒數：3 秒！", 20.0, 76.0, TextParams {
+                draw_text_ex("溫泉旗已啟用。重生倒數：3 秒！", 20.0, 76.0, TextParams {
                     font: Some(font),
                     font_size: 24,
                     color: BLACK,
@@ -74,7 +74,7 @@ use std::collections::BTreeSet;
 
 fn main() {
     // "1 Orange Dart" and "Revive countdown: 3 seconds!"
-    let lines = ["橘之鏢 1 把", "復活倒數：3 秒！"];
+    let lines = ["橘之鏢 1 把", "重生倒數：3 秒！"];
     let mut needed = BTreeSet::new();
     for line in lines {
         for ch in line.chars() {

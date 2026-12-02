@@ -2,12 +2,12 @@
   {
     "prompt": "state 原本是 Jumping，現在指定成 State::Reviving(3)。這格存著什麼？",
     "options": [
-      "同時存著跳躍和復活中",
+      "同時存著跳躍和重生中",
       "只存數字 3",
-      "復活中，還帶著秒數 3"
+      "重生中，還帶著秒數 3"
     ],
     "correct": 2,
-    "explanation": "一個列舉值只選一種變體。復活中本身還帶有秒數。"
+    "explanation": "一個列舉值只選一種變體。重生中本身還帶有秒數。"
   },
   {
     "prompt": "match 漏掉 Dead，這次拿來比對的值恰好是 Standing。執行前會發生什麼？",

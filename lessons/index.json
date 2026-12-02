@@ -341,7 +341,7 @@
   },
   {
     "id": "68-respawn-state",
-    "title": "用狀態機處理死亡與復活",
+    "title": "用狀態機處理死亡與重生",
     "title_en": "A state machine for death and respawn"
   },
   {
