@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "flags starts as 010. You OR it twice with the Magnet mask 001. What's the result?",
+    "options": [
+      "010",
+      "011",
+      "100"
+    ],
+    "correct": 1,
+    "explanation": "Each OR sets the rightmost place to 1 and leaves the other bits alone. Bitwise operations don't carry."
+  },
+  {
+    "prompt": "flags is 111. How do you turn off only Light Pull (010)?",
+    "options": [
+      "AND with the mask 010",
+      "OR with the mask 010",
+      "AND with the mask 010 flipped bit by bit"
+    ],
+    "correct": 2,
+    "explanation": "After flipping, the right three places are 101. ANDing keeps the other two places as they were and zeroes only the middle one."
+  },
+  {
+    "prompt": "XOR reads in 4, 7, 4, 2, 7 in order. Which number is left at the end?",
+    "options": [
+      "2",
+      "4",
+      "7"
+    ],
+    "correct": 0,
+    "explanation": "The two 4s cancel and the two 7s cancel, leaving only the 2 that appears alone."
+  },
+  {
+    "prompt": "In the level planner, if the number of skills and the number of prerequisites both double, roughly how does the work for topological sort change?",
+    "options": [
+      "About four times, because both numbers doubled",
+      "About twice, because each node and arrow is handled a fixed number of times",
+      "It stays the same, because it only uses one queue"
+    ],
+    "correct": 1,
+    "explanation": "The work for topological sort grows with the total number of nodes and arrows. If both double, the total work roughly doubles."
+  },
+  {
+    "prompt": "In the planner's gear table, only the weight limit doubles and the number of candidate pieces stays the same. Roughly how does the extra space change?",
+    "options": [
+      "It stays the same",
+      "About four times",
+      "About twice"
+    ],
+    "correct": 2,
+    "explanation": "The number of rows, set by the number of pieces, stays the same, and the number of columns, set by the capacity, roughly doubles, so the whole table takes about twice the space."
+  }
+]

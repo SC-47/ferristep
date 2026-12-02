@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Orange Soak Circle requires Orange Toss and Soak Shield first. You've just learned Orange Toss but not Soak Shield. Can Orange Soak Circle join the queue?",
+    "options": [
+      "Yes, meeting any one prerequisite is enough",
+      "Yes, because you've already seen one of its arrows",
+      "Not yet, it still has one unmet prerequisite"
+    ],
+    "correct": 2,
+    "explanation": "Only when both prerequisites are done does the unmet count drop to 0, and then it's Orange Soak Circle's turn."
+  },
+  {
+    "prompt": "You can learn Orange Toss and Soak Shield at the same time, and neither is a prerequisite of the other. Which one must come first?",
+    "options": [
+      "Both orders are valid",
+      "Orange Toss has to come first",
+      "Soak Shield has to come first"
+    ],
+    "correct": 0,
+    "explanation": "A valid order only needs the start of every prerequisite arrow to come before its end. These two moves can swap places."
+  },
+  {
+    "prompt": "You make Orange Soak Circle a prerequisite of Orange Balance. You can still learn Lazy Fishing, but afterward the queue is empty and the other four moves haven't been ordered. What happened?",
+    "options": [
+      "All the skills have been ordered",
+      "The prerequisites form a cycle, so the remaining skills can't all be ordered",
+      "Putting Lazy Fishing back in the queue would unlock Orange Balance"
+    ],
+    "correct": 1,
+    "explanation": "Orange Balance waits for Orange Soak Circle, and Orange Soak Circle waits for Orange Balance through Orange Toss and Soak Shield. The independent Lazy Fishing can be learned, but the cycle is still there."
+  },
+  {
+    "prompt": "The input pair (0, 2) means Orange Balance 0 is a prerequisite of Soak Shield 2. What gets updated when you build the tables?",
+    "options": [
+      "Add 0 to unlocks[2] and add 1 to missing[0]",
+      "Add 2 to unlocks[0] and add 1 to missing[2]",
+      "Add 2 to unlocks[0] and add 1 to missing[0]"
+    ],
+    "correct": 1,
+    "explanation": "The arrow goes from 0 to 2. The unlock list is written at the start of the arrow, and the unmet count goes on the end."
+  }
+]

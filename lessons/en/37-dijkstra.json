@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Going straight takes 8 seconds. The detour takes 2 seconds first, then 3 more. How many seconds should you record?",
+    "options": [
+      "8, because it's only one leg",
+      "3, looking at just the last leg of the detour",
+      "5, adding up the two legs of the detour"
+    ],
+    "correct": 2,
+    "explanation": "What you compare is the total cost of the whole route. The two legs add up to 5, which is less than 8 for going straight."
+  },
+  {
+    "prompt": "The heap gives you (8, 2), but the time table already says place 2 takes only 5 seconds. What do you do next?",
+    "options": [
+      "Skip this stale entry",
+      "Change place 2 back to 8 seconds",
+      "Use the 8 seconds to extend all its outgoing roads again"
+    ],
+    "correct": 0,
+    "explanation": "The time you took out differs from the best time in the table. The cheaper entry was already handled earlier, so this one doesn't need to go any further."
+  },
+  {
+    "prompt": "The shortest times for the places are 0, 2, and 5, and one more place is still None. What should problem 743 return?",
+    "options": [
+      "5",
+      "-1",
+      "7"
+    ],
+    "correct": 1,
+    "explanation": "If even one place never receives the signal, you can't wait for everyone to receive it. Only when everything is reachable do you take the maximum."
+  }
+]

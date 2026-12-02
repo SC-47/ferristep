@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The main hand holds 2 and the off-hand holds 5. When the recursion returns to the off-hand level, what should happen?",
+    "options": [
+      "Remove 5 and mark it as free again, keeping 2 in the main hand",
+      "Remove both 2 and 5, then try the off-hand from an empty path",
+      "Keep 5, because the list restores itself when the borrow ends"
+    ],
+    "correct": 0,
+    "explanation": "Back at the off-hand level, you only take back the 5 chosen at this level. The main-hand level takes back the 2 later."
+  },
+  {
+    "prompt": "You remove the last item from path, but used still treats that item as taken. What happens?",
+    "options": [
+      "The next recursive call works out used from path automatically",
+      "Later branches may miss an item that should have been available",
+      "Later branches will always place it twice"
+    ],
+    "correct": 1,
+    "explanation": "path and used are separate lists. If an old in-use record stays behind, the program skips that item."
+  },
+  {
+    "prompt": "The backpack has 4 different items. How many ordered outfits can fill both slots?",
+    "options": [
+      "6",
+      "16",
+      "12"
+    ],
+    "correct": 2,
+    "explanation": "The main hand has 4 choices and the off-hand has 3 left, so there are 4 × 3."
+  }
+]

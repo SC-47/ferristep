@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Two spans are 1 to 3 and 3 to 6. How do you handle them as closed-interval Warm Soaks, or as half-open bookings?",
+    "options": [
+      "Both count as overlapping",
+      "The Warm Soaks merge, and both bookings can be kept",
+      "Both can stay separate"
+    ],
+    "correct": 1,
+    "explanation": "The Warm Soak is active at second 3 in both spans. The first booking is released at second 3, so the next one can follow it."
+  },
+  {
+    "prompt": "You've merged up to [1, 7], and the next span is [3, 4]. What's left after merging?",
+    "options": [
+      "[1, 7]",
+      "[1, 4]",
+      "[3, 7]"
+    ],
+    "correct": 0,
+    "explanation": "The start times are already sorted, and the new span lies inside the old one. Keeping the later end, 7, preserves the whole span."
+  },
+  {
+    "prompt": "You want to keep as many half-open bookings as possible. Right now [1, 7), [2, 4), and [4, 6) are all available. Which do you keep first?",
+    "options": [
+      "[1, 7), because it starts earliest",
+      "[4, 6), because it starts last",
+      "[2, 4), because it ends earliest"
+    ],
+    "correct": 2,
+    "explanation": "Ending early leaves the most choices that can follow. After picking [2, 4), you can still keep [4, 6)."
+  }
+]

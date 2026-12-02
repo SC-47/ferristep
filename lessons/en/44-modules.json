@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "src/player.rs exists, but main.rs doesn't declare a player module. How do you connect it?",
+    "options": [
+      "Write mod player; in main.rs",
+      "Only write use player::Player; in main.rs",
+      "Run cargo run and it connects every file automatically"
+    ],
+    "correct": 0,
+    "explanation": "mod declares where a module gets connected in. use can only bring in a name after the path exists."
+  },
+  {
+    "prompt": "Player is declared pub, but hp isn't. How can main read the health?",
+    "options": [
+      "Write capybara.hp directly, since Player is public",
+      "Through the public capybara.hp() method",
+      "Write use player::Player in main and you can read the field directly"
+    ],
+    "correct": 1,
+    "explanation": "The struct, its fields, and its methods each have their own visibility. A public method can read a private field from inside the player module."
+  },
+  {
+    "prompt": "You already wrote use player::Player. Why does take_hit still need to be public?",
+    "options": [
+      "use already made the methods public too, so the cause must be elsewhere",
+      "Only renaming the file opens up the methods",
+      "use only brings in the name, and the place that calls the method still needs permission to use it"
+    ],
+    "correct": 2,
+    "explanation": "A short name saves you from writing the path, but it doesn't change an item's visibility."
+  }
+]

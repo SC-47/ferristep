@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You open 0 ↔ 1 and 2 ↔ 3, then open 0 ↔ 2. You never opened 1 ↔ 3 directly. Are those two respawn points connected?",
+    "options": [
+      "No, the 1 ↔ 3 door has to be opened",
+      "Yes, following the links leads to the same representative",
+      "Only after you compress the link from 3"
+    ],
+    "correct": 1,
+    "explanation": "Once the two groups merge into one, 1 and 3 find the same representative. Compression only saves a few steps on the next lookup."
+  },
+  {
+    "prompt": "In parent you have 3 → 2 → 0, and 0 points to itself. After you find the representative of 3 and compress, who does 3 point to?",
+    "options": [
+      "0",
+      "2",
+      "3"
+    ],
+    "correct": 0,
+    "explanation": "0 is the representative. When you write back along the old path, both 3 and 2 point directly to 0."
+  },
+  {
+    "prompt": "The group with representative 4 has 2 positions, and the group with representative 1 has 5. When a door joins the two groups, which link should change?",
+    "options": [
+      "Make the two ends of the door point at each other",
+      "Make 1 point to 4",
+      "Make 4 point to 1"
+    ],
+    "correct": 2,
+    "explanation": "Attach the smaller group's root under the larger group's root. The new group has 7 positions and the representative is still 1."
+  }
+]

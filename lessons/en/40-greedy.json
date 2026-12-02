@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "In the list [2, 3, 0, 1, 0], what happens if the first jump goes as far as possible?",
+    "options": [
+      "You get stuck at index 2, but jumping to 1 first reaches the end",
+      "You reach index 2, then jump two tiles to the end",
+      "As long as the first jump is the farthest, you can always get there"
+    ],
+    "correct": 0,
+    "explanation": "Index 2 has a jump distance of 0. Index 1 has a jump distance of 3, enough to reach the end at index 4."
+  },
+  {
+    "prompt": "In the list [1, 0, 5, 0], when you sweep to index 2, farthest is still 1. Can you update it with 5?",
+    "options": [
+      "Yes, because 5 is big",
+      "Yes, because the end comes after 2",
+      "No, index 2 is already outside the reachable range"
+    ],
+    "correct": 2,
+    "explanation": "You can only jump from platforms you can reach. Once you hit the first index outside the range, the later platforms can't provide any jump distance either."
+  },
+  {
+    "prompt": "You know 0 through 3 are all reachable. From reachable index 2 you can jump at most as far as 6. Why can you say 0 through 6 are all reachable?",
+    "options": [
+      "Because you can jump back from 6",
+      "Because from 2 you can choose to jump 1, 2, 3, or 4 tiles, and that connects with the original range",
+      "Because a farthest of 6 lets you skip every position in between"
+    ],
+    "correct": 1,
+    "explanation": "The distances you can choose run continuously from 1 up to the limit, and every tile can be a landing spot, so one farthest index can stand for the whole stretch."
+  }
+]

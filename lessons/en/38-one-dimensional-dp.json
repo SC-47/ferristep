@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "What goes in ways[0] when counting hops, and what goes in best[0] when making up a weight?",
+    "options": [
+      "Both cells are None",
+      "ways[0] is 0 and best[0] is Some(1)",
+      "ways[0] is 1 and best[0] is Some(0)"
+    ],
+    "correct": 2,
+    "explanation": "Staying on step 0 counts as one way to hop. Weight 0 needs 0 pieces of material. The two cells answer different questions."
+  },
+  {
+    "prompt": "The materials weigh 1, 3, and 4. When working out best[6], if the last piece weighs 3, which cell do you read first?",
+    "options": [
+      "best[3]",
+      "best[6]",
+      "best[9]"
+    ],
+    "correct": 0,
+    "explanation": "The earlier materials must add up to 6 minus 3, which is 3. If that cell has an answer, add this last piece to it."
+  },
+  {
+    "prompt": "If the only materials weigh 2 and 4, what should best[3] hold?",
+    "options": [
+      "Some(0)",
+      "None",
+      "Some(2)"
+    ],
+    "correct": 1,
+    "explanation": "Every piece has an even weight, so no combination makes 3. Some(0) is reserved for weight 0, which needs zero pieces."
+  }
+]

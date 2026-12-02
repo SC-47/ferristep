@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Two grass tiles touch only at a diagonal. If you run Flood Fill from one of them, do you need to mark the other?",
+    "options": [
+      "Yes, the same color always counts as connected",
+      "Not unless there is a path of matching ground through up, down, left, or right steps",
+      "Yes, because DFS is allowed to cut across diagonals"
+    ],
+    "correct": 1,
+    "explanation": "In this lesson, neighbors only count up, down, left, and right. To reach the diagonal tile, there has to be some other walkable path."
+  },
+  {
+    "prompt": "Four tiles form a loop. Which approach avoids walking it again and again?",
+    "options": [
+      "Remember only the previous tile",
+      "Stop once you reach the third tile",
+      "Record each tile the first time you discover it, and skip tiles already discovered"
+    ],
+    "correct": 2,
+    "explanation": "Going around a loop can lead back to a tile you left a few steps ago. Keeping every discovered tile is what stops the repeat."
+  },
+  {
+    "prompt": "The Grass Imp uses DFS, goes around the bottom, and finds a 6-step path. BFS finds a 4-step path. When every step costs the same, which one is the shortest number of steps?",
+    "options": [
+      "4, because BFS explores the tiles with fewer steps first",
+      "6, because DFS found the player first",
+      "Either one, since the first path to the player is the shortest"
+    ],
+    "correct": 0,
+    "explanation": "BFS spreads out in order of step count, so the first time it finds the player's tile it already has the fewest steps."
+  },
+  {
+    "prompt": "A tile can be reached from two neighbors. When should you record its distance so it doesn't get queued twice?",
+    "options": [
+      "Right before taking it out of the queue",
+      "The first time you discover it, before putting it in the queue",
+      "After the goal is found, filling in all distances at once"
+    ],
+    "correct": 1,
+    "explanation": "If you record the distance before queueing, the other neighbor sees that it already has a distance and skips it."
+  }
+]

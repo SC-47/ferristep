@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "In a terminal, which command creates a new project you can run?",
+    "options": [
+      "cargo check",
+      "cargo new --bin capybara_game",
+      "cargo run"
+    ],
+    "correct": 1,
+    "explanation": "cargo new creates the project files. --bin tells Cargo to set up the entry point for a runnable program."
+  },
+  {
+    "prompt": "Where do you look to see this project's Rust language edition and its program entry point?",
+    "options": [
+      "Both are inside the main function",
+      "The edition is in src/main.rs and the entry point is in Cargo.toml",
+      "The edition is in Cargo.toml and the entry point is in src/main.rs"
+    ],
+    "correct": 2,
+    "explanation": "Cargo reads the edition from the settings. A runnable program starts from main in src/main.rs."
+  },
+  {
+    "prompt": "cargo check succeeded. To see the opening text with your own eyes, what should you run?",
+    "options": [
+      "cargo run",
+      "cargo check again",
+      "cargo new"
+    ],
+    "correct": 0,
+    "explanation": "cargo run builds and runs the program, so you can see the output of println!."
+  },
+  {
+    "prompt": "You want the screen to show \"Orange Trail\". What needs to change?",
+    "options": [
+      "Only the name in Cargo.toml",
+      "The text the program passes to the opening",
+      "The settings file and the opening text must both change to the same thing"
+    ],
+    "correct": 1,
+    "explanation": "What shows on screen is the text the program gives. The name in the Cargo settings is used by the project tools."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You're working out best[3][6]. The third piece weighs 3 and has 5 defense. Which cell is the candidate for taking it computed from?",
+    "options": [
+      "Add 5 to best[3][3]",
+      "Add 5 to best[2][3]",
+      "Add 5 to best[2][6]"
+    ],
+    "correct": 1,
+    "explanation": "Look in the previous row, which only considers the first 2 pieces, and subtract 3 from the capacity. If you skip it, read best[2][6]."
+  },
+  {
+    "prompt": "The Towel Cape weighs 5 with 8 defense, the Soakgrass Ring weighs 2 with 4 defense, and the Ice Bath Hat weighs 3 with 5 defense. With capacity 6, how much does the best combination weigh?",
+    "options": [
+      "5, carrying the Soakgrass Ring and the Ice Bath Hat",
+      "6, it has to fill the limit",
+      "3, carrying only the Ice Bath Hat"
+    ],
+    "correct": 0,
+    "explanation": "The Soakgrass Ring plus the Ice Bath Hat weigh 5 with 9 defense, the best within the limit. The weight rule is at most 6."
+  },
+  {
+    "prompt": "You're using the whole gear table. With many pieces of gear, if both the number of pieces and the capacity roughly double, about how many times bigger does the table get?",
+    "options": [
+      "About twice",
+      "About three times",
+      "About four times"
+    ],
+    "correct": 2,
+    "explanation": "The number of rows and columns each roughly double, so the number of cells is about four times. Each cell does a fixed amount of work, so the time to fill the table is also about four times."
+  }
+]
