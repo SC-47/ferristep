@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "You put (8, 0), (3, 2), and (3, 1) straight into a default heap. Which one comes out first?",
+    "options": [
+      "(3, 1)",
+      "(8, 0)",
+      "(3, 2)"
+    ],
+    "correct": 1,
+    "explanation": "The default gives priority to the largest value. When comparing these pairs, the time is looked at first, and 8 is the largest."
+  },
+  {
+    "prompt": "You wrap the same three events in Reverse and put them in the heap. Which one plays first?",
+    "options": [
+      "(3, 2)",
+      "(8, 0)",
+      "(3, 1)"
+    ],
+    "correct": 2,
+    "explanation": "Reverse gives priority to the smallest. With the time tied at 3, id 1 is smaller than 2."
+  },
+  {
+    "prompt": "You use the keep-at-most-k approach to find the 2nd largest. After seeing 5, 2, and 8, you're holding 5 and 8. When another 8 arrives, which one do you take away?",
+    "options": [
+      "5, leaving two 8s",
+      "The new 8, because it's a repeat",
+      "The original 8, because it arrived earlier"
+    ],
+    "correct": 0,
+    "explanation": "The smallest-first heap pops the 5. Each of the two 8s takes up its own place."
+  },
+  {
+    "prompt": "When you only need the next event, does reading each item in the heap one by one guarantee the whole batch is sorted by time?",
+    "options": [
+      "Yes, only the ids in the same second could be out of order",
+      "No, it only guarantees that each pop takes out the priority item at that moment",
+      "Yes, the whole batch gets sorted when it's put in"
+    ],
+    "correct": 1,
+    "explanation": "A heap can quickly find the priority item. Only by popping over and over do you take items out one by one in priority order."
+  }
+]

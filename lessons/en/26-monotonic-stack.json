@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The closing price is 5 on both of the first two days. When you finish handling the second day, which day indexes are still on the stack?",
+    "options": [
+      "Only 1, because the new day clears the old day",
+      "Only 0, because an equal price can't be pushed",
+      "0 and 1, because both days are still waiting for a higher price"
+    ],
+    "correct": 2,
+    "explanation": "An equal price isn't a higher one. The second day doesn't pop the first day, so both indexes need to stay."
+  },
+  {
+    "prompt": "The closing prices are [8, 5, 5, 6]. When you read the last 6, which indexes get popped, in order?",
+    "options": [
+      "2, 1",
+      "1, 2, 0",
+      "2, 1, 0"
+    ],
+    "correct": 0,
+    "explanation": "The prices at indexes 2 and 1, at the end of the stack, are both lower than 6. The 8 at index 0 is greater than 6, so you stop there."
+  },
+  {
+    "prompt": "The program has an outer for and an inner while. Why is the total time O(n)?",
+    "options": [
+      "Each day index is pushed at most once and popped at most once, and each day does at most one more price comparison that stops the inner loop",
+      "The inner loop only ever pops one day index",
+      "The indexes the inner loop pops get pushed back, and the next day compares from the start again"
+    ],
+    "correct": 0,
+    "explanation": "One day can pop several entries. An index that's been popped never gets pushed back, so across all the days you pop at most n entries in total."
+  }
+]

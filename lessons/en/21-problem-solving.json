@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Before writing the weighing gate, which set of cases checks a normal pair, a single piece that can't pair with itself, and two pieces of equal weight, all together?",
+    "options": [
+      "[2, 5] for 7, [4] for 8, [4, 4] for 8",
+      "[2, 5] for 7, [2, 6] for 8, [2, 7] for 9",
+      "[4, 4] for 8, [5, 5] for 10, [6, 6] for 12"
+    ],
+    "correct": 0,
+    "explanation": "The three expected results are Some((0, 1)), None, and Some((0, 1)). Check a single piece and two pieces of equal weight separately."
+  },
+  {
+    "prompt": "The list has 8 pieces of gear. You sweep the whole list once, then use another loop to sweep the whole list once more. How many pieces do you visit in total, and how does the time grow?",
+    "options": [
+      "64 visits, O(n²)",
+      "16 visits, O(n)",
+      "8 visits, O(1)"
+    ],
+    "correct": 1,
+    "explanation": "The two sweeps run one after the other, so the visits add up to 8 + 8. Doubling the gear only doubles the visits."
+  },
+  {
+    "prompt": "Comparing pair by pair is O(n²) in the worst case. What does that mean?",
+    "options": [
+      "The program takes exactly n² seconds",
+      "With enough gear, the most pairs you might compare grows roughly with the square of n",
+      "It must also keep O(n²) weights around"
+    ],
+    "correct": 1,
+    "explanation": "Big-O describes how fast the cost grows as the data gets bigger. This approach holds only one pair to compare at a time, so its extra space stays fixed."
+  },
+  {
+    "prompt": "What happens when i32::try_from receives a usize index that's too big?",
+    "options": [
+      "It quietly hands back a smaller index",
+      "It hands back Ok(0)",
+      "It hands back Err, which the caller can handle"
+    ],
+    "correct": 2,
+    "explanation": "The conversion first checks whether the number fits in an i32. Once you turn the result into an Option, None can stand for a failed conversion."
+  }
+]

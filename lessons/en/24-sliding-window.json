@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The three-day window is currently [6, 9, 12], with a sum of 27. The next entry is 3. How do you update after sliding one step?",
+    "options": [
+      "Add 3 and subtract 12, giving 18",
+      "Add 3, giving 30",
+      "Add 3 and subtract 6, giving 24"
+    ],
+    "correct": 2,
+    "explanation": "This time the 3 enters on the right and the 6 leaves on the left. The new window is [9, 12, 3]."
+  },
+  {
+    "prompt": "The material window is gs, and another s is added on the right. Where does the left end have to move?",
+    "options": [
+      "Past the g first, then past the old s",
+      "Past the g is enough",
+      "Past both s values, leaving the window empty"
+    ],
+    "correct": 0,
+    "explanation": "Moving past just the g still leaves two s values. Once the old s is taken away, the new s is the only one and can stay."
+  },
+  {
+    "prompt": "You want to count the materials 🌿🪨 by Unicode characters. Which approach lets 🌿 take up one position?",
+    "options": [
+      "Use as_bytes() and count each byte as one character",
+      "Use chars() to gather a list of characters, then work by index",
+      "Use the string's byte length directly as the character count"
+    ],
+    "correct": 1,
+    "explanation": "🌿 takes several bytes. chars() hands you the data one Unicode character at a time."
+  },
+  {
+    "prompt": "The prices are [6, 9, 3, 8]. If you consider selling at the price of 8, which earlier price does LeetCode 121 compare it with?",
+    "options": [
+      "9, the highest earlier price",
+      "6, the first day's price",
+      "3, the lowest earlier price"
+    ],
+    "correct": 2,
+    "explanation": "When you sell at 8, buying at 3 gives the biggest profit. While sweeping, you only need to keep the lowest buying price seen so far."
+  }
+]

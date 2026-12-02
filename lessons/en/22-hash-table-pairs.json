@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The target is 8, and you see the Orange Dart, which weighs 4, for the first time. In what order do you look up and record?",
+    "options": [
+      "Record 4 first, then pair it with itself",
+      "Look up 4 first, and record the current position only if it isn't found",
+      "Skip the 4, because two pieces of equal weight can never pair"
+    ],
+    "correct": 1,
+    "explanation": "The table only holds gear you've seen before. Looking up first guarantees the two positions are different, so the next piece weighing 4 can find a partner."
+  },
+  {
+    "prompt": "The weights are [2, 3, 3, 6] and the target is 9. Following the lookup rule from the lesson, which two indexes do you get back?",
+    "options": [
+      "(2, 3)",
+      "(1, 2)",
+      "(1, 3)"
+    ],
+    "correct": 2,
+    "explanation": "The first piece weighing 3 is at index 1. or_insert keeps it, so when you see the 6, you find its left partner."
+  },
+  {
+    "prompt": "Springside Grass is already recorded as 2. If you only call counts.get(\"Springside Grass\"), what is the count in the table after you read it?",
+    "options": [
+      "Still 2",
+      "It becomes 3",
+      "It becomes 0"
+    ],
+    "correct": 0,
+    "explanation": "get only borrows to look. To keep a running count, borrow with entry so you can change it, and add 1 separately."
+  },
+  {
+    "prompt": "Every piece has a different weight, and there's no pair at all. After sweeping n pieces, how big can the temporary table get?",
+    "options": [
+      "At most two entries, because you only look for two pieces",
+      "It can have n entries, so the extra space is O(n)",
+      "It keeps n² entries, because every pair has to be recorded"
+    ],
+    "correct": 1,
+    "explanation": "Each weight you've seen keeps one position. When all n pieces are different and there's no answer, you keep one position for each piece."
+  }
+]

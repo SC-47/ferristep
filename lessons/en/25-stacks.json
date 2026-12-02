@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "After reading ([, what does the next closing bracket need to be?",
+    "options": [
+      "), because whatever opened first has to close first",
+      "], because the most recently opened one has to close first",
+      "Either kind of closing bracket is fine"
+    ],
+    "correct": 1,
+    "explanation": "The square bracket opened later, so you first pop the expected ] from the stack. Only after that can you close the outer parenthesis."
+  },
+  {
+    "prompt": "([)] has the same number of openers and closers. Using a stack, when do you first know the format is wrong?",
+    "options": [
+      "Only after reading everything",
+      "After reading everything and finding that every bracket could pair up",
+      "When you read the ), and the end of the stack is waiting for ]"
+    ],
+    "correct": 2,
+    "explanation": "Equal counts can still be crossed over. Each closing bracket you read has to be checked against the end of the stack right away."
+  },
+  {
+    "prompt": "You finish reading \"(Capybara\" without having hit a pairing mistake. What do you return at the end?",
+    "options": [
+      "false, because the stack still holds one expected )",
+      "true, because you never saw a wrong closing bracket",
+      "true, because the text closes the marker automatically"
+    ],
+    "correct": 0,
+    "explanation": "After walking through the data, you also have to check whether the stack is empty. Any bracket left inside hasn't been closed yet."
+  }
+]

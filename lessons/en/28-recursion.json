@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "record_reverse receives [2, 5, 3]. Going down the recursion, each call first remembers the first piece, and only pushes after coming back. In what order do the three pushes happen?",
+    "options": [
+      "2, 5, 3",
+      "3, 3, 3",
+      "3, 5, 2"
+    ],
+    "correct": 2,
+    "explanation": "The empty slice returns first, and the call that handles 3 is the first to continue. Only then do the calls that handle 5 and 2 get their turn."
+  },
+  {
+    "prompt": "The outer call lends the right to change out to the inner record_reverse. When can the outer call carry on with its push?",
+    "options": [
+      "After the inner call returns",
+      "While the inner call is still using out",
+      "Never, because out has already been moved away"
+    ],
+    "correct": 0,
+    "explanation": "The inner call borrows it temporarily to make changes, and the loan ends when it returns. The outer call can still keep using the same out."
+  },
+  {
+    "prompt": "Every call to record_reverse passes along the entire weights slice as it is, and only stops when it receives an empty slice. What happens with a non-empty input?",
+    "options": [
+      "Each next call automatically has one fewer piece",
+      "A slice of the same size keeps getting passed down, and it never reaches the stopping condition",
+      "The last level returns right away, and the outer calls can't tell the difference"
+    ],
+    "correct": 1,
+    "explanation": "You need to pass a shorter slice explicitly. Even with the empty-slice branch written, passing data of the same length every time keeps calling forever."
+  },
+  {
+    "prompt": "The innermost empty-slice call has returned. The outer calls all use the same name first. Can they still find the weight they remembered?",
+    "options": [
+      "No, the last call wipes out every first piece",
+      "Only the weight from the innermost non-empty call is left",
+      "Yes, each call that hasn't returned yet keeps its own data"
+    ],
+    "correct": 2,
+    "explanation": "Every call has its own scratch space on the stack. When it returns, only that call's data is reclaimed, and the outer calls can keep working with their own first."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "After sorting, the list is [1, 4, 5, 9] and the target is 13. The first sum is 10. Which end can you rule out?",
+    "options": [
+      "Only the 1, because paired with the heaviest piece, 9, it's still too light",
+      "Only the 9, because it's the biggest",
+      "Both, because the total is wrong"
+    ],
+    "correct": 0,
+    "explanation": "The 1 can only get lighter when paired with anything in the middle. The 9 might still pair with the 4, which weighs a bit more."
+  },
+  {
+    "prompt": "After sorting, the list is [1, 3, 4, 6, 10] and the target is 9. The first sum is 11. Why can you rule out the 10?",
+    "options": [
+      "The 10 is in the last slot, so it's always ruled out first",
+      "Paired with the lightest piece, 1, the 10 is already too heavy, and it's too heavy with anything in the middle too",
+      "The 1 and 10 didn't pair up, so neither the 1 nor the 10 can be used"
+    ],
+    "correct": 1,
+    "explanation": "Sorting makes the current left end the lightest piece left. If it's already too heavy with the 10, the 10 has no partner that works."
+  },
+  {
+    "prompt": "You copy an unsorted backpack into a list of weights, and only then sort it and scan. Which steps count when you add up all the work?",
+    "options": [
+      "Only the two-end scan, because it hands back the answer last",
+      "Only the sort, because scanning takes no work",
+      "The copy, the sort, and the two-end scan all count"
+    ],
+    "correct": 2,
+    "explanation": "A list that's already sorted can be scanned in O(n). If you have to sort first, a common comparison sort takes about O(n log n) time, and the copy visits every piece too."
+  },
+  {
+    "prompt": "You have just one cape, weighing 4, and the target is 8. What happens when both ends are on the same slot?",
+    "options": [
+      "It returns that slot twice",
+      "It stops, because one slot can't count as two pieces",
+      "It moves the right index back by 1 before stopping"
+    ],
+    "correct": 1,
+    "explanation": "The two ends must point at different pieces of gear. With fewer than two pieces, you can return None right away."
+  }
+]

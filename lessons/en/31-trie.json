@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You've only added Ice Cape and Ice Rod. What do you get when you look up \"Ice\"?",
+    "options": [
+      "It exists as a beginning, and also as a full name",
+      "It exists as a beginning, but not as a full name",
+      "Neither kind of lookup finds it"
+    ],
+    "correct": 1,
+    "explanation": "The two names share the \"Ice\" stretch of path, but the last node of \"Ice\" isn't marked as a full name yet."
+  },
+  {
+    "prompt": "At first there's only Ice Cape, and now you want to add Ice Cap. What does the tree need to change?",
+    "options": [
+      "Mark the p node as a full name, and keep the path leading on to the e",
+      "Remove the e node, so p becomes the last stop",
+      "Build another I → c → e → space → C → a → p from the root"
+    ],
+    "correct": 0,
+    "explanation": "The two names share a common path. The p can be the last stop of one name and still lead on to the e."
+  },
+  {
+    "prompt": "After adding Ice Rod, you add Ice Rope. Which part is reused directly?",
+    "options": [
+      "Ice Rod",
+      "Only Ice",
+      "Ice Ro"
+    ],
+    "correct": 2,
+    "explanation": "Reading letter by letter, the branches for Ice Ro already exist and you can keep walking along them. A new stop is only added when you reach the p."
+  }
+]

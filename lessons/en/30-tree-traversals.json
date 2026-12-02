@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The dialogue screen cloned an Rc handle, and later a line was changed through a RefCell. What does the other handle see when it borrows to read?",
+    "options": [
+      "The changed line",
+      "The original line",
+      "An empty node"
+    ],
+    "correct": 0,
+    "explanation": "The two Rc handles share the same node. What was changed is the same piece of data."
+  },
+  {
+    "prompt": "While a line borrowed with borrow() is still in use, you call borrow_mut() on the same node. What happens?",
+    "options": [
+      "The read ends automatically",
+      "RefCell finds a borrowing conflict while the program runs, and the program stops",
+      "The program first copies the line, then changes the copy"
+    ],
+    "correct": 1,
+    "explanation": "RefCell checks borrowing while the program runs. The read borrow has to end first before you can borrow to change."
+  },
+  {
+    "prompt": "While reading the dialogue with BFS, you've just taken out Soak and added Orange Balance, and Graze is still in the queue. Who do you take next?",
+    "options": [
+      "Orange Balance",
+      "Gate",
+      "Graze"
+    ],
+    "correct": 2,
+    "explanation": "Orange Balance is at the back of the queue. Graze, which went in first, comes out first, and that finishes reading this level."
+  },
+  {
+    "prompt": "The Gate's left branch is 2 deep and its right branch is 1 deep. How deep should DFS say the tree under the Gate is?",
+    "options": [
+      "2",
+      "3",
+      "4"
+    ],
+    "correct": 1,
+    "explanation": "Take the deeper left branch, 2, then add the Gate node itself, and you get 3."
+  }
+]

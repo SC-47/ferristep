@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The XP table is [2, 4, 6, 6, 6, 9]. You're looking for the first position that's at least 6, and mid is 3. What do you do next?",
+    "options": [
+      "Return 3, since it already qualifies",
+      "Set right to 3 and keep looking at the part before it",
+      "Set left to 4 and look further right"
+    ],
+    "correct": 1,
+    "explanation": "3 is known to qualify, but there could be an earlier qualifying position to its left. Treat 3 as the good boundary and keep shrinking until the dividing line is settled."
+  },
+  {
+    "prompt": "You're looking for the first position that's at least 6 in [2, 9, 4, 6]. You see the 4 in the middle. Can you rule out everything from the start up to the 4?",
+    "options": [
+      "Yes, once you have a midpoint you can rule things out",
+      "Yes, because 4 is smaller than 6",
+      "No, there's a qualifying 9 on the left"
+    ],
+    "correct": 2,
+    "explanation": "Binary search has to be able to tell what a whole side looks like from the midpoint. On an unsorted table, seeing a 4 doesn't guarantee that everything before it is below 6."
+  },
+  {
+    "prompt": "Speed 4 lets Capybara finish within the limit. If you want the lowest speed that works, how do you shrink the range next?",
+    "options": [
+      "Keep 4 as the good right boundary and look at slower speeds",
+      "Rule out everything 4 and below, and only look at faster speeds",
+      "Return 4 right away"
+    ],
+    "correct": 0,
+    "explanation": "A faster speed needs fewer rounds, or the same number. Since 4 is known to work, the lowest working speed can only be 4 or something slower."
+  },
+  {
+    "prompt": "In which situation have left and right in the table met, yet that slot can't be used as the answer?",
+    "options": [
+      "The first slot just happens to qualify",
+      "The dividing line equals the length of the table, so there's no qualifying slot",
+      "The first qualifying value is repeated"
+    ],
+    "correct": 1,
+    "explanation": "A half-open range's boundary can equal the length, but valid indexes only go up to the length minus 1. When the dividing line is outside the table, return None."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Why does next need a Box?",
+    "options": [
+      "To copy the next node into the current node",
+      "To own the next node through a handle of fixed size",
+      "To make every node automatically point to the previous stop"
+    ],
+    "correct": 1,
+    "explanation": "A Box has a fixed size, so Rust can work out the size of every node. The handle owns the next node on the heap."
+  },
+  {
+    "prompt": "For 1 → 2 → 3, you call next.take() on node 1 and put the result into remaining. Who holds node 2 now?",
+    "options": [
+      "Both node 1's next and remaining",
+      "Node 1's next still holds it",
+      "Only remaining holds it, and node 1's next is None"
+    ],
+    "correct": 2,
+    "explanation": "take() hands the old value to remaining, which catches it, and leaves the original field as None."
+  },
+  {
+    "prompt": "The reversed chain is 2 → 1, and the first unhandled stop is 3. After you detach 3, how do you link it?",
+    "options": [
+      "Link 3's next to 2, then make 3 the first stop",
+      "Leave 3 with its old next and just switch the first stop",
+      "Link 1's next to 3, and keep 2 as the first stop"
+    ],
+    "correct": 0,
+    "explanation": "Hand the whole reversed chain to 3's next, and you get 3 → 2 → 1."
+  }
+]
