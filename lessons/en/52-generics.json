@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "total_bonus's loop calls attack_bonus() on every element. What bound does the type parameter need?",
+    "options": [
+      "T must be addable directly to another T",
+      "T must be i32",
+      "T must implement AttackBonus"
+    ],
+    "correct": 2,
+    "explanation": "The loop first uses AttackBonus to ask each piece of gear for its i32 bonus, then adds those integers up."
+  },
+  {
+    "prompt": "The same total_bonus first gets a list of weapons, then a list of charms. How is T decided each time?",
+    "options": [
+      "Weapon the first time, Charm the second time",
+      "It's decided as Weapon the first time, and after that only Weapon can be used",
+      "Each call lets every element pick its own T, so one list can mix freely"
+    ],
+    "correct": 0,
+    "explanation": "T is decided on each call by that list's element type. The elements within one list still share a single type."
+  },
+  {
+    "prompt": "You've already created a Slot<Weapon>. How do you hold a Look using the same Slot definition?",
+    "options": [
+      "Swap the item in the existing slot for a Look",
+      "Create another Slot<Look>",
+      "Add an AttackBonus bound to the existing slot so it can hold a Look"
+    ],
+    "correct": 1,
+    "explanation": "The Slot definition can be reused. Each slot decides its item's type when it's created."
+  },
+  {
+    "prompt": "You pass in an empty list of charms. What does the example's total return?",
+    "options": [
+      "The first charm's default bonus",
+      "An empty list makes the program abort",
+      "0"
+    ],
+    "correct": 2,
+    "explanation": "The loop never reaches an element, so total stays at its starting value of 0."
+  }
+]

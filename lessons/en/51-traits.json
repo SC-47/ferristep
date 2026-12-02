@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The results screen needs to ask weapons and charms for their bonus. What does AttackBonus need to agree on?",
+    "options": [
+      "Both kinds of gear must have a sharpness field",
+      "Both kinds of gear can borrow themselves and return an integer bonus",
+      "Both kinds of gear must use the same formula for their bonus"
+    ],
+    "correct": 1,
+    "explanation": "The caller only needs the method and its return type. Each kind of gear can work out the answer from its own fields."
+  },
+  {
+    "prompt": "The charm already has a method named attack_bonus inside impl Charm. Does that count as implementing AttackBonus?",
+    "options": [
+      "Yes, as long as the method has the same name",
+      "Yes, as long as it returns an integer",
+      "No, you still need impl AttackBonus for Charm to implement the agreement"
+    ],
+    "correct": 2,
+    "explanation": "A method with the same name can exist on its own. Rust confirms the charm implements the trait from impl AttackBonus for Charm."
+  },
+  {
+    "prompt": "The weapon's sharpness is 8, the whetstone adds 3, and the charm's weaving gives 4. By the exercise's rules, what do you get from asking the weapon and the charm?",
+    "options": [
+      "Weapon 11, charm 4",
+      "Weapon 8, charm 4",
+      "Weapon 11, charm 11"
+    ],
+    "correct": 0,
+    "explanation": "The weapon's implementation adds its own two fields. The charm's implementation just returns its own weaving bonus."
+  }
+]

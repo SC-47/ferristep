@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The screen only needs to know the name of the Orange Lantern Sugarcane Sword. What does the new part need to implement?",
+    "options": [
+      "Appearance and AttackBonus, because it looks like a weapon",
+      "AttackBonus, with the returned 0 meaning it's only a look",
+      "Appearance, providing the label() the screen will call"
+    ],
+    "correct": 2,
+    "explanation": "A look reports a name. The attack bonus still comes from the weapon, so the results can keep using the original agreement."
+  },
+  {
+    "prompt": "You read lesson 48's old save 1,2,3,4, which has no fifth field. What should this lesson's reading rules produce?",
+    "options": [
+      "The original name Orange Dart with bonus 8, and the cape, skill, and checkpoint read as before",
+      "The Sugarcane Sword look put on automatically, because the first field is 1",
+      "A damaged-file report, because the look number is missing"
+    ],
+    "correct": 0,
+    "explanation": "In an old save the first field is the weapon number. With the fifth field left out, no look is applied, and the screen borrows the weapon's original name."
+  },
+  {
+    "prompt": "Which test best catches the mistake of “changing the event look also touched the weapon”?",
+    "options": [
+      "Only confirm the Orange Lantern Sugarcane Sword can be displayed",
+      "Check both the displayed name and the weapon bonus when putting on and taking off a look",
+      "Only confirm the starting weapon bonus is 8"
+    ],
+    "correct": 1,
+    "explanation": "Checking both results together confirms the screen changes when it should and the weapon bonus always matches the original loadout."
+  }
+]

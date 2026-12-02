@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Which request is easiest to check with tests?",
+    "options": [
+      "Make the save smarter",
+      "Fix the save somehow; you decide what to change",
+      "Change only apply_loaded; a damaged file should report Damaged, and the checkpoint must keep its old value"
+    ],
+    "correct": 2,
+    "explanation": "The third one states the scope, the expected error, and the data that must be kept, so it can be written straight into a test."
+  },
+  {
+    "prompt": "The AI's proposal uses _ to apply the new-game settings and always returns Ok(()) at the end. What happens on Err(Damaged)?",
+    "options": [
+      "It swaps in new-game data and reports success",
+      "It automatically hands Damaged back to the caller",
+      "It keeps the progress, because match skips anything it sees as Err"
+    ],
+    "correct": 0,
+    "explanation": "_ also matches Err(Damaged). That branch replaces the data in memory, then reports success."
+  },
+  {
+    "prompt": "The AI's proposal passes when you only test a normal save and a missing file. Which case do you add to catch the problem?",
+    "options": [
+      "Read the same normal save one more time",
+      "Use a damaged file and check the original file, the current progress, and the returned error",
+      "Change the new-game starting values to larger numbers"
+    ],
+    "correct": 1,
+    "explanation": "A damaged file reaches the questionable branch. The three checks show whether the error was handed back and whether both pieces of data were kept."
+  },
+  {
+    "prompt": "The proposal uses a file-reading call you haven't seen before. What do you do before adopting it?",
+    "options": [
+      "See if you can guess its purpose from the function name",
+      "Just ask the AI whether its own explanation is right",
+      "Check the docs for your project's current version, then run tests with a counterexample"
+    ],
+    "correct": 2,
+    "explanation": "The docs confirm which calls exist and how they fail, and tests check that the proposal meets this game's requirements."
+  }
+]

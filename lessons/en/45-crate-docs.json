@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "According to this lesson's docs, what happens if you hand \" 12 \" straight to u32's parse?",
+    "options": [
+      "It succeeds, because all surrounding spaces are removed automatically",
+      "It fails: to accept spaces you must trim first",
+      "You get Ok(0), meaning the spaces are ignored"
+    ],
+    "correct": 1,
+    "explanation": "Integer text conversion rejects spaces. Trimming is something the game decides to do separately."
+  },
+  {
+    "prompt": "Your project can't find a function the docs mention. What should you check first?",
+    "options": [
+      "The order of the JSON fields",
+      "The game name shown by the project",
+      "The version in Cargo.lock and any features the docs say to turn on"
+    ],
+    "correct": 2,
+    "explanation": "The installed version has to match the docs, and some features must be enabled in Cargo.toml."
+  },
+  {
+    "prompt": "Profile requires level to be a u32, but the JSON gives the text \"2\". What does from_str do?",
+    "options": [
+      "It guesses the number from the string automatically",
+      "It returns an error, because the field's type doesn't match",
+      "It succeeds, filling in 0 whenever a field is wrong"
+    ],
+    "correct": 1,
+    "explanation": "Reading back has to match the fields and types of the struct you name. Here that means a JSON number."
+  },
+  {
+    "prompt": "Where do you declare serde so Cargo can get it?",
+    "options": [
+      "Under [dependencies] in Cargo.toml",
+      "Only with use serde inside the main function",
+      "By editing the package list in Cargo.lock directly"
+    ],
+    "correct": 0,
+    "explanation": "Cargo.toml declares the packages and version ranges your project needs. Cargo.lock records what Cargo resolved."
+  }
+]

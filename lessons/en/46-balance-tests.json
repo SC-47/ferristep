@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "You want to catch the bug where healing pushes HP past 20. Which case is the most direct?",
+    "options": [
+      "10 plus 5, expecting 15",
+      "15 plus 5, expecting 20",
+      "18 plus 5, expecting 20"
+    ],
+    "correct": 2,
+    "explanation": "The third case crosses the cap. The first two give the same result even if the program never applies the cap."
+  },
+  {
+    "prompt": "The rule says damage is 0 against strong defense. The test prints -5 on the left and 0 on the right. What's next?",
+    "options": [
+      "Change the expected value to -5",
+      "Keep the expected 0 and check how damage handles its lower bound",
+      "It passes, because the right side already shows 0"
+    ],
+    "correct": 1,
+    "explanation": "The left side is the actual result and the right side is the expectation. The difference shows the program currently breaks the requirement."
+  },
+  {
+    "prompt": "The test files are in tests. Which command runs the functions marked #[test] in the terminal?",
+    "options": [
+      "cargo test",
+      "cargo run",
+      "cargo check"
+    ],
+    "correct": 0,
+    "explanation": "cargo test calls the test functions and lists each one as passed or failed."
+  },
+  {
+    "prompt": "If you only check that cost(1) is 100 and cost(2) is 200, which mistake do you miss?",
+    "options": [
+      "Level 2 wrongly computed as 100",
+      "Level 1 wrongly computed as 200",
+      "Level 3 also being wrongly accepted as a valid level-up"
+    ],
+    "correct": 2,
+    "explanation": "Both valid inputs can be right. You also need to check that invalid levels return None."
+  }
+]

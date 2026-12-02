@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Starting at 5 HP, you walk, take 5 damage, wait for an animation, then take 2 damage and end up at -2. Without the walking and the animation you still get -2. Which events should you keep?",
+    "options": [
+      "Only the last hit",
+      "Both hits and the starting HP",
+      "Everything, because without the animation you can't test HP"
+    ],
+    "correct": 1,
+    "explanation": "The two hits keep the condition of falling first and then getting hit. The starting HP lets someone else reproduce the same path."
+  },
+  {
+    "prompt": "Starting at 5, after the first hit the expected and actual HP are both 0. On the second hit, the expected is 0 and the actual is -2. Where do you look first?",
+    "options": [
+      "Creating the character before the first hit",
+      "The text shown when reviving",
+      "The HP subtraction the second hit runs"
+    ],
+    "correct": 2,
+    "explanation": "The second subtraction is where things first deviate from the expectation. The screen may only show the problem later."
+  },
+  {
+    "prompt": "After fixing the subtraction, what do you do with the original reproduction test?",
+    "options": [
+      "Keep it, confirm it passes, and rerun it later",
+      "Delete it, because it started out failing",
+      "Change the expected value to -2 to preserve the old behavior"
+    ],
+    "correct": 0,
+    "explanation": "This test keeps the original faulty scenario and the correct result, so you can tell later if the same problem comes back."
+  }
+]

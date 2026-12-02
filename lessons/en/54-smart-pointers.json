@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "A piece of gear on the heap is kept by one character alone. There's also a set of look settings that the character and the preview read together. What do you use for each?",
+    "options": [
+      "Box for the gear, Rc for the settings",
+      "Both the gear and the settings need Rc<RefCell<_>>",
+      "Rc for the gear, Box for the settings"
+    ],
+    "correct": 0,
+    "explanation": "Box gives the gear a single keeper. Rc lets both sides share the settings, and when reading is enough you don't need RefCell."
+  },
+  {
+    "prompt": "The character and the preview each hold an Rc to the same settings. You close the preview first, and the character's Rc is still there. When can the settings be reclaimed?",
+    "options": [
+      "As soon as the preview closes",
+      "When the character lets go too",
+      "Never, once an Rc has been used"
+    ],
+    "correct": 1,
+    "explanation": "When the preview closes, there's one less co-owner. The settings are only reclaimed when the last Rc is reclaimed."
+  },
+  {
+    "prompt": "The preview's read borrow is still alive, and the character calls borrow_mut() on the same RefCell. What happens?",
+    "options": [
+      "The compiler rejects this call",
+      "At runtime it waits for the preview to let go, then retries by itself",
+      "At runtime it detects the conflict and aborts"
+    ],
+    "correct": 2,
+    "explanation": "RefCell checks borrows at runtime. End the read borrow first, then call borrow_mut(), and you avoid this conflict."
+  }
+]

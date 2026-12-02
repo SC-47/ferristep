@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The weapon's original name is created in the outer scope, and the Sugarcane Sword look name in an inner scope. Where can the name the function borrowed back be printed?",
+    "options": [
+      "Before the inner scope reclaims the look name",
+      "After leaving the inner scope, as long as the variable holding the return value is still there",
+      "After leaving the inner scope, because the weapon's original name is still there"
+    ],
+    "correct": 0,
+    "explanation": "The function might return the borrowed look name, so the place you use it must also be within the range where the look name is still valid."
+  },
+  {
+    "prompt": "The references in both inputs and the return type are marked 'a. What does that say?",
+    "options": [
+      "The two strings will be created together and reclaimed together",
+      "The returned borrow must be used within the range where both input borrows are valid",
+      "The function guarantees the return value outlives both inputs"
+    ],
+    "correct": 1,
+    "explanation": "The marks let the call site check this relationship, while each string is still kept by its own original owner."
+  },
+  {
+    "prompt": "The look name still has to be printed after leaving its block. If you only swap in a longer lifetime name, such as changing 'a to 'long, what happens?",
+    "options": [
+      "The variable lives a bit longer, so the program compiles",
+      "The weapon's original name automatically replaces the look name",
+      "It still fails to compile, because the place where the look string is reclaimed hasn't changed"
+    ],
+    "correct": 2,
+    "explanation": "A lifetime name only expresses a relationship. Create the string in an outer scope, or print the name earlier while the string is still there."
+  }
+]

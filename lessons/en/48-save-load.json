@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The game's save folder exists, but there's no progress file in it. What should loading return?",
+    "options": [
+      "Err(LoadError::Damaged)",
+      "Ok(None)",
+      "Ok(Some(old progress))"
+    ],
+    "correct": 1,
+    "explanation": "A missing file is the first-play situation. This lesson uses Ok(None) to tell the caller there's currently no save."
+  },
+  {
+    "prompt": "You read 1,2,3,orange. What's the next step?",
+    "options": [
+      "Replace orange with 0 and write it back",
+      "Treat it as a missing file and start a new game",
+      "Report a damaged format and keep the original file"
+    ],
+    "correct": 2,
+    "explanation": "The file was read, but the checkpoint field can't be read as a number. This kind of problem should go to the caller to handle."
+  },
+  {
+    "prompt": "The folder has a real save, but the operating system refuses to read it. What do you do?",
+    "options": [
+      "Report that reading failed and keep the file",
+      "Report a damaged format, because a field must be wrong",
+      "Overwrite it with the default progress right away"
+    ],
+    "correct": 0,
+    "explanation": "The program never got any text, so it should report that reading failed. Format checks only happen once text has been read."
+  },
+  {
+    "prompt": "What happens to the real save if writing progress.tmp fails?",
+    "options": [
+      "It has already been cut down to an empty file",
+      "It's still the original progress",
+      "rename still runs and swaps in the new progress"
+    ],
+    "correct": 1,
+    "explanation": "After writing the temporary file fails, the function returns early. The real file is only replaced once the temporary file is written successfully."
+  }
+]

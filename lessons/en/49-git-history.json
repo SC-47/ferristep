@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "When step 5 of Try it yourself is done, what has the next commit already staged?",
+    "options": [
+      "The new contents of all three files, because the tests pass",
+      "player.rs and revival.rs, because the two are related",
+      "Only the player.rs content staged in step 2"
+    ],
+    "correct": 2,
+    "explanation": "Tests read your working code, but they never stage anything. The staging area only takes what git add names."
+  },
+  {
+    "prompt": "To commit the revive fix together with its check, what else do you do?",
+    "options": [
+      "Stage tests/revival.rs, then check with git diff --staged",
+      "Stage only src/main.rs, because all the tests passed",
+      "Just commit, because Git finds the related tests automatically"
+    ],
+    "correct": 0,
+    "explanation": "The revive rule and its test together explain the purpose of this fix. The opening text can be a separate commit."
+  },
+  {
+    "prompt": "You edited one more line after git add src/player.rs. Which command shows the new line that isn't staged yet?",
+    "options": [
+      "git log --oneline",
+      "git diff",
+      "git diff --staged"
+    ],
+    "correct": 1,
+    "explanation": "git diff compares what's on disk with the staging area. After you stage it again, git diff --staged checks the version about to be committed."
+  },
+  {
+    "prompt": "The revive diff adds if self.hp == 0. Which cases should you run?",
+    "options": [
+      "Only the opening text",
+      "Only the case where HP is exactly 0",
+      "A fallen character should be refilled, and a living one should keep its HP"
+    ],
+    "correct": 2,
+    "explanation": "You need to check both sides of the condition to know the new rule blocks healing while alive and still keeps the original revive behavior."
+  }
+]
