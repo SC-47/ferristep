@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The closing prices of the trading days are 4, 2, 2, 6 in order. What's the 2-day average on day 4?",
+    "options": [
+      "3.5, counting all four",
+      "4, taking the last two",
+      "2, taking the two before day 4"
+    ],
+    "correct": 1,
+    "explanation": "After that day's close, the window is 2 and 6. Add those two and divide by 2."
+  },
+  {
+    "prompt": "You've only received the prices for the first two trading days, and day 3 hasn't opened yet. How do you record the 3-day average right now?",
+    "options": [
+      "Record it as 0",
+      "Use the average of two prices as a stand-in for the 3-day average",
+      "Record it as missing"
+    ],
+    "correct": 2,
+    "explanation": "A 3-day window needs three valid closing prices. A day when the market is closed doesn't add a trading day either."
+  },
+  {
+    "prompt": "Yesterday the two lines were equal. Today the short average is above the long average. By this lesson's rules, what's the signal?",
+    "options": [
+      "Upward crossover",
+      "Wait, because yesterday they were equal",
+      "Downward crossover"
+    ],
+    "correct": 0,
+    "explanation": "Yesterday's short average was less than or equal to the long one, and today's is greater, which fits the upward crossover rule."
+  }
+]

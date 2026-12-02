@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Cell 1 was changed to the new version's data and rerun, but cell 2 still shows the old hotspots. What do you do?",
+    "options": [
+      "Rerun cell 2, then rerun the cells that use its result",
+      "Just save the notebook, and the old output will update",
+      "Run cell 1 again, and Jupyter will rerun the later cells automatically"
+    ],
+    "correct": 0,
+    "explanation": "A cell's output stays on screen, and it only updates when you run the code that uses the new data again."
+  },
+  {
+    "prompt": "In a clean kernel, you run the statistics cell first, then the cell that creates the data. What happens the first time you run the statistics cell?",
+    "options": [
+      "The output already in the file fills in the data",
+      "It can't find the variable that hasn't been created yet",
+      "Jupyter automatically jumps to the cell that creates the data"
+    ],
+    "correct": 1,
+    "explanation": "Restarting clears the variables created earlier. The data cell has to run first."
+  },
+  {
+    "prompt": "You want to verify that the same cleaning rules are correct on empty data and on duplicate data. How do you set it up?",
+    "options": [
+      "Keep only the one notebook run that has charts",
+      "Edit the output by hand each time to something that looks reasonable",
+      "Write the cleaning as a Cargo function with tests, then run the whole notebook to cross-check"
+    ],
+    "correct": 2,
+    "explanation": "Small tests can check edge cases again and again. Running everything from an empty state also confirms the notebook's data and run order."
+  }
+]

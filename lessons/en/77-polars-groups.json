@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "A table has four rows, and three of them are version 0.2. You filter to version 0.2, then select the stage and seconds. How many rows and columns do you have now?",
+    "options": [
+      "Two rows, two columns",
+      "Four rows, two columns",
+      "Three rows, two columns"
+    ],
+    "correct": 2,
+    "explanation": "Filtering rows leaves three runs. Selecting columns only changes which fields each row has."
+  },
+  {
+    "prompt": "Soak Pool has three runs, with seconds of 0, 12, and null. What are the total runs and the number of valid times?",
+    "options": [
+      "3 runs, 1 time",
+      "3 runs, 2 times",
+      "2 runs, 2 times"
+    ],
+    "correct": 1,
+    "explanation": "The null run is still a test run. 0 is a valid reading and counts along with 12."
+  },
+  {
+    "prompt": "You filter to version 0.2, then group by stage and count. Soak Pool has two runs and Orange Grove has one. What does each result row stand for?",
+    "options": [
+      "The number of runs on one stage",
+      "One test run and its seconds",
+      "The number of runs on one version"
+    ],
+    "correct": 0,
+    "explanation": "Grouping by stage gives one row of run counts for each stage."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "You put the executable into a tar.gz. What did that step accomplish?",
+    "options": [
+      "It gathered the files into one archive",
+      "It signed every file in the archive",
+      "It made the executable run on all three systems"
+    ],
+    "correct": 0,
+    "explanation": "An archive makes files easy to hand over. Platform compatibility and signing are separate steps."
+  },
+  {
+    "prompt": "You're preparing to release a macOS .app from your website. How do you arrange it?",
+    "options": [
+      "Hand it to Windows for verification with signtool",
+      "Sign with a Developer ID Application certificate and codesign, then submit it for notarization with notarytool",
+      "Notarize the unsigned .app first, then compress it"
+    ],
+    "correct": 1,
+    "explanation": "Apple's process checks a signed product, so sign it with your Apple certificate first, then submit it for notarization."
+  },
+  {
+    "prompt": "You have a Linux AppDir with a launch entry ready. Which tool turns it into an AppImage?",
+    "options": [
+      "notarytool",
+      "tar",
+      "appimagetool"
+    ],
+    "correct": 2,
+    "explanation": "appimagetool reads the AppDir and produces an AppImage. Flatpak uses its own packaging and runtime."
+  },
+  {
+    "prompt": "The Windows program only starts in the development folder. How do you check the release?",
+    "options": [
+      "Handle real signing with signtool and a code-signing certificate, and also launch the release on a clean system to check the assets and saving and loading",
+      "Passing the signature check means the map and saving are checked too",
+      "As long as cargo run passes on the same computer, you're done"
+    ],
+    "correct": 0,
+    "explanation": "A Windows signature can verify the publisher and the signed contents. Whether testers can open it, read the text, and save has to be confirmed with the release itself."
+  }
+]

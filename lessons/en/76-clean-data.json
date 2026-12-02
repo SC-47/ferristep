@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "In the same round, two deaths happen in the same second at the same position, with event IDs 7 and 8. By this lesson's rules, how many do you keep?",
+    "options": [
+      "One, because the same coordinates count as a duplicate",
+      "One, because happening in the same second counts as a duplicate",
+      "Two, because each ID records one event"
+    ],
+    "correct": 2,
+    "explanation": "The round and event ID together identify a record. Two records can happen in the same second at the same position."
+  },
+  {
+    "prompt": "Event 7 first appears with a blank x, then appears again with x equal to 0. What do you do?",
+    "options": [
+      "Skip the first one and keep the later complete 0",
+      "Fill the first one with 0 and treat the later one as a duplicate",
+      "Delete both, because neither 0 nor blank can locate it"
+    ],
+    "correct": 0,
+    "explanation": "Check for missing values first, then register the ID as used. 0 is a coordinate that can locate a death."
+  },
+  {
+    "prompt": "On the same day, two complete closing prices are 10 and 13. Which approach lets you trace the source?",
+    "options": [
+      "Take the average, 11.5, so that date has only one row",
+      "Write down both conflicting values and choose after checking the source",
+      "Sort them and just keep the last one"
+    ],
+    "correct": 1,
+    "explanation": "Different prices on the same day may come from differences in the data source or processing. Keeping the conflict gives you a lead to check."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "One CSV row is written as 17,12,8,\"Soak Pool, right bank\". How many fields does this row have?",
+    "options": [
+      "Five, because every comma splits a field",
+      "Four, because the comma inside the quotes stays in the fourth field",
+      "Three, because the text inside the quotes is a comment"
+    ],
+    "correct": 1,
+    "explanation": "The quotes wrap the Soak Pool and the right bank into one field, and the comma between them is text inside that field."
+  },
+  {
+    "prompt": "The header is event_id,x,y,cause, and x is declared as i32. One row's x is written as ?. After the file itself reads successfully, what happens?",
+    "options": [
+      "Converting that row into the struct fails",
+      "x automatically becomes 0",
+      "x is stored in the i32 as text"
+    ],
+    "correct": 0,
+    "explanation": "Only text that can be converted to an integer fits in an i32. Even after the file opens, you still need to check each row's conversion result."
+  },
+  {
+    "prompt": "The header is on line 1, lines 2 and 4 can be read, and line 3 has a bad coordinate. To keep the usable records and make fixing easy, what do you do?",
+    "options": [
+      "Stop at line 3 and throw away line 4",
+      "Skip line 3 without leaving its position",
+      "Report line 3, then keep reading line 4"
+    ],
+    "correct": 2,
+    "explanation": "The error's line number lets you go back to the original file to find the data. After this record fails to convert, the next one can still be read."
+  }
+]

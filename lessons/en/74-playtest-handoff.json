@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "A tester says, “After I died, I came back in the wrong place.” What helps most to reproduce it?",
+    "options": [
+      "How long they played",
+      "Which flag they pressed E next to first, and which trap they hit afterward",
+      "Whether they like the right bank's background color"
+    ],
+    "correct": 1,
+    "explanation": "Reviving depends on the most recently activated flag and the death event. Writing down those two steps makes it possible to replay."
+  },
+  {
+    "prompt": "The record says: “collected the iron scrap, activated the right-hand flag, hit the trap, quit.” What can this round confirm?",
+    "options": [
+      "Three steps were seen, but reviving and clearing haven't been verified",
+      "The whole route passed, because the right-hand flag was activated",
+      "It should count as cleared, because the next step would be reviving"
+    ],
+    "correct": 0,
+    "explanation": "Quitting midway means reviving, the door opening, and the finish were never observed, so you can't say the whole route passed."
+  },
+  {
+    "prompt": "The same version has been run through on Linux. How do you check the other two platforms?",
+    "options": [
+      "Only ask them to confirm the archive opens",
+      "Have each platform walk its own fastest route",
+      "Replay the same route on each platform's own build, and record the system and architecture too"
+    ],
+    "correct": 2,
+    "explanation": "The same route lets you compare rule and screen differences. Recording the environment lets others pick the same build."
+  },
+  {
+    "prompt": "All the text displays, but the last line is covered in the smallest window. How do you write up the result?",
+    "options": [
+      "The glyph check passed, so reading passes overall too",
+      "Record the smallest window size, the covered sentence, and the steps to reproduce it",
+      "Only record which font the game uses"
+    ],
+    "correct": 1,
+    "explanation": "Having the glyphs and being able to read the whole message are different acceptance results. Recording the position and size makes it easy to reproduce."
+  }
+]

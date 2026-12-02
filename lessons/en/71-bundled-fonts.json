@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "English letters and digits draw fine, but “鏢” shows up as a box in the same font. What do you check first?",
+    "options": [
+      "Check whether the font includes a glyph for “鏢”",
+      "Just make the text bigger and the box will turn into “鏢”",
+      "Check that the save file is in the system's data folder"
+    ],
+    "correct": 0,
+    "explanation": "A font can have Latin letters but lack a particular Chinese character. Having the font file doesn't mean every character has a glyph."
+  },
+  {
+    "prompt": "You embed a font with include_bytes! in src/main.rs, but the file isn't at the given path when you build. What happens?",
+    "options": [
+      "The build still passes, and the player only sees the load message after opening the game",
+      "The build fails with an error",
+      "The compiler looks for a font with the same name on the system"
+    ],
+    "correct": 1,
+    "explanation": "include_bytes! reads the file at compile time. If the file doesn't exist, the program that contains it can't be built."
+  },
+  {
+    "prompt": "You embed an OFL-licensed Noto font in your program. What do you ship to players?",
+    "options": [
+      "Just the program, since the data is already merged in",
+      "Add the license only in the next release",
+      "The program with the font inside, plus the original copyright notice and license text"
+    ],
+    "correct": 2,
+    "explanation": "Embedding a font in an executable is still distributing the font, so keep the copyright and license that came with it."
+  },
+  {
+    "prompt": "The font loads and every character draws, but the end of a sentence is cut off on the right side of the smallest window. What do you change first?",
+    "options": [
+      "Switch to the built-in English font to try to remove the sentence ending",
+      "Check the text area's width, line wrapping, and margins",
+      "Write the font into the save file"
+    ],
+    "correct": 1,
+    "explanation": "The glyphs are already there. Text layout and window size decide whether the whole sentence is visible."
+  }
+]

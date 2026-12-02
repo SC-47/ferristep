@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Cell width and cell height are both 10, and the origin is at the top left. Where does (10, 9) go?",
+    "options": [
+      "Row 0, column 0",
+      "Row 1, column 0",
+      "Row 0, column 1"
+    ],
+    "correct": 2,
+    "explanation": "x decides the column, and 10 has already moved into the next column. y is 9, which is still in row 0."
+  },
+  {
+    "prompt": "Cell A has 4 deaths in 20 passes, and cell B has 2 deaths in 4 passes. Which statement fits the data?",
+    "options": [
+      "A has more deaths, and B has a higher death ratio per pass",
+      "A is darker, so A is higher on both comparisons",
+      "B has fewer deaths, so each pass through B is also safer"
+    ],
+    "correct": 0,
+    "explanation": "A is 4/20 and B is 2/4. The number of deaths and the death ratio per pass answer different questions."
+  },
+  {
+    "prompt": "Trading day 2 is missing its closing data. How should the price chart handle it?",
+    "options": [
+      "Reuse day 1's price and draw a flat line",
+      "Keep day 2's position and break the line",
+      "Move day 3's price into day 2's position"
+    ],
+    "correct": 1,
+    "explanation": "Leaving a gap lets readers see the data is missing, and the other prices still line up with their original trading days."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Each of the matrix's three rows provides a runner and a program. What does GitHub Actions do?",
+    "options": [
+      "It picks only the row that builds fastest",
+      "It runs once on a single Linux machine using three file names",
+      "It starts a job for each row, using that row's machine and file name"
+    ],
+    "correct": 2,
+    "explanation": "Each row supplies a set of values, and the same steps are applied on the matching machine."
+  },
+  {
+    "prompt": "On macOS the build passes, the tests fail, and the next two steps are skipped. Which record do you check first?",
+    "options": [
+      "The artifact name in macOS's upload step",
+      "The first failing rule test on macOS",
+      "The record of the successful Linux build"
+    ],
+    "correct": 1,
+    "explanation": "The build already finished, and the first thing to fail was the tests. Packaging and upload being skipped is just a knock-on result."
+  },
+  {
+    "prompt": "On Windows the build, tests, and packaging all pass, but the upload fails. Can testers download the Windows package from this job?",
+    "options": [
+      "No. Check the upload step's message and the artifact path first",
+      "Yes. A successful packaging step means it was handed to GitHub",
+      "Yes. Downloading the Linux package from the same commit will do"
+    ],
+    "correct": 0,
+    "explanation": "The test package stays on the runner first. It only appears in this run's artifact list after the upload succeeds."
+  },
+  {
+    "prompt": "The Linux row fails and fail-fast is set to false. What happens to the other two rows?",
+    "options": [
+      "They count as passed, since Linux has already run",
+      "They must all be cancelled until Linux is fixed",
+      "They keep going with their own jobs and report their own results"
+    ],
+    "correct": 2,
+    "explanation": "With fail-fast off, one row's failure doesn't cancel the other rows in the matrix."
+  }
+]

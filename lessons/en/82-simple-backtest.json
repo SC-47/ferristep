@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "An upward crossover is found at day 4's close. When does this backtest try to buy?",
+    "options": [
+      "At day 4's open, because it's the same row of data",
+      "At the open of the 5th trading day",
+      "At day 4's close, at the price the signal was just calculated from"
+    ],
+    "correct": 1,
+    "explanation": "The signal isn't known until day 4's close. This lesson's rules hold the request until the next trading day's open."
+  },
+  {
+    "prompt": "Cash is 13, you hold one share, the closing price at the end is 2, and no sale was simulated. What's the ending equity?",
+    "options": [
+      "13, because only cash counts",
+      "14, after taking off an ending selling fee",
+      "15, the cash plus the value of this one share"
+    ],
+    "correct": 2,
+    "explanation": "The closing price is used for valuation. A fee is only charged when a trade meets the conditions and is actually simulated."
+  },
+  {
+    "prompt": "Starting cash is 20, the buy price is 6, the sell price is 3, each trade has a fee of 1, and no shares are held at the end. What should the equity be?",
+    "options": [
+      "15",
+      "17",
+      "16"
+    ],
+    "correct": 0,
+    "explanation": "20 minus 6 plus 3, then subtract the two fees totaling 2, gives 15."
+  },
+  {
+    "prompt": "On this sample, buy and hold has the higher ending equity. What can this result be used to say?",
+    "options": [
+      "Buy and hold will also do better in the future",
+      "On this data, with these trades and fee assumptions, buy and hold ended with higher equity",
+      "As long as the starting cash is the same, you can ignore trading days and fees"
+    ],
+    "correct": 1,
+    "explanation": "The comparison describes the result of this simulation. With different data or fee assumptions you need to calculate again, and this result can't predict future performance."
+  }
+]

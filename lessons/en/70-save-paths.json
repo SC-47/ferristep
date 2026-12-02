@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "A player moves the game's executable to another folder. When can the game still find the same save file?",
+    "options": [
+      "When you create an empty progress.json in the new folder first",
+      "When it keeps using the same user's standard data location, game identifiers, and file name",
+      "Whenever the executable has the same file name"
+    ],
+    "correct": 1,
+    "explanation": "The save location comes from the system's data folder and the game identifiers. The install location and working directory are free to change."
+  },
+  {
+    "prompt": "ProjectDirs::from returns None. What should the game do?",
+    "options": [
+      "Tell the player the data folder wasn't found and pause autosave",
+      "Write to the current working directory and report success",
+      "Use the folder from the Linux row of the table"
+    ],
+    "correct": 0,
+    "explanation": "When there's no usable location, the player should know. Guessing a path makes it easy for the game to lose track of the data next time."
+  },
+  {
+    "prompt": "The real save file is still there, but writing the temporary file failed. What's the next step?",
+    "options": [
+      "Delete the real file first and create it again",
+      "Swap in the half-written temporary file",
+      "Keep the real file, show an error, and let the player retry"
+    ],
+    "correct": 2,
+    "explanation": "Only start swapping once the temporary file is completely written. If that fails, keep the last working save."
+  },
+  {
+    "prompt": "The game can read progress.json but can't parse it. How should it handle that?",
+    "options": [
+      "Tell the player the save has a problem and keep the original file",
+      "Treat it as a first playthrough and write defaults right away",
+      "Switch working directories and try another file with the same name"
+    ],
+    "correct": 0,
+    "explanation": "A parse failure means the old file exists. Keep it, and there's still a chance to repair it or report the problem."
+  }
+]

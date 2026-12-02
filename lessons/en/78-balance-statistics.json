@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The Orange Dart had a death in 2 of 5 runs, and the Bamboo Staff had a death in 1 of 2 runs. Which group has the higher observed death rate?",
+    "options": [
+      "The Orange Dart, because it has more runs with a death",
+      "The Bamboo Staff, because 1/2 is greater than 2/5",
+      "They're the same, because both have at least 1 run with a death"
+    ],
+    "correct": 1,
+    "explanation": "What you compare is each group's runs with a death divided by its total runs. Keep the total runs too, so you can see the Bamboo Staff group has only two."
+  },
+  {
+    "prompt": "The clear times are 20, 22, 24, and 74, and the average is 35. What's the median of this group?",
+    "options": [
+      "22 seconds, taking the left of the middle",
+      "24 seconds, taking the right of the middle",
+      "23 seconds, taking the average of the middle two"
+    ],
+    "correct": 2,
+    "explanation": "After sorting four entries, the middle two are 22 and 24. The 74 pulled the average up, but it didn't change those two middle values."
+  },
+  {
+    "prompt": "Two groups of times are [24, 24] and [23, 25]. Which group has the larger standard deviation?",
+    "options": [
+      "[23, 25], because both entries differ from the average",
+      "[24, 24], because both entries equal the average",
+      "They're the same size, because both averages are 24"
+    ],
+    "correct": 0,
+    "explanation": "Standard deviation is calculated from each entry's squared difference from the average. The first group's differences are all 0, and the second group's are 1 second each."
+  }
+]
