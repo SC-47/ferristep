@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "try_recv reports Empty. What should this round do?",
+    "options": [
+      "Mark the look as failed to load",
+      "Update the position first, and try again next round",
+      "Close the channel, because no more data will arrive"
+    ],
+    "correct": 1,
+    "explanation": "Empty means there's no message right now, and a sender can still send a result later."
+  },
+  {
+    "prompt": "The background job uses send to put a String into the channel. Can it still read that String through its original variable?",
+    "options": [
+      "Yes, send copies the String",
+      "Yes, as long as the receiver hasn't taken it yet",
+      "No, ownership has moved away"
+    ],
+    "correct": 2,
+    "explanation": "send takes ownership of the value passed in. The receiver takes over the value when it takes the message out."
+  },
+  {
+    "prompt": "The last sender has been dropped, and the channel still has one Err \"missing backdrop\" queued. What do the next two attempts to receive see?",
+    "options": [
+      "First the loading-failed message, then Disconnected",
+      "Disconnected both times",
+      "First Empty, then the loading-failed message"
+    ],
+    "correct": 0,
+    "explanation": "The channel hands over its queued messages first. The loading failure inside is data the job sent, while the outer Disconnected is the channel's state."
+  }
+]

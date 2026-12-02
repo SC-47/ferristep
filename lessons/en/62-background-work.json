@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The current request is 5. You receive request 5's success first, then request 4's failure. What should end up shown?",
+    "options": [
+      "Request 5's backdrop",
+      "The straw-mat backdrop and request 4's error",
+      "First compare which message arrived last, then choose what to show"
+    ],
+    "correct": 0,
+    "explanation": "Compare the numbers first. Request 4's report is out of date, and its failure can't change the current screen."
+  },
+  {
+    "prompt": "Capybara leaves the Hot-Spring Stage and comes right back. Why should the second load use a new number?",
+    "options": [
+      "Old jobs for the same level vanish on their own at a level change",
+      "So you can tell this load apart from the first one's late result",
+      "Because the channel automatically renumbers every report"
+    ],
+    "correct": 1,
+    "explanation": "The request number identifies which load it was. The same level can have two requests that haven't reported yet."
+  },
+  {
+    "prompt": "You wrap up with this lesson's command channel. The background still has a job queued before Stop. What should you expect?",
+    "options": [
+      "Sending Stop interrupts the job right away",
+      "join first, and wait for the background job to find its own time to leave",
+      "It finishes the earlier work, ends after reading Stop, and join collects the result"
+    ],
+    "correct": 2,
+    "explanation": "Stop is a command queued in the channel. The background ends only once it reads it, and the game can wait for it to wrap up after leaving the update loop."
+  }
+]

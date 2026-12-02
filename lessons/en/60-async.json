@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You call load_list and get a Future, but haven't polled it. Is \"Start loading\" printed yet?",
+    "options": [
+      "Yes, the call runs the first line right away",
+      "Yes, because async hands the first line to a new thread",
+      "No, the function body only runs once polling starts"
+    ],
+    "correct": 2,
+    "explanation": "Calling an async function first creates a work value, and the function body starts running on the first poll."
+  },
+  {
+    "prompt": "The work reaches .await, and the work being awaited reports Pending. What happens?",
+    "options": [
+      "It pauses and hands back the chance to run, then picks up from the wait next time",
+      "It starts over from the top of the function until it succeeds",
+      "It does the later steps first and fills in the rest when the data is ready"
+    ],
+    "correct": 0,
+    "explanation": "Pending pauses the current work, so the executor can push other work first."
+  },
+  {
+    "prompt": "One async job crunches lots of pictures on the same thread and never gives way. What happens to the other jobs?",
+    "options": [
+      "As long as there's async, the other jobs run at the same time",
+      "The other jobs have to wait for it to hand back the chance to run",
+      "The executor automatically splits it up at every loop"
+    ],
+    "correct": 1,
+    "explanation": "A job that keeps computing during a single poll holds on to the thread running it."
+  }
+]

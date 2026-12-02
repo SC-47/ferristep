@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The hot-spring backdrop check starts first. Which check is sure to finish first?",
+    "options": [
+      "The hot-spring backdrop, because it called spawn first",
+      "The Orange-Lamp Sugarcane Sword, because the main thread waits for the backdrop first",
+      "You can't tell from the start order"
+    ],
+    "correct": 2,
+    "explanation": "The computer schedules the two threads separately. The order they start in and the order their work ends can differ."
+  },
+  {
+    "prompt": "After you hand a Vec to the size-checking closure with move, who can use the original list?",
+    "options": [
+      "The closure, because it took over the list",
+      "Both sides, because move copies the whole list",
+      "Only the main thread, until it calls join"
+    ],
+    "correct": 0,
+    "explanation": "Ownership of the list moves when the closure is created. What join collects is the closure's return value."
+  },
+  {
+    "prompt": "The backdrop is still being checked when the main thread calls job.join(). What happens next?",
+    "options": [
+      "The main thread gets part of the size first",
+      "The main thread waits for the backdrop job to end",
+      "The backdrop job stops, and the main thread moves on right away"
+    ],
+    "correct": 1,
+    "explanation": "join waits until the job ends, then reports the closure's return value or the error that the thread stopped."
+  }
+]

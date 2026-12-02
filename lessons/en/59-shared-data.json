@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The shared count starts at 0. A and B both read 0 first, then each writes back 1. What is the count at the end of the table?",
+    "options": [
+      "2, because there were two additions",
+      "1, because both worked from the same old value",
+      "0, because the two updates cancel each other out"
+    ],
+    "correct": 1,
+    "explanation": "Both write-backs write 1. This interleaving example shows how an unprotected read-modify-write drops a count."
+  },
+  {
+    "prompt": "Two jobs each keep a share of the same Arc<Mutex<usize>>. When can they change the count?",
+    "options": [
+      "First take a guard with lock, and change it while holding the guard",
+      "Right after calling Arc::clone, they can change it directly",
+      "As long as your own job started first, you can change it directly"
+    ],
+    "correct": 0,
+    "explanation": "Arc lets the jobs share the same data, and Mutex uses a guard to keep accesses from overlapping."
+  },
+  {
+    "prompt": "Which pair of abilities does Rust check with Send and Sync?",
+    "options": [
+      "Send checks whether &T can pass over, and Sync checks whether T can move over",
+      "Both guarantee jobs finish in order",
+      "Send checks whether T can move over, and Sync checks whether &T can pass over"
+    ],
+    "correct": 2,
+    "explanation": "Send is about handing a value over, and Sync is about handing a shared reference over."
+  },
+  {
+    "prompt": "A holds the backdrop lock and waits for the look lock, while B holds the look lock and waits for the backdrop lock. What might happen next?",
+    "options": [
+      "A is sure to get the second lock first",
+      "Both sides wait for the other to release a lock, and the jobs get stuck",
+      "Arc copies a lock for one of the jobs"
+    ],
+    "correct": 1,
+    "explanation": "This is a deadlock. Requiring a fixed order for taking locks avoids this kind of waiting on each other."
+  }
+]

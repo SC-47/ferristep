@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "Each step takes 10 ms, the previous frame left 7 ms, and this frame took another 18 ms. What's the result?",
+    "options": [
+      "This frame takes 1 step and leaves 8 ms",
+      "This frame takes 2 steps and leaves 5 ms",
+      "This frame takes 2 steps and leaves 0 ms"
+    ],
+    "correct": 1,
+    "explanation": "The accumulator holds 25 ms. Subtract 10 ms twice, and 5 ms is left for next time."
+  },
+  {
+    "prompt": "When the accumulator holds exactly 10 ms, what does this game with a 10 ms step do?",
+    "options": [
+      "Take 1 step and leave 0 ms",
+      "Wait until it goes over 10 ms to step",
+      "Take 1 step and leave the 10 ms for the next frame"
+    ],
+    "correct": 0,
+    "explanation": "Being exactly equal to the step length is enough for one update. The time used has to be subtracted from the accumulator."
+  },
+  {
+    "prompt": "The previous frame left 7 ms. This frame took 2 seconds, but at most 100 ms is counted. How many steps are taken?",
+    "options": [
+      "200 steps, with 7 ms still left",
+      "10 steps, with 0 ms still left",
+      "10 steps, with 7 ms still left"
+    ],
+    "correct": 2,
+    "explanation": "This frame only adds 100 ms, for 107 ms in all. After using 100 ms, the original 7 ms is left."
+  }
+]

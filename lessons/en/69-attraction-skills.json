@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Soak Magnet is on, and a wood piece sits 2 units to Capybara's left. How does the wood piece move?",
+    "options": [
+      "Moves right, because it's very close",
+      "Stays where it is, because wood isn't affected by magnetism",
+      "Moves left, because the position difference is negative"
+    ],
+    "correct": 1,
+    "explanation": "Magnetism needs the skill turned on, and the object has to be metal. The material condition doesn't pass here."
+  },
+  {
+    "prompt": "One metal piece is at the edge of range 10, and another metal piece overlaps the source. What is each one's single-step magnetic displacement?",
+    "options": [
+      "The edge is 0, and the overlap uses the cap",
+      "The edge is the cap, and the overlap is 0",
+      "Both are 0"
+    ],
+    "correct": 2,
+    "explanation": "Range minus distance equals 0 at the edge. Overlap also returns 0, because there's no usable direction between the source and the object."
+  },
+  {
+    "prompt": "The difference from the object to the light is (3, 4), and the distance is 5. If the per-step pull is 2, what is the light's displacement?",
+    "options": [
+      "(1.2, 1.6)",
+      "(6, 8)",
+      "(2, 2)"
+    ],
+    "correct": 0,
+    "explanation": "First divide (3, 4) by the distance 5 to get a direction of length 1, then multiply by 2."
+  },
+  {
+    "prompt": "In the same step, the magnet works out a displacement of (2, 0) and the light works out (-1, -2). How should the item be updated?",
+    "options": [
+      "Use only the light's displacement, because it was worked out last",
+      "Add (1, -2), with each effect worked out from the original position",
+      "Move with the magnet first, then recompute the light from the new position"
+    ],
+    "correct": 1,
+    "explanation": "This lesson's rule has both moves share the position at the start of the step, and add them by direction when settling."
+  }
+]

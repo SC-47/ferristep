@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The game canvas is 160 × 90 and the window is 640 × 270. What are the largest whole-number scale and the left margin?",
+    "options": [
+      "4 times, left margin 0",
+      "3 times, left margin 80",
+      "3 times, left margin 160"
+    ],
+    "correct": 1,
+    "explanation": "The width fits 4 times, but the height fits only 3, so take 3. After enlarging, the width is 480, and the remaining 160 is split evenly."
+  },
+  {
+    "prompt": "The window is widened, but the height soon limits the scale. What happens to the game canvas?",
+    "options": [
+      "It's still 160 × 90, and more space can be left on the left and right",
+      "The world's x coordinates all grow together",
+      "The width uses the larger scale and the height uses the smaller scale"
+    ],
+    "correct": 0,
+    "explanation": "The canvas width and height are fixed. After it's shown at one scale, the unused window space is left blank."
+  },
+  {
+    "prompt": "The window is only 120 × 500. What does this example do?",
+    "options": [
+      "Use 1 times and crop off the right side",
+      "Shrink horizontally and keep vertical at 1 times",
+      "Pause movement and suggest enlarging the window"
+    ],
+    "correct": 2,
+    "explanation": "The width can't even fit 1 times, so fit returns None and the game shows Resize."
+  }
+]

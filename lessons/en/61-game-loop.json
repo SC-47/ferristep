@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The first frame hasn't received the backdrop, and the player presses right. What should this frame draw?",
+    "options": [
+      "The new position with the straw-mat backdrop",
+      "The old position with the straw-mat backdrop, freezing the position while waiting for the backdrop",
+      "Print the picture only once the backdrop arrives"
+    ],
+    "correct": 0,
+    "explanation": "This frame still reads input and updates the position, using the stand-in backdrop for now."
+  },
+  {
+    "prompt": "This frame handles at most one loading message, but the channel holds two. When is the second one handled?",
+    "options": [
+      "Still in this frame, because any message there must be emptied out",
+      "In a later frame",
+      "Never, because it goes over this frame's limit"
+    ],
+    "correct": 1,
+    "explanation": "Messages left in the channel can be taken out by later frames. The limit controls how much work one round does."
+  },
+  {
+    "prompt": "The current level's backdrop fails to load. How should the text game update?",
+    "options": [
+      "Stop reading player input and wait for the player to restart the game",
+      "Treat the failure reason as the name of a loaded backdrop",
+      "Note the error, and keep drawing the frame with the stand-in backdrop and the updated position"
+    ],
+    "correct": 2,
+    "explanation": "The failure affects the backdrop being shown. The character's position still updates from this round's input."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The character moves 4 units right and 2 units up this step. How do the screen coordinates change?",
+    "options": [
+      "x goes up by 4, y goes up by 2",
+      "x goes up by 4, y goes down by 2",
+      "x goes down by 4, y goes up by 2"
+    ],
+    "correct": 1,
+    "explanation": "The origin is at the window's top-left. x increases going right, and y increases going down."
+  },
+  {
+    "prompt": "Which order draws a frame updated with the new position?",
+    "options": [
+      "Change the position, clear the background and redraw, then hand over this frame",
+      "Clear the background and redraw, hand over this frame, then change the position",
+      "Change the position, hand over this frame, then clear the background and redraw"
+    ],
+    "correct": 0,
+    "explanation": "Work out the new position first so the drawing reads it. After drawing, call next_frame().await and carry on next frame."
+  },
+  {
+    "prompt": "The character is drawn only once before the loop. Inside the loop, the code clears the background, changes the coordinates, and hands over the frame. What happens?",
+    "options": [
+      "The character moves along with the coordinates",
+      "The character stays where it was, and the background redraws as usual",
+      "The background covers the character, and it can't be seen on screen afterwards"
+    ],
+    "correct": 2,
+    "explanation": "Changing coordinates only changes numbers in the program. After each background clear, you have to redraw the character at the current coordinates."
+  }
+]

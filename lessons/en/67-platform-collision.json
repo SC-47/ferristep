@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "The character bumps the underside of a stone slab from below. In which direction should it stop?",
+    "options": [
+      "Stop horizontally, and record it as landing",
+      "Stop vertically, and record it as landing",
+      "Stop vertically, and still be in the air"
+    ],
+    "correct": 2,
+    "explanation": "Bumping the head sets vertical speed to zero. Landing needs a downward hit on a platform's top surface."
+  },
+  {
+    "prompt": "Before this downward step, the character's bottom edge is at 38. Finishing the whole step would reach 44, and the thin slab covers 40 to 43 with horizontal overlap. Where does the character end up?",
+    "options": [
+      "Bottom edge at 40",
+      "Bottom edge at 44, because by the end there's no overlap anymore",
+      "Bottom edge at 43, the closest to the planned position"
+    ],
+    "correct": 0,
+    "explanation": "Going from the old bottom edge to the new one first passes the platform's top surface at 40, and the collision rule stops it there."
+  },
+  {
+    "prompt": "The character falls pressed against a wall, and its horizontal range shares only one edge with the wall. Can it use the landing rule to jump right away?",
+    "options": [
+      "Yes, sharing an edge means it's standing firmly",
+      "No, it also needs to hit a top surface going down, and the horizontal ranges have to overlap",
+      "Yes, as long as the vertical speed is still greater than 0"
+    ],
+    "correct": 1,
+    "explanation": "Only the edges touch, with no shared width. Touching the side of a wall doesn't meet the landing condition here."
+  }
+]

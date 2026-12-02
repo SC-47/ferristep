@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "The character touches a trap in the air and switches to dead. Before any Tick arrives, it touches the same trap again. What happens?",
+    "options": [
+      "The death count goes up to 2, and the countdown restarts",
+      "The death count is still 1, but the countdown restarts",
+      "The death count is still 1, and the countdown keeps its value"
+    ],
+    "correct": 2,
+    "explanation": "The dead state only handles Tick. A repeated deadly event doesn't change the death count or the countdown."
+  },
+  {
+    "prompt": "The death countdown has 1 step left. After one Tick arrives, what does the program do?",
+    "options": [
+      "Moves back to the respawn point, zeroes the speed in both directions, refills health, and enters respawning",
+      "Only refills health, and waits for the character to walk back to the flag on its own",
+      "Moves back to the respawn point, and keeps moving with the last speed"
+    ],
+    "correct": 0,
+    "explanation": "When the last countdown step finishes, the position, speed, and health are reset. One more Tick while respawning is what brings it back to standing."
+  },
+  {
+    "prompt": "The character activated the right flag and then died. While waiting, it receives a notice to activate the left flag. Where does it respawn?",
+    "options": [
+      "At the left flag, because its notice arrived last",
+      "At the right flag, keeping the original gear and skill",
+      "At the right flag, but the gear and skill go back to their starting values"
+    ],
+    "correct": 1,
+    "explanation": "While dead, activate events aren't accepted, so the most recent valid activation is the right flag. Respawning only resets the position, health, and speed."
+  },
+  {
+    "prompt": "One screen update catches up three fixed steps. While the character is dead, what is the countdown subtracted by?",
+    "options": [
+      "Only one frame was drawn this time, so only 1 step is subtracted",
+      "Each fixed step provides one Tick, so up to 3 steps are subtracted",
+      "It subtracts 1 step only when the player presses a key"
+    ],
+    "correct": 1,
+    "explanation": "The countdown belongs to the game update. As long as the character is still dead, every Tick a fixed step receives subtracts once."
+  }
+]

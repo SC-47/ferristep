@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "You want both the gamepad's bottom button and the space bar to jump. What should you change?",
+    "options": [
+      "Write a jump in the jump rule once for each device",
+      "In the mapping table, point both inputs to Jump",
+      "Record the space bar and the gamepad button as two different jump actions"
+    ],
+    "correct": 1,
+    "explanation": "The input mapping table lets both devices send Jump, so the jump rule that updates the character can be shared."
+  },
+  {
+    "prompt": "The space bar was just pressed, this frame did no fixed update, and the next frame does three steps at once. Which step should receive this jump?",
+    "options": [
+      "The first step of the next frame",
+      "Every step of the next frame",
+      "No step receives it, because a press event belongs only to the previous frame"
+    ],
+    "correct": 0,
+    "explanation": "The earlier frame saved the request first. The first step takes it and clears it, so the other two steps don't have the same request."
+  },
+  {
+    "prompt": "You hold the right arrow and the space bar without letting go. Which signal suits walking right continuously, and which suits asking for one jump?",
+    "options": [
+      "Both use held",
+      "Both use just pressed",
+      "Walking right uses held, and jumping uses just pressed"
+    ],
+    "correct": 2,
+    "explanation": "Held keeps feeding movement on later frames. Jump uses just pressed, so one key press hands over only one request."
+  }
+]
