@@ -16,7 +16,7 @@ Ferris Step 是給從未寫過程式的讀者使用的 Rust 課程。全套 83 �
 
 ## 建置與安裝
 
-需要支援 C++20 的編譯器、CMake、Qt 6（含 Qt Quick Controls、Network 及 D-Bus）、中文字型，以及用於執行範例與測試的 Rust 工具鏈。
+需要支援 C++20 的編譯器、CMake、Qt 6（含 Qt Quick Controls 及 Network）、中文字型，以及用於執行範例與測試的 Rust 工具鏈。
 
 ```sh
 bin/build
