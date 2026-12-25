@@ -1,7 +1,6 @@
 #include "cargoproject.h"
 
 #include <QDir>
-#include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -64,11 +63,10 @@ bool writeProject(const QString &directory, const ProjectFiles &files, QString &
             return false;
         }
 
+        // Written even when unchanged: projects share Cargo's target directory,
+        // and Cargo compares modification times to see whether what it built
+        // last, perhaps from another version, is still current.
         const QByteArray bytes = file.text.toUtf8();
-        QFile existing(path);
-        if (existing.open(QIODevice::ReadOnly) && existing.readAll() == bytes)
-            continue;
-        existing.close();
         QSaveFile output(path);
         if (!output.open(QIODevice::WriteOnly) || output.write(bytes) != bytes.size() || !output.commit()) {
             error = output.errorString();
