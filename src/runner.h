@@ -53,6 +53,7 @@ private:
     void prepare(int lesson, int page, bool expectedFailure, qsizetype readerLines);
     void killProcess();
     void finish(const QString &status);
+    void fail(const QString &message);
     void finished(int exitCode, QProcess::ExitStatus exitStatus);
 
     QString m_compiler;
