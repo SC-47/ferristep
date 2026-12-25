@@ -184,7 +184,7 @@ bool parseQuiz(const QString &path, QVector<Question> &quiz) {
             || question.options.size() < 2 || question.options.size() > 4)
             return false;
         prompts.insert(question.prompt);
-        quiz.append(question);
+        quiz.append(std::move(question));
     }
     return true;
 }
@@ -225,7 +225,7 @@ Course::Course(const QString &root, const QString &language) {
             Page page;
             if (!parsePage(source, page))
                 return;
-            lesson.pages.append(page);
+            lesson.pages.append(std::move(page));
         }
         m_error = base + ".json";
         if (!parseQuiz(m_error, lesson.quiz))
@@ -241,8 +241,8 @@ Course::Course(const QString &root, const QString &language) {
                     || lesson.quiz[i].options.size() != lesson.sourceQuiz[i].options.size())
                     return;
         }
-        parsed.append(lesson);
+        parsed.append(std::move(lesson));
     }
-    m_lessons = parsed;
+    m_lessons = std::move(parsed);
     m_error.clear();
 }

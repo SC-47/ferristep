@@ -62,10 +62,8 @@ Runner::Runner(QObject *parent) : QObject(parent) {
     });
     connect(&m_process, &QProcess::finished, this, &Runner::finished);
     connect(&m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart) {
-            m_output += m_process.errorString();
-            finish("error");
-        }
+        if (error == QProcess::FailedToStart)
+            fail(m_output + m_process.errorString());
     });
 }
 
@@ -155,18 +153,12 @@ void Runner::start(int lesson, int page, const QString &code, bool expectedFailu
     m_process.setUnixProcessParameters(QProcess::UnixProcessFlags{});
     m_process.setProcessEnvironment(toolEnvironment(m_cargo, m_compiler));
     m_dir = std::make_unique<QTemporaryDir>();
-    if (!m_dir->isValid()) {
-        m_output = m_dir->errorString();
-        finish("error");
-        return;
-    }
+    if (!m_dir->isValid())
+        return fail(m_dir->errorString());
     QFile file(m_dir->filePath("main.rs"));
     const auto bytes = code.toUtf8();
-    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush()) {
-        m_output = file.errorString();
-        finish("error");
-        return;
-    }
+    if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush())
+        return fail(file.errorString());
     file.close();
     m_locker = std::make_unique<QEventLoopLocker>();
     m_status = "compile";
@@ -198,26 +190,17 @@ void Runner::startCargo(int lesson, int page, const QString &key, const QString 
     }
     const QDir root(cache);
     const QString directory = root.filePath("projects/" + key + "/" + QString::fromLatin1(hash.result().toHex()));
-    if (!QDir().mkpath(directory)) {
-        m_output = directory;
-        finish("error");
-        return;
-    }
+    if (!QDir().mkpath(directory))
+        return fail(directory);
     m_projectLock = std::make_unique<QLockFile>(directory + "/.ferristep.lock");
     m_projectLock->setStaleLockTime(0);
     if (!m_projectLock->tryLock()) {
-        if (m_projectLock->error() == QLockFile::LockFailedError) {
-            finish("projectBusy");
-        } else {
-            m_output = directory;
-            finish("error");
-        }
-        return;
+        if (m_projectLock->error() == QLockFile::LockFailedError)
+            return finish("projectBusy");
+        return fail(directory);
     }
-    if (!writeProject(directory, files, m_output)) {
-        finish("error");
-        return;
-    }
+    if (!writeProject(directory, files, m_output))
+        return finish("error");
 
     auto environment = toolEnvironment(m_cargo, m_compiler);
     environment.insert("CARGO_TARGET_DIR", root.absoluteFilePath("target"));
@@ -273,6 +256,11 @@ void Runner::finished(int exitCode, QProcess::ExitStatus exitStatus) {
     } else {
         finish("done");
     }
+}
+
+void Runner::fail(const QString &message) {
+    m_output = message;
+    finish("error");
 }
 
 void Runner::finish(const QString &status) {
