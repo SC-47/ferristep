@@ -13,6 +13,15 @@ namespace {
 QString courseLanguage(const Translator *translator) {
     return translator && translator->language() == "zh-TW" ? QStringLiteral("zh-TW") : QStringLiteral("en");
 }
+
+// The first question without its right answer, or -1 when the lesson is passed.
+int firstUnpassed(const Lesson &lesson, const QJsonObject &answers) {
+    const auto &quiz = lesson.gradingQuiz();
+    for (int i = 0; i < quiz.size(); ++i)
+        if (answers.value(quiz[i].prompt).toString() != quiz[i].options[quiz[i].correct])
+            return i;
+    return -1;
+}
 }
 
 Backend::Backend(const QString &directory, QObject *parent, const QString &courseRoot,
@@ -31,8 +40,15 @@ Backend::Backend(const QString &directory, QObject *parent, const QString &cours
                 break;
             }
     }
+    updateCompleted();
     restoreSelection();
     restoreProjectFile();
+    m_draftTimer.setSingleShot(true);
+    m_draftTimer.setInterval(400);
+    connect(&m_draftTimer, &QTimer::timeout, this, [this] {
+        persist(false);
+        emit changed();
+    });
     connect(&m_runner, &Runner::changed, this, [this] {
         if (m_runner.status() != "done")
             return;
@@ -49,9 +65,20 @@ Backend::Backend(const QString &directory, QObject *parent, const QString &cours
         });
 }
 
+Backend::~Backend() {
+    saveDraft();
+}
+
+// Writes what was typed since the last save, without waiting for the pause.
+void Backend::saveDraft() {
+    if (m_draftTimer.isActive())
+        persist(false);
+}
+
 void Backend::reloadCourse(const QString &language) {
     if (m_courseLanguage == language)
         return;
+    saveDraft();
     m_course = Course(m_courseRoot, language);
     m_courseLanguage = language;
     if (m_lesson >= m_course.lessons().size())
@@ -61,6 +88,7 @@ void Backend::reloadCourse(const QString &language) {
         restoreSelection();
     }
     restoreProjectFile();
+    updateCompleted();
     emit courseChanged();
     emit pageChanged();
     emit changed();
@@ -74,15 +102,15 @@ QStringList Backend::titles() const {
 }
 
 int Backend::readingPages() const {
-    return m_course.lessons().isEmpty() ? 0 : m_course.lessons()[m_lesson].pages.size();
+    return m_course.lessons().isEmpty() ? 0 : currentLesson().pages.size();
 }
 
 int Backend::questionCount() const {
-    return m_course.lessons().isEmpty() ? 0 : m_course.lessons()[m_lesson].quiz.size();
+    return m_course.lessons().isEmpty() ? 0 : currentLesson().quiz.size();
 }
 
 const Page *Backend::currentPage() const {
-    return m_page < readingPages() ? &m_course.lessons()[m_lesson].pages[m_page] : nullptr;
+    return m_page < readingPages() ? &currentLesson().pages[m_page] : nullptr;
 }
 
 QVariantMap Backend::reading() const {
@@ -149,7 +177,7 @@ QJsonValue Backend::exerciseValue(const QString &key) const {
     if (pending != m_exerciseChanges.cend() && pending->contains(key))
         return pending->value(key);
     return m_progress.value("exercises").toObject()
-        .value(m_course.lessons()[m_lesson].id).toObject()
+        .value(currentLesson().id).toObject()
         .value(QString::number(m_page)).toObject().value(key);
 }
 
@@ -185,34 +213,33 @@ void Backend::setExerciseCode(const QString &code) {
     const auto *exercise = currentExercise();
     if (!exercise || code == exerciseCode())
         return;
-    if (const auto *file = activeProjectFile()) {
-        if (projectFileEditable())
-            saveExerciseChange(m_lesson, m_page, "file:" + file->path, code);
-    } else {
-        saveExerciseChange(m_lesson, m_page, "code", code);
-    }
+    const auto *file = activeProjectFile();
+    if (file && !projectFileEditable())
+        return;
+    m_exerciseChanges[{m_lesson, m_page}].insert(file ? "file:" + file->path : QStringLiteral("code"), code);
+    m_draftTimer.start();
+    emit changed();
 }
 
 void Backend::resetExercise() {
     const auto *exercise = currentExercise();
     if (!exercise)
         return;
-    if (exercise->cargo.isExercise()) {
-        auto &changes = m_exerciseChanges[{m_lesson, m_page}];
+    auto &changes = m_exerciseChanges[{m_lesson, m_page}];
+    if (exercise->cargo.isExercise())
         for (const auto &file : exercise->cargo.solution)
             changes.insert("file:" + file.path, QJsonValue::Null);
-        persist(false);
-        emit changed();
-    } else {
-        saveExerciseChange(m_lesson, m_page, "code", QJsonValue::Null);
-    }
+    else
+        changes.insert("code", QJsonValue::Null);
+    persist(false);
+    emit changed();
 }
 
 const Question *Backend::currentQuestion() const {
     const int i = m_page - readingPages();
     if (i < 0 || i >= questionCount())
         return nullptr;
-    return &m_course.lessons()[m_lesson].quiz[i];
+    return &currentLesson().quiz[i];
 }
 
 QVariantMap Backend::question() const {
@@ -222,26 +249,28 @@ QVariantMap Backend::question() const {
     return {{"prompt", q->prompt}, {"options", q->options}, {"explanation", q->explanation}};
 }
 
-bool Backend::passed(const Lesson &lesson, const QJsonObject &answers) const {
-    for (const auto &q : lesson.gradingQuiz())
-        if (answers.value(q.prompt).toString() != q.options[q.correct])
-            return false;
-    return true;
+QList<const Lesson *> Backend::passedLessons(const QJsonObject &answers) const {
+    QList<const Lesson *> result;
+    for (const auto &lesson : m_course.lessons())
+        if (firstUnpassed(lesson, answers.value(lesson.id).toObject()) < 0)
+            result << &lesson;
+    return result;
 }
 
-QStringList Backend::completed() const {
-    QStringList result;
-    const auto answers = m_progress.value("answers").toObject();
-    for (const auto &lesson : m_course.lessons())
-        if (passed(lesson, answers.value(lesson.id).toObject()))
-            result << lesson.title;
-    return result;
+void Backend::updateCompleted() {
+    QStringList titles;
+    for (const auto *lesson : passedLessons(m_progress.value("answers").toObject()))
+        titles << lesson->title;
+    if (titles != m_completed) {
+        m_completed = titles;
+        emit completedChanged();
+    }
 }
 
 void Backend::restoreSelection() {
     m_selected = -1;
     if (currentQuestion()) {
-        const auto &lesson = m_course.lessons()[m_lesson];
+        const auto &lesson = currentLesson();
         const auto &q = lesson.gradingQuiz()[m_page - readingPages()];
         const auto answers = m_progress.value("answers").toObject().value(lesson.id).toObject();
         m_selected = q.options.indexOf(answers.value(q.prompt).toString());
@@ -255,21 +284,18 @@ bool Backend::correct() const {
 }
 
 void Backend::openLesson(int index) {
-    if (index < 0 || index >= m_course.lessons().size())
-        return;
-    m_lesson = index;
-    m_page = 0;
-    persist(false);
-    restoreSelection();
-    restoreProjectFile();
-    emit pageChanged();
-    emit changed();
+    if (index >= 0 && index < m_course.lessons().size())
+        show(index, 0);
 }
 
 void Backend::openPage(int index) {
-    if (index < 0 || index >= readingPages() + questionCount() || index == m_page)
-        return;
-    m_page = index;
+    if (index >= 0 && index < readingPages() + questionCount() && index != m_page)
+        show(m_lesson, index);
+}
+
+void Backend::show(int lesson, int page) {
+    m_lesson = lesson;
+    m_page = page;
     persist(false);
     restoreSelection();
     restoreProjectFile();
@@ -307,17 +333,11 @@ void Backend::advance() {
         openPage(m_page + 1);
         return;
     }
-    const auto &lesson = m_course.lessons()[m_lesson];
+    const auto &lesson = currentLesson();
     const auto answers = m_progress.value("answers").toObject().value(lesson.id).toObject();
-    const auto &quiz = lesson.gradingQuiz();
-    for (int i = 0; i < quiz.size(); ++i) {
-        const auto &q = quiz[i];
-        if (answers.value(q.prompt).toString() != q.options[q.correct]) {
-            openPage(readingPages() + i);
-            return;
-        }
-    }
-    if (m_lesson + 1 < m_course.lessons().size())
+    if (const int i = firstUnpassed(lesson, answers); i >= 0)
+        openPage(readingPages() + i);
+    else if (m_lesson + 1 < m_course.lessons().size())
         openLesson(m_lesson + 1);
     else
         openPage(0);
@@ -374,6 +394,7 @@ bool Backend::readProgress(QJsonObject &state) {
 }
 
 bool Backend::persist(bool submit) {
+    m_draftTimer.stop();
     const QString path = QDir(m_directory).filePath("progress.json");
     m_progressError = path;
     QLockFile lock(path + ".lock");
@@ -381,7 +402,7 @@ bool Backend::persist(bool submit) {
     if (!QDir().mkpath(m_directory) || !lock.tryLock(0) || !readProgress(state))
         return false;
 
-    const auto &lesson = m_course.lessons()[m_lesson];
+    const auto &lesson = currentLesson();
     auto answers = state.value("answers").toObject();
     if (submit) {
         const auto &q = lesson.gradingQuiz()[m_page - readingPages()];
@@ -392,9 +413,8 @@ bool Backend::persist(bool submit) {
         answers.insert(lesson.id, local);
     }
     QJsonArray done;
-    for (const auto &entry : m_course.lessons())
-        if (passed(entry, answers.value(entry.id).toObject()))
-            done.append(entry.id);
+    for (const auto *entry : passedLessons(answers))
+        done.append(entry->id);
     auto exercises = state.value("exercises").toObject();
     for (auto it = m_exerciseChanges.cbegin(); it != m_exerciseChanges.cend(); ++it) {
         const auto &[lessonIndex, pageIndex] = it.key();
@@ -421,6 +441,7 @@ bool Backend::persist(bool submit) {
     m_progress = state;
     m_exerciseChanges.clear();
     m_progressError.clear();
+    updateCompleted();
     return true;
 }
 
@@ -440,7 +461,7 @@ void Backend::runExample() {
             files += page->cargo.checks;
             saveExerciseChange(m_lesson, m_page, "attempted", true);
         }
-        const auto key = m_course.lessons()[m_lesson].id + "/" + QString::number(m_page + 1);
+        const auto key = currentLesson().id + "/" + QString::number(m_page + 1);
         const auto mode = check ? Runner::CargoMode::Test
                                  : page->cargo.opensWindow ? Runner::CargoMode::Window : Runner::CargoMode::Run;
         m_runner.startCargo(m_lesson, m_page, key, QDir(m_directory).filePath("cargo"), files, mode, page->shouldFail);

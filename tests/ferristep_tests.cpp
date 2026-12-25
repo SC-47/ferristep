@@ -307,9 +307,10 @@ private slots:
         QVERIFY(reader.exerciseSolution().isEmpty());
         QVERIFY(!reader.exercisePassed());
 
+        // A draft is written once the typing pauses.
         reader.setExerciseCode("");
-        Backend emptyDraft(dir.path());
-        QCOMPARE(emptyDraft.exerciseCode(), QString());
+        QCOMPARE(reader.exerciseCode(), QString());
+        QTRY_COMPARE(Backend(dir.path()).exerciseCode(), QString());
         reader.resetExercise();
         QCOMPARE(reader.exerciseCode(), starter);
         Backend reset(dir.path());
@@ -339,6 +340,22 @@ private slots:
         passed.resetExercise();
         QCOMPARE(passed.exerciseCode(), starter);
         QVERIFY(passed.exercisePassed());
+    }
+
+    void draftIsSavedOnClose() {
+        QTemporaryDir dir;
+        const int functions = lessonIndex(Course(), "06-functions");
+        {
+            Backend reader(dir.path());
+            reader.openLesson(functions);
+            reader.openPage(reader.readingPages() - 1);
+            QSignalSpy pages(&reader, &Backend::pageChanged);
+            QSignalSpy completed(&reader, &Backend::completedChanged);
+            reader.setExerciseCode("fn draft");
+            reader.setExerciseCode("fn draft() {}");
+            QVERIFY(pages.isEmpty() && completed.isEmpty());
+        }
+        QCOMPARE(Backend(dir.path()).exerciseCode(), QString("fn draft() {}"));
     }
 
     void runAndRejectExamplesAsynchronously() {
