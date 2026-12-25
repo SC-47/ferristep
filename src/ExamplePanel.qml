@@ -37,50 +37,39 @@ ColumnLayout {
     }
 
     function explain(item) {
-        let sentence
-        let detail
-        switch (item.kind) {
-        case "unusedVariable": detail = qsTr("You gave a value the name %1 but never used it."); break
-        case "unusedImport": detail = qsTr("A use line brings in a name that the program never uses."); break
-        case "deadCode": detail = qsTr("The program defines something it never uses."); break
-        case "unusedMut": detail = qsTr("This variable never changes, so you can remove mut."); break
-        case "warning": detail = qsTr("The compiler says: %1"); break
-        }
-        if (detail)
-            sentence = qsTr("Warning: the program can still run. You can come back to this later.")
-
-        if (!sentence) {
+        const warning = detail => qsTr("Warning: the program can still run. You can come back to this later.") + " " + detail
+        const error = detail => qsTr("Error: compilation failed. Fix this before the program can run.") + (detail ? " " + detail : "")
+        const sentence = () => {
             switch (item.kind) {
-            case "moved": detail = qsTr("The value was moved. The code tries to use it again from its old place."); break
-            case "mutableBorrow": detail = qsTr("Two parts of the code try to borrow the same value to change it at the same time."); break
-            case "mixedBorrow": detail = qsTr("The code tries to borrow a value to change it while it is still borrowed for reading, or the other way around."); break
-            case "borrowedTooLong": detail = qsTr("The value is dropped before the last use of the reference. Follow the borrow, the drop, and the later use below."); break
-            case "types": detail = qsTr("The value is a different kind of data from what this line expects. Look for expected and found below."); break
-            case "missingName": detail = qsTr("Rust cannot find this name here. Check its spelling and where it was defined."); break
-            case "immutableAssignment": detail = qsTr("This variable was already given a value and was declared without mut, so it cannot be assigned again."); break
-            case "unknownError": detail = qsTr("You can look up rustc --explain %1."); break
-            }
-            if (detail || item.kind === "error")
-                sentence = qsTr("Error: compilation failed. Fix this before the program can run.")
-        }
+            case "unusedVariable": return warning(qsTr("You gave a value the name %1 but never used it."))
+            case "unusedImport": return warning(qsTr("A use line brings in a name that the program never uses."))
+            case "deadCode": return warning(qsTr("The program defines something it never uses."))
+            case "unusedMut": return warning(qsTr("This variable never changes, so you can remove mut."))
+            case "warning": return warning(qsTr("The compiler says: %1"))
 
-        if (!sentence) {
-            switch (item.kind) {
-            case "location": sentence = qsTr("Look at line %1, character %2."); break
-            case "hiddenLocation": sentence = qsTr("This happened in the exercise’s hidden check."); break
-            case "fileLocation": sentence = qsTr("Look in %1 at line %2, character %3."); break
-            case "todo": sentence = qsTr("The program stopped at todo!(). Replace todo!() with your own code."); break
-            case "assertion": sentence = qsTr("A check failed. Your code gave %1, and the exercise expected %2."); break
-            case "panic": sentence = qsTr("The program stopped partway through (panic): %1"); break
-            case "cargoTestCounts": sentence = qsTr("Cargo test results: %1 passed, %2 failed."); break
-            case "cargoTestFailed": sentence = qsTr("The test named %1 failed. Look for its details under failures in the output."); break
-            case "passed": sentence = qsTr("All exercise checks passed."); break
-            case "finished": sentence = qsTr("The program ran to the end."); break
+            case "moved": return error(qsTr("The value was moved. The code tries to use it again from its old place."))
+            case "mutableBorrow": return error(qsTr("Two parts of the code try to borrow the same value to change it at the same time."))
+            case "mixedBorrow": return error(qsTr("The code tries to borrow a value to change it while it is still borrowed for reading, or the other way around."))
+            case "borrowedTooLong": return error(qsTr("The value is dropped before the last use of the reference. Follow the borrow, the drop, and the later use below."))
+            case "types": return error(qsTr("The value is a different kind of data from what this line expects. Look for expected and found below."))
+            case "missingName": return error(qsTr("Rust cannot find this name here. Check its spelling and where it was defined."))
+            case "immutableAssignment": return error(qsTr("This variable was already given a value and was declared without mut, so it cannot be assigned again."))
+            case "unknownError": return error(qsTr("You can look up rustc --explain %1."))
+            case "error": return error()
+
+            case "location": return qsTr("Look at line %1, character %2.")
+            case "hiddenLocation": return qsTr("This happened in the exercise’s hidden check.")
+            case "fileLocation": return qsTr("Look in %1 at line %2, character %3.")
+            case "todo": return qsTr("The program stopped at todo!(). Replace todo!() with your own code.")
+            case "assertion": return qsTr("A check failed. Your code gave %1, and the exercise expected %2.")
+            case "panic": return qsTr("The program stopped partway through (panic): %1")
+            case "cargoTestCounts": return qsTr("Cargo test results: %1 passed, %2 failed.")
+            case "cargoTestFailed": return qsTr("The test named %1 failed. Look for its details under failures in the output.")
+            case "passed": return qsTr("All exercise checks passed.")
+            case "finished": return qsTr("The program ran to the end.")
             }
         }
-
-        return (detail ? sentence + " " + detail : sentence)
-            .replace(/%([1-3])/g, (_, index) => item.values[Number(index) - 1])
+        return sentence().replace(/%([1-3])/g, (_, index) => item.values[Number(index) - 1])
     }
 
     Rectangle {
