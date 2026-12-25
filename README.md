@@ -16,7 +16,7 @@ The app follows Omarchy’s language, theme, and text size settings. Choose Trad
 
 ## Build and install
 
-Requirements: a C++20-capable compiler, CMake, Qt 6 (including Qt Quick Controls, Network, and D-Bus), Chinese fonts, and the Rust toolchain for running examples and tests.
+Requirements: a C++20-capable compiler, CMake, Qt 6 (including Qt Quick Controls and Network), Chinese fonts, and the Rust toolchain for running examples and tests.
 
 ```sh
 bin/build
