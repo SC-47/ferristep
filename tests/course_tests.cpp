@@ -272,6 +272,33 @@ fi
         QCOMPARE(runner.status(), QString("cargoDownload"));
     }
 
+    void cargoRunsTheCurrentProjectAfterSwitchingBack() {
+        // Two versions of a project share Cargo's target directory. Going back
+        // to the first must not run or test what was built for the second.
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        auto project = [](int steps) {
+            const QString value = QString::number(steps);
+            return ProjectFiles{
+                {"Cargo.toml", "[package]\nname = \"switch_demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"},
+                {"src/lib.rs", "pub fn steps() -> u32 { " + value + " }\n"},
+                {"src/main.rs", "fn main() { println!(\"steps: {}\", switch_demo::steps()); }\n"},
+                {"tests/steps.rs", "#[test]\nfn takes_two() { assert_eq!(switch_demo::steps(), 2); }\n"}};
+        };
+        Runner runner;
+        QVERIFY(runner.cargoAvailable());
+        for (const int steps : {1, 2, 1, 2, 2}) {
+            runner.startCargo(0, 0, "switch", dir.path(), project(steps), Runner::CargoMode::Run, false, true);
+            QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 30000);
+            QVERIFY2(runner.output().endsWith("steps: " + QString::number(steps) + '\n'), qPrintable(runner.output()));
+        }
+        for (const int steps : {1, 2, 1, 2, 2}) {
+            runner.startCargo(0, 0, "switch", dir.path(), project(steps), Runner::CargoMode::Test, false, true);
+            QTRY_VERIFY_WITH_TIMEOUT(!runner.busy(), 30000);
+            QVERIFY2(runner.status() == (steps == 2 ? "done" : "error"), qPrintable(runner.output()));
+        }
+    }
+
     void stopWindowExample() {
         QTemporaryDir dir;
         QVERIFY(dir.isValid());
