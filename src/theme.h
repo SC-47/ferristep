@@ -2,7 +2,6 @@
 
 #include <QColor>
 #include <QFileSystemWatcher>
-#include <QHash>
 #include <QLocalSocket>
 #include <QObject>
 #include <QProcess>
@@ -28,33 +27,26 @@ public:
                    const QString &hyprlandEvents = {});
     ~Theme() override;
 
-    QColor accent() const { return color("accent"); }
+    QColor accent() const { return m_colors.value("accent").value<QColor>(); }
     QColor accentForeground() const;
-    QColor background() const { return color("background"); }
-    QColor foreground() const { return color("foreground"); }
-    QVariantMap colors() const;
+    QColor background() const { return m_colors.value("background").value<QColor>(); }
+    QColor foreground() const { return m_colors.value("foreground").value<QColor>(); }
+    QVariantMap colors() const { return m_colors; }
     int textSize() const { return m_textSize; }
     bool light() const { return m_light; }
     int radius() const { return m_radius; }
-
-    struct Palette {
-        QHash<QString, QColor> colors;
-        bool light = false;
-    };
-    static Palette readThemeColors(const QString &path);
 
 signals:
     void changed();
 
 private:
-    QColor color(const QString &key) const;
     void reload();
     void refreshRounding();
 
     QString m_directory;
     QString m_shellDirectory;
     int m_textSize = 12;
-    QHash<QString, QColor> m_colors;
+    QVariantMap m_colors; // The theme's palette over the fallback one.
     bool m_light = false;
     QFileSystemWatcher m_watcher;
     QTimer m_debounce;
