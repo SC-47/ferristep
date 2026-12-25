@@ -12,20 +12,28 @@ TextEdit {
     selectionColor: theme.accent
     selectedTextColor: theme.accentForeground
     property var copySelection: () => readerText.copy()
+    property Menu copyMenu: null
 
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: (point) => copyMenu.popup(point.position)
+        onTapped: (point) => {
+            if (!readerText.copyMenu)
+                readerText.copyMenu = menuComponent.createObject(readerText)
+            readerText.copyMenu.popup(point.position)
+        }
     }
 
-    Menu {
-        id: copyMenu
-        objectName: "copyMenu"
-        MenuItem {
-            objectName: "copyAction"
-            text: qsTr("Copy")
-            enabled: readerText.selectedText.length > 0
-            onTriggered: readerText.copySelection()
+    // Every block of text has its own menu, so each is made on its first right click.
+    Component {
+        id: menuComponent
+        Menu {
+            objectName: "copyMenu"
+            MenuItem {
+                objectName: "copyAction"
+                text: qsTr("Copy")
+                enabled: readerText.selectedText.length > 0
+                onTriggered: readerText.copySelection()
+            }
         }
     }
 }
