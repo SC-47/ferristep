@@ -14,6 +14,7 @@
 #include <QRegularExpression>
 #include <QScopeGuard>
 #include <QTemporaryDir>
+#include <QtQuickTest/quicktest.h>
 #include <QtTest>
 
 #include "backend.h"
@@ -52,7 +53,10 @@ QQuickItem *item(QQuickItem *from, const QString &name) {
     return nullptr;
 }
 
+// Where a character is in the window, once the layout has settled: right after
+// a page change the text is still moving, and a click would miss it.
 QPoint textPosition(QQuickItem *edit, int position) {
+    QQuickTest::qWaitForPolish(edit->window());
     QRectF cursor;
     QMetaObject::invokeMethod(edit, "positionToRectangle", Q_RETURN_ARG(QRectF, cursor),
                               Q_ARG(int, position));
