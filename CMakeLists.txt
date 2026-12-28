@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickTest Test)
 
 # Everything but main.cpp, shared by the app and the tests, so each source
 # compiles once and a new file in src/ needs no line here.
@@ -35,7 +35,7 @@ target_link_libraries(ferristep PRIVATE ferristep_core)
 enable_testing()
 foreach(target ferristep_tests course_tests)
   add_executable(${target} tests/${target}.cpp)
-  target_link_libraries(${target} PRIVATE ferristep_core Qt6::Test)
+  target_link_libraries(${target} PRIVATE ferristep_core Qt6::QuickTest Qt6::Test)
   target_compile_definitions(${target} PRIVATE CARGO_FIXTURE_DIR="${CMAKE_SOURCE_DIR}/tests/fixtures/cargo")
   add_test(NAME ${target} COMMAND ${target})
 endforeach()
